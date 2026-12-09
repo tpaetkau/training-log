@@ -1,0 +1,31 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Secrets and per-machine Google config. Never commit these.
+.clasprc.json
+.clasp.json
+.clasp.*.json
+apps-script/.deployments.json
+.env
+.env.*
+!.env.example
+*.local.json
+
+# Tyler's data: logs, exports, import sources (Word log, coaching workbook)
+private/
+exports/
+data/
+*.docx
+*.doc
+*.xlsx
+*.xlsm
+
+# OS and editor
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,3372 @@
+[
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "# Coach guide: training-log-db"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "Schema version 1. This guide and the README tab come from the same source. If either disagrees with the Sheet's headers, trust the headers and tell Tyler."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "## What this Sheet is"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "Tyler logs training on his iPhone in an app that writes to this Sheet. You read his logs each week and write next week's plan into the same Sheet. The app shows each planned session, and Tyler logs against it. Garmin data is not here; you pull it separately and match it to these logs."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| Tab | Written by | What it holds |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "|---|---|---|"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `README` | setup | This guide, then every tab and column with its type, unit and allowed values. Generated from the schema; do not edit by hand. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `Meta` | setup | Facts about the Sheet itself: schema_version and timezone. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `Settings` | app | Tyler's app settings. Values are stored as text. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `Exercises` | app or coach | Exercise library for strength sessions and plans. Both the app and the coach may add rows; only the app archives. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `Locations` | app | Places Tyler trains. Wall and floor heights let the app estimate vertical. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `Templates` | app | Saved workouts Tyler can start a session from. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `TemplateItems` | app | The exercises in each template, in order. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `PlanSessions` | coach | The plan: one row per planned session, written by the coach. The app changes only status, session_id, status_note and updated_at. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `PlanItems` | coach | Prescribed sets, hangs, climbs, intervals and notes within a planned session. Coach writes only. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `Sessions` | app | One row per training session Tyler logged. The detail tabs hold sets, climbs, hangs and legs. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `StrengthSets` | app | Every strength set. The authoritative record of sets, reps and load (Garmin rep counts are unreliable). |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `ClimbEntries` | app | Routes and problems climbed in a session. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `HangSets` | app | Hangboard work. Replaces the hangboard fields of the old Manual Log tab. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `EnduranceLegs` | app | Legs of runs, rides, hikes, stairs and combos. A run/bike session has one leg per mode; stair repeats are one leg each. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `Checkins` | app | Tyler's daily check-in: one live row per date. All 1-5 scales have 5 as the best state. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `WeekNotes` | app | Tyler's note to the coach for a week: travel, work stress, anything else. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "## Reading rules"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Ignore every row where `deleted` is TRUE. Blank `deleted` means live."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Blank means not recorded. It does not mean zero."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Units are metric: kg, km, m, min, s, g, ml. For bodyweight moves and hangs, load is added weight; a negative value means assistance."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Dates are text `YYYY-MM-DD`, times `HH:MM` (24 h), timestamps ISO 8601 with offset. All are America/Vancouver time."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- On 1-5 scales, 5 is always the best state (for soreness and stress, 5 means none). RPE runs 1-10; pain scores run 0-10."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "## Weekly review"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "Read these tabs for the week:"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "1. `PlanSessions` (filter by `week_start`): what you planned, and its `status`."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "2. `Sessions` (filter by `date`): what Tyler did, planned or not."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "3. The detail tabs, joined to `Sessions.id` by `session_id`: `StrengthSets`, `ClimbEntries`, `HangSets`, `EnduranceLegs`."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "4. `Checkins` (filter by `date`): daily well-being, one live row per date."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "5. `WeekNotes` (filter by `week_start`): Tyler's note to you for the week."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "Joins:"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `Sessions.plan_session_id` → `PlanSessions.id`. Blank means unplanned. `PlanSessions.session_id` points back."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `StrengthSets.exercise_id` and `PlanItems.exercise_id` → `Exercises.id`."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `Sessions.location_id` → `Locations.id`."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `PlanItems.plan_session_id` → `PlanSessions.id`."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "`StrengthSets` is the authoritative record of sets, reps and load. Garmin's rep counting is unreliable, so don't use it for strength work."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "### Matching sessions to Garmin"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `no_watch` TRUE: Garmin has no record. The log's `duration_min`, `distance_km` and `vert_m` are the only record."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Otherwise, match each session to the Garmin activity on the same `date` with a matching type, the nearest start time to `start_time`, and a similar duration to `duration_min`. Take distance, vert and heart rate from Garmin."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "## Writing next week's plan"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "Write only to `PlanSessions`, `PlanItems`, and (new rows only) `Exercises`."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "### PlanSessions: one row per session"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `id`: `plan-YYYYMMDD-N`. YYYYMMDD is the week's Monday; N counts that week's sessions from 1. Example: `plan-20261214-3`."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `week_start`: that Monday. `date`: the session's day. `order`: order within the day, from 1."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- For every session, fill `session_type`, `title`, `purpose`, `garmin_profile`, `vo2max_rec` and the targets that apply. Fill `hr_ceiling_bpm` for every session with a heart-rate cap."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `status`: write `planned`. Leave `session_id` and `status_note` blank; the app fills them."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Saturday options: two rows on the same `date` sharing one `option_group` value (for example `sat-20261219`), with `option_label` `A` and `B`. Tyler picks one; the app marks the other `not_chosen`."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `created_at` and `updated_at`: the current time. `deleted`: FALSE."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "### PlanItems: prescribed work inside a session"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `id`: the plan session's id plus `-N`, for example `plan-20261214-3-2`. `order` counts from 1."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `item_type` `exercise`: `exercise_id`, `sets`, `reps`, `load_kg`, `rir_target`, `rest_s` (or `duration_s` for holds)."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `item_type` `hang`: `edge_mm`, `grip`, `duration_s`, `rest_s`, `reps`, `sets`, `load_kg`."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `item_type` `climb`: `grade_target`, `laps`, and `text` for anything else."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `item_type` `interval`: `duration_s`, `rest_s`, `reps`, `text`."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `item_type` `note`: `text` only."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Use existing `Exercises.id` values. To add an exercise, append an `Exercises` row with `source` `coach`, an unused id such as `ex-sled-push`, a `name` and a `measure`."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "### Changing a plan"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- To change a planned session, edit its row and set `updated_at` to the current time. To drop it, set `deleted` TRUE. Never delete rows."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Leave rows alone once their `status` is no longer `planned`: Tyler has acted on them."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "### Allowed values"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `PlanSessions.session_type`: `run`, `trail_run`, `strength`, `climb_indoor`, `climb_outdoor`, `hangboard`, `stairs`, `hike`, `alpine`, `bike`, `run_bike`, `mobility`, `ski`, `other`"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `PlanSessions.status`: `planned`, `done`, `partial`, `skipped`, `not_chosen`, `moved`"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `PlanItems.item_type`: `exercise`, `hang`, `climb`, `interval`, `note`"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `PlanItems.grip`: `open_hand`, `half_crimp`, `full_crimp`, `three_finger_drag`, `pinch`, `sloper`, `jug`"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `Exercises.measure`: `reps`, `time`, `distance`"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `Exercises.source`: `seed`, `tyler`, `coach`"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "## How to write"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Append rows after the last row of the tab. Never insert rows above existing data, and never add, move or rename columns."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Send values as user-entered. The id, date, time, grade, enum and timestamp columns are formatted as plain text, so dates and ids stay text."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Then read back every range you wrote. Check that dates and ids came back exactly as sent and numbers came back as numbers. If anything changed, fix it and tell Tyler."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "## Who writes what"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Tyler's log tabs (`Sessions` and its detail tabs, `Checkins`, `WeekNotes`): the app only. Read them; never edit or delete them."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Plan tabs (`PlanSessions`, `PlanItems`): you. The app changes only `status`, `session_id`, `status_note` and `updated_at` on `PlanSessions`, and never deletes plan rows."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `Exercises`: you and the app may both add rows; only the app archives."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `Settings`, `Locations`, `Templates`, `TemplateItems`: the app only."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `README` and `Meta`: written by setup. Don't edit them."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "The README tab lists every column of every tab with its type, unit and allowed values."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "tab",
+  "README",
+  "",
+  "readme",
+  "",
+  "",
+  "setup",
+  "This guide, then every tab and column with its type, unit and allowed values. Generated from the schema; do not edit by hand."
+ ],
+ [
+  "tab",
+  "Meta",
+  "",
+  "keyvalue",
+  "",
+  "",
+  "setup",
+  "Facts about the Sheet itself: schema_version and timezone."
+ ],
+ [
+  "column",
+  "Meta",
+  "key",
+  "text",
+  "",
+  "",
+  "setup",
+  "Name of the fact."
+ ],
+ [
+  "column",
+  "Meta",
+  "value",
+  "text",
+  "",
+  "",
+  "setup",
+  "Its value, as text."
+ ],
+ [
+  "column",
+  "Meta",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "setup",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "Meta",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "setup",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "tab",
+  "Settings",
+  "",
+  "keyvalue",
+  "",
+  "",
+  "app",
+  "Tyler's app settings. Values are stored as text."
+ ],
+ [
+  "column",
+  "Settings",
+  "key",
+  "text",
+  "",
+  "",
+  "app",
+  "Setting name."
+ ],
+ [
+  "column",
+  "Settings",
+  "value",
+  "text",
+  "",
+  "",
+  "app",
+  "Setting value, as text."
+ ],
+ [
+  "column",
+  "Settings",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "Settings",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "tab",
+  "Exercises",
+  "",
+  "table",
+  "",
+  "",
+  "app or coach",
+  "Exercise library for strength sessions and plans. Both the app and the coach may add rows; only the app archives."
+ ],
+ [
+  "column",
+  "Exercises",
+  "id",
+  "id",
+  "",
+  "",
+  "app or coach",
+  "Unique id. Seed and coach rows use readable ids such as ex-back-squat; the app uses ULIDs."
+ ],
+ [
+  "column",
+  "Exercises",
+  "name",
+  "text",
+  "",
+  "",
+  "app or coach",
+  "Exercise name as Tyler sees it."
+ ],
+ [
+  "column",
+  "Exercises",
+  "category",
+  "text",
+  "",
+  "",
+  "app or coach",
+  "Free text. Seed rows use lower_body, upper_pull, upper_push, core, carry, grip, plyometric, full_body, mobility."
+ ],
+ [
+  "column",
+  "Exercises",
+  "equipment",
+  "text",
+  "",
+  "",
+  "app or coach",
+  "Free text, e.g. barbell, dumbbell, kettlebell, cable, bodyweight."
+ ],
+ [
+  "column",
+  "Exercises",
+  "measure",
+  "enum",
+  "",
+  "reps | time | distance",
+  "app or coach",
+  "What a set records: reps, time (a hold), or distance (a carry)."
+ ],
+ [
+  "column",
+  "Exercises",
+  "unilateral",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app or coach",
+  "TRUE if done one side at a time; sets then record side."
+ ],
+ [
+  "column",
+  "Exercises",
+  "bodyweight",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app or coach",
+  "TRUE if body weight is the base load; load_kg is then added weight and negative means assistance."
+ ],
+ [
+  "column",
+  "Exercises",
+  "notes",
+  "text",
+  "",
+  "",
+  "app or coach",
+  "Free-text notes."
+ ],
+ [
+  "column",
+  "Exercises",
+  "source",
+  "enum",
+  "",
+  "seed | tyler | coach",
+  "app or coach",
+  "Who added the row."
+ ],
+ [
+  "column",
+  "Exercises",
+  "archived",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app or coach",
+  "TRUE hides the row from pickers in the app. Its history stays."
+ ],
+ [
+  "column",
+  "Exercises",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app or coach",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "Exercises",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app or coach",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "Exercises",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app or coach",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "tab",
+  "Locations",
+  "",
+  "table",
+  "",
+  "",
+  "app",
+  "Places Tyler trains. Wall and floor heights let the app estimate vertical."
+ ],
+ [
+  "column",
+  "Locations",
+  "id",
+  "id",
+  "",
+  "",
+  "app",
+  "Unique id. The app makes ULIDs (26 characters)."
+ ],
+ [
+  "column",
+  "Locations",
+  "name",
+  "text",
+  "",
+  "",
+  "app",
+  "Place name."
+ ],
+ [
+  "column",
+  "Locations",
+  "type",
+  "enum",
+  "",
+  "gym | climbing_gym | crag | trail | stairwell | home | other",
+  "app",
+  "Kind of place."
+ ],
+ [
+  "column",
+  "Locations",
+  "wall_height_m",
+  "number",
+  "m",
+  "number, 0 or more",
+  "app",
+  "Typical route height, for climbing gyms and crags."
+ ],
+ [
+  "column",
+  "Locations",
+  "floor_height_m",
+  "number",
+  "m",
+  "number, 0 or more",
+  "app",
+  "Height of one floor, for stairwells."
+ ],
+ [
+  "column",
+  "Locations",
+  "floors",
+  "int",
+  "",
+  "whole number, 0 or more",
+  "app",
+  "Number of floors, for stairwells."
+ ],
+ [
+  "column",
+  "Locations",
+  "notes",
+  "text",
+  "",
+  "",
+  "app",
+  "Free-text notes."
+ ],
+ [
+  "column",
+  "Locations",
+  "archived",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE hides the row from pickers in the app. Its history stays."
+ ],
+ [
+  "column",
+  "Locations",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "Locations",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "Locations",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "tab",
+  "Templates",
+  "",
+  "table",
+  "",
+  "",
+  "app",
+  "Saved workouts Tyler can start a session from."
+ ],
+ [
+  "column",
+  "Templates",
+  "id",
+  "id",
+  "",
+  "",
+  "app",
+  "Unique id. The app makes ULIDs (26 characters)."
+ ],
+ [
+  "column",
+  "Templates",
+  "name",
+  "text",
+  "",
+  "",
+  "app",
+  "Template name."
+ ],
+ [
+  "column",
+  "Templates",
+  "session_type",
+  "enum",
+  "",
+  "run | trail_run | strength | climb_indoor | climb_outdoor | hangboard | stairs | hike | alpine | bike | run_bike | mobility | ski | other",
+  "app",
+  "Session type it creates."
+ ],
+ [
+  "column",
+  "Templates",
+  "notes",
+  "text",
+  "",
+  "",
+  "app",
+  "Free-text notes."
+ ],
+ [
+  "column",
+  "Templates",
+  "archived",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE hides the row from pickers in the app. Its history stays."
+ ],
+ [
+  "column",
+  "Templates",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "Templates",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "Templates",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "tab",
+  "TemplateItems",
+  "",
+  "table",
+  "",
+  "",
+  "app",
+  "The exercises in each template, in order."
+ ],
+ [
+  "column",
+  "TemplateItems",
+  "id",
+  "id",
+  "",
+  "",
+  "app",
+  "Unique id. The app makes ULIDs (26 characters)."
+ ],
+ [
+  "column",
+  "TemplateItems",
+  "template_id",
+  "ref",
+  "",
+  "Templates.id",
+  "app",
+  "Templates.id."
+ ],
+ [
+  "column",
+  "TemplateItems",
+  "order",
+  "int",
+  "",
+  "whole number, 1 or more",
+  "app",
+  "Position within its parent, starting at 1."
+ ],
+ [
+  "column",
+  "TemplateItems",
+  "exercise_id",
+  "ref",
+  "",
+  "Exercises.id",
+  "app",
+  "Exercises.id."
+ ],
+ [
+  "column",
+  "TemplateItems",
+  "sets",
+  "int",
+  "",
+  "whole number, 0 or more",
+  "app",
+  "Number of sets."
+ ],
+ [
+  "column",
+  "TemplateItems",
+  "reps",
+  "int",
+  "",
+  "whole number, 0 or more",
+  "app",
+  "Reps per set."
+ ],
+ [
+  "column",
+  "TemplateItems",
+  "load_kg",
+  "number",
+  "kg",
+  "number",
+  "app",
+  "Load per set. For bodyweight moves, added weight; negative means assistance."
+ ],
+ [
+  "column",
+  "TemplateItems",
+  "duration_s",
+  "number",
+  "s",
+  "number, 0 or more",
+  "app",
+  "Hold time per set, for timed moves."
+ ],
+ [
+  "column",
+  "TemplateItems",
+  "rest_s",
+  "number",
+  "s",
+  "number, 0 or more",
+  "app",
+  "Rest between sets."
+ ],
+ [
+  "column",
+  "TemplateItems",
+  "notes",
+  "text",
+  "",
+  "",
+  "app",
+  "Free-text notes."
+ ],
+ [
+  "column",
+  "TemplateItems",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "TemplateItems",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "TemplateItems",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "tab",
+  "PlanSessions",
+  "",
+  "table",
+  "",
+  "",
+  "coach",
+  "The plan: one row per planned session, written by the coach. The app changes only status, session_id, status_note and updated_at."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "id",
+  "id",
+  "",
+  "",
+  "coach",
+  "Unique id in the form plan-YYYYMMDD-N, where YYYYMMDD is week_start and N numbers the sessions in that week."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "week_start",
+  "date",
+  "",
+  "YYYY-MM-DD",
+  "coach",
+  "Monday of the plan week, YYYY-MM-DD."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "date",
+  "date",
+  "",
+  "YYYY-MM-DD",
+  "coach",
+  "Day of the session, YYYY-MM-DD."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "order",
+  "int",
+  "",
+  "whole number, 1 or more",
+  "coach",
+  "Order within the day, starting at 1."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "session_type",
+  "enum",
+  "",
+  "run | trail_run | strength | climb_indoor | climb_outdoor | hangboard | stairs | hike | alpine | bike | run_bike | mobility | ski | other",
+  "coach",
+  "Type of session."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "title",
+  "text",
+  "",
+  "",
+  "coach",
+  "Short title Tyler sees, e.g. \"Z2 trail run\"."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "purpose",
+  "text",
+  "",
+  "",
+  "coach",
+  "Why this session is in the plan, in one or two sentences."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "garmin_profile",
+  "text",
+  "",
+  "",
+  "coach",
+  "Garmin activity profile to record under, e.g. TRAIL-noVO2."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "vo2max_rec",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "coach",
+  "TRUE if the watch should record a VO2 max estimate for this session; FALSE if not."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "target_duration_min",
+  "number",
+  "min",
+  "number, 0 or more",
+  "coach",
+  "Target duration."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "target_distance_km",
+  "number",
+  "km",
+  "number, 0 or more",
+  "coach",
+  "Target distance."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "target_vert_m",
+  "number",
+  "m",
+  "number, 0 or more",
+  "coach",
+  "Target vertical gain."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "hr_ceiling_bpm",
+  "int",
+  "bpm",
+  "whole number, 0 or more",
+  "coach",
+  "Heart-rate ceiling."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "intensity",
+  "text",
+  "",
+  "",
+  "coach",
+  "Intensity target in words, e.g. Z2, easy, threshold."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "option_group",
+  "text",
+  "",
+  "",
+  "coach",
+  "Same value on two rows means Tyler picks one of them (e.g. Saturday options). Blank otherwise."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "option_label",
+  "text",
+  "",
+  "",
+  "coach",
+  "A or B within an option_group."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "details",
+  "text",
+  "",
+  "",
+  "coach",
+  "Session description: warm-up, main set, cool-down."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "coach_notes",
+  "text",
+  "",
+  "",
+  "coach",
+  "Anything else the coach wants Tyler to see."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "status",
+  "enum",
+  "",
+  "planned | done | partial | skipped | not_chosen | moved",
+  "coach; app updates",
+  "planned (not done yet), done, partial, skipped, not_chosen (the other option was picked), moved (done on another day; see status_note). The coach writes planned; the app updates it."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "session_id",
+  "ref",
+  "",
+  "Sessions.id",
+  "coach; app updates",
+  "Sessions.id of the logged session, set by the app."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "status_note",
+  "text",
+  "",
+  "",
+  "coach; app updates",
+  "Tyler's note on the status, e.g. why it was skipped or where it moved."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "coach",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "coach; app updates",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "PlanSessions",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "coach",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "tab",
+  "PlanItems",
+  "",
+  "table",
+  "",
+  "",
+  "coach",
+  "Prescribed sets, hangs, climbs, intervals and notes within a planned session. Coach writes only."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "id",
+  "id",
+  "",
+  "",
+  "coach",
+  "Unique id in the form <plan_session_id>-N, e.g. plan-20261214-1-3."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "plan_session_id",
+  "ref",
+  "",
+  "PlanSessions.id",
+  "coach",
+  "PlanSessions.id."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "order",
+  "int",
+  "",
+  "whole number, 1 or more",
+  "coach",
+  "Position within its parent, starting at 1."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "item_type",
+  "enum",
+  "",
+  "exercise | hang | climb | interval | note",
+  "coach",
+  "What kind of item this is."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "exercise_id",
+  "ref",
+  "",
+  "Exercises.id",
+  "coach",
+  "Exercises.id, for item_type exercise."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "sets",
+  "int",
+  "",
+  "whole number, 0 or more",
+  "coach",
+  "Number of sets."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "reps",
+  "int",
+  "",
+  "whole number, 0 or more",
+  "coach",
+  "Reps per set (or reps per set of hangs)."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "load_kg",
+  "number",
+  "kg",
+  "number",
+  "coach",
+  "Load. For bodyweight moves and hangs, added weight; negative means assistance."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "rir_target",
+  "number",
+  "",
+  "number, 0 or more",
+  "coach",
+  "Target reps in reserve."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "duration_s",
+  "number",
+  "s",
+  "number, 0 or more",
+  "coach",
+  "Hold, hang or interval time."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "rest_s",
+  "number",
+  "s",
+  "number, 0 or more",
+  "coach",
+  "Rest between reps or sets."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "edge_mm",
+  "number",
+  "mm",
+  "number, 0 or more",
+  "coach",
+  "Edge depth, for hangs."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "grip",
+  "enum",
+  "",
+  "open_hand | half_crimp | full_crimp | three_finger_drag | pinch | sloper | jug",
+  "coach",
+  "Grip, for hangs."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "grade_target",
+  "grade",
+  "",
+  "",
+  "coach",
+  "Target grade, for climbs, e.g. 5.10a or V3."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "laps",
+  "int",
+  "",
+  "whole number, 0 or more",
+  "coach",
+  "Target laps, for climbs."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "text",
+  "text",
+  "",
+  "",
+  "coach",
+  "Instructions in words; the whole item for item_type note."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "coach",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "coach",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "coach",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "tab",
+  "Sessions",
+  "",
+  "table",
+  "",
+  "",
+  "app",
+  "One row per training session Tyler logged. The detail tabs hold sets, climbs, hangs and legs."
+ ],
+ [
+  "column",
+  "Sessions",
+  "id",
+  "id",
+  "",
+  "",
+  "app",
+  "Unique id. The app makes ULIDs (26 characters)."
+ ],
+ [
+  "column",
+  "Sessions",
+  "date",
+  "date",
+  "",
+  "YYYY-MM-DD",
+  "app",
+  "Day of the session, YYYY-MM-DD."
+ ],
+ [
+  "column",
+  "Sessions",
+  "start_time",
+  "time",
+  "",
+  "HH:MM (24 h)",
+  "app",
+  "Start time, HH:MM 24-hour."
+ ],
+ [
+  "column",
+  "Sessions",
+  "duration_min",
+  "number",
+  "min",
+  "number, 0 or more",
+  "app",
+  "Duration."
+ ],
+ [
+  "column",
+  "Sessions",
+  "session_type",
+  "enum",
+  "",
+  "run | trail_run | strength | climb_indoor | climb_outdoor | hangboard | stairs | hike | alpine | bike | run_bike | mobility | ski | other",
+  "app",
+  "Type of session."
+ ],
+ [
+  "column",
+  "Sessions",
+  "title",
+  "text",
+  "",
+  "",
+  "app",
+  "Short title."
+ ],
+ [
+  "column",
+  "Sessions",
+  "plan_session_id",
+  "ref",
+  "",
+  "PlanSessions.id",
+  "app",
+  "PlanSessions.id if logged against the plan; blank if unplanned."
+ ],
+ [
+  "column",
+  "Sessions",
+  "location_id",
+  "ref",
+  "",
+  "Locations.id",
+  "app",
+  "Locations.id."
+ ],
+ [
+  "column",
+  "Sessions",
+  "rpe",
+  "int",
+  "",
+  "whole number, 1 to 10",
+  "app",
+  "Session RPE, 1 (very easy) to 10 (maximal)."
+ ],
+ [
+  "column",
+  "Sessions",
+  "feel",
+  "int",
+  "",
+  "whole number, 1 to 5",
+  "app",
+  "How Tyler felt, 1 to 5; 5 is always the best state."
+ ],
+ [
+  "column",
+  "Sessions",
+  "no_watch",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE if Garmin did not record the session; duration, distance and vert here are then the only record."
+ ],
+ [
+  "column",
+  "Sessions",
+  "distance_km",
+  "number",
+  "km",
+  "number, 0 or more",
+  "app",
+  "Distance, entered only when no_watch is TRUE."
+ ],
+ [
+  "column",
+  "Sessions",
+  "vert_m",
+  "number",
+  "m",
+  "number, 0 or more",
+  "app",
+  "Vertical gain, entered only when no_watch is TRUE."
+ ],
+ [
+  "column",
+  "Sessions",
+  "pain",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE if Tyler had pain."
+ ],
+ [
+  "column",
+  "Sessions",
+  "pain_area",
+  "text",
+  "",
+  "",
+  "app",
+  "Where the pain was, if pain is TRUE."
+ ],
+ [
+  "column",
+  "Sessions",
+  "pain_score",
+  "int",
+  "",
+  "whole number, 0 to 10",
+  "app",
+  "Pain intensity 0 (none) to 10 (worst imaginable), if pain is TRUE."
+ ],
+ [
+  "column",
+  "Sessions",
+  "fuel_carbs_g",
+  "number",
+  "g",
+  "number, 0 or more",
+  "app",
+  "Carbohydrate eaten during the session."
+ ],
+ [
+  "column",
+  "Sessions",
+  "fuel_fluid_ml",
+  "number",
+  "ml",
+  "number, 0 or more",
+  "app",
+  "Fluid drunk during the session."
+ ],
+ [
+  "column",
+  "Sessions",
+  "fuel_notes",
+  "text",
+  "",
+  "",
+  "app",
+  "Fuel products and notes."
+ ],
+ [
+  "column",
+  "Sessions",
+  "conditions",
+  "text",
+  "",
+  "",
+  "app",
+  "Weather, snow, trail state."
+ ],
+ [
+  "column",
+  "Sessions",
+  "notes",
+  "text",
+  "",
+  "",
+  "app",
+  "Free-text notes."
+ ],
+ [
+  "column",
+  "Sessions",
+  "source",
+  "enum",
+  "",
+  "app | import",
+  "app",
+  "app, or import (from the old Word log)."
+ ],
+ [
+  "column",
+  "Sessions",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "Sessions",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "Sessions",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "tab",
+  "StrengthSets",
+  "",
+  "table",
+  "",
+  "",
+  "app",
+  "Every strength set. The authoritative record of sets, reps and load (Garmin rep counts are unreliable)."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "id",
+  "id",
+  "",
+  "",
+  "app",
+  "Unique id. The app makes ULIDs (26 characters)."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "session_id",
+  "ref",
+  "",
+  "Sessions.id",
+  "app",
+  "The session this row belongs to (Sessions.id)."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "exercise_id",
+  "ref",
+  "",
+  "Exercises.id",
+  "app",
+  "Exercises.id."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "exercise_order",
+  "int",
+  "",
+  "whole number, 1 or more",
+  "app",
+  "Position of the exercise in the session, starting at 1."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "set_no",
+  "int",
+  "",
+  "whole number, 1 or more",
+  "app",
+  "Set number within the exercise, starting at 1."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "set_type",
+  "enum",
+  "",
+  "warmup | work | drop | amrap",
+  "app",
+  "warmup, work, drop or amrap."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "reps",
+  "int",
+  "",
+  "whole number, 0 or more",
+  "app",
+  "Reps done."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "load_kg",
+  "number",
+  "kg",
+  "number",
+  "app",
+  "Load. For bodyweight moves, added weight; negative means assistance."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "rir",
+  "number",
+  "",
+  "number, 0 or more",
+  "app",
+  "Reps in reserve."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "duration_s",
+  "number",
+  "s",
+  "number, 0 or more",
+  "app",
+  "Hold time, for timed moves."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "distance_m",
+  "number",
+  "m",
+  "number, 0 or more",
+  "app",
+  "Distance, for carries."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "side",
+  "enum",
+  "",
+  "both | left | right",
+  "app",
+  "For unilateral moves: left, right, or both."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "notes",
+  "text",
+  "",
+  "",
+  "app",
+  "Free-text notes."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "StrengthSets",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "tab",
+  "ClimbEntries",
+  "",
+  "table",
+  "",
+  "",
+  "app",
+  "Routes and problems climbed in a session."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "id",
+  "id",
+  "",
+  "",
+  "app",
+  "Unique id. The app makes ULIDs (26 characters)."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "session_id",
+  "ref",
+  "",
+  "Sessions.id",
+  "app",
+  "The session this row belongs to (Sessions.id)."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "order",
+  "int",
+  "",
+  "whole number, 1 or more",
+  "app",
+  "Position within its parent, starting at 1."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "discipline",
+  "enum",
+  "",
+  "boulder | top_rope | lead | auto_belay | trad | multipitch | ice | mixed | alpine",
+  "app",
+  "Style of climbing."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "route_name",
+  "text",
+  "",
+  "",
+  "app",
+  "Route or problem name, if known."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "grade",
+  "grade",
+  "",
+  "",
+  "app",
+  "Grade as written, e.g. 5.10b or V4."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "grade_system",
+  "enum",
+  "",
+  "yds | french | v | font | wi | m | other",
+  "app",
+  "Grading system of grade."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "grade_index",
+  "number",
+  "",
+  "number",
+  "app",
+  "Numeric difficulty for comparing grades within a discipline; higher is harder. Computed by the app."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "angle",
+  "enum",
+  "",
+  "slab | vertical | overhang | roof",
+  "app",
+  "Wall angle."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "attempts",
+  "int",
+  "",
+  "whole number, 0 or more",
+  "app",
+  "Attempts before the result."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "laps",
+  "int",
+  "",
+  "whole number, 0 or more",
+  "app",
+  "Times climbed, for laps and 4x4s."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "result",
+  "enum",
+  "",
+  "onsight | flash | send | redpoint | repeat | top_rope_clean | fall | hang | working",
+  "app",
+  "Outcome."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "height_m",
+  "number",
+  "m",
+  "number, 0 or more",
+  "app",
+  "Route height, usually from the location."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "notes",
+  "text",
+  "",
+  "",
+  "app",
+  "Free-text notes."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "tab",
+  "HangSets",
+  "",
+  "table",
+  "",
+  "",
+  "app",
+  "Hangboard work. Replaces the hangboard fields of the old Manual Log tab."
+ ],
+ [
+  "column",
+  "HangSets",
+  "id",
+  "id",
+  "",
+  "",
+  "app",
+  "Unique id. The app makes ULIDs (26 characters)."
+ ],
+ [
+  "column",
+  "HangSets",
+  "session_id",
+  "ref",
+  "",
+  "Sessions.id",
+  "app",
+  "The session this row belongs to (Sessions.id)."
+ ],
+ [
+  "column",
+  "HangSets",
+  "order",
+  "int",
+  "",
+  "whole number, 1 or more",
+  "app",
+  "Position within its parent, starting at 1."
+ ],
+ [
+  "column",
+  "HangSets",
+  "protocol",
+  "enum",
+  "",
+  "max_hang | repeaters | min_edge | density | other",
+  "app",
+  "Hangboard protocol."
+ ],
+ [
+  "column",
+  "HangSets",
+  "edge_mm",
+  "number",
+  "mm",
+  "number, 0 or more",
+  "app",
+  "Edge depth."
+ ],
+ [
+  "column",
+  "HangSets",
+  "grip",
+  "enum",
+  "",
+  "open_hand | half_crimp | full_crimp | three_finger_drag | pinch | sloper | jug",
+  "app",
+  "Grip."
+ ],
+ [
+  "column",
+  "HangSets",
+  "hands",
+  "enum",
+  "",
+  "both | left | right",
+  "app",
+  "Both hands, or one-arm left or right."
+ ],
+ [
+  "column",
+  "HangSets",
+  "added_load_kg",
+  "number",
+  "kg",
+  "number",
+  "app",
+  "Added weight; negative means assistance."
+ ],
+ [
+  "column",
+  "HangSets",
+  "hang_s",
+  "number",
+  "s",
+  "number, 0 or more",
+  "app",
+  "Time per hang."
+ ],
+ [
+  "column",
+  "HangSets",
+  "rest_s",
+  "number",
+  "s",
+  "number, 0 or more",
+  "app",
+  "Rest between hangs."
+ ],
+ [
+  "column",
+  "HangSets",
+  "reps",
+  "int",
+  "",
+  "whole number, 0 or more",
+  "app",
+  "Hangs per set."
+ ],
+ [
+  "column",
+  "HangSets",
+  "sets",
+  "int",
+  "",
+  "whole number, 0 or more",
+  "app",
+  "Number of sets."
+ ],
+ [
+  "column",
+  "HangSets",
+  "rpe",
+  "int",
+  "",
+  "whole number, 1 to 10",
+  "app",
+  "Rating of perceived exertion, 1 (very easy) to 10 (maximal)."
+ ],
+ [
+  "column",
+  "HangSets",
+  "notes",
+  "text",
+  "",
+  "",
+  "app",
+  "Free-text notes."
+ ],
+ [
+  "column",
+  "HangSets",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "HangSets",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "HangSets",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "tab",
+  "EnduranceLegs",
+  "",
+  "table",
+  "",
+  "",
+  "app",
+  "Legs of runs, rides, hikes, stairs and combos. A run/bike session has one leg per mode; stair repeats are one leg each."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "id",
+  "id",
+  "",
+  "",
+  "app",
+  "Unique id. The app makes ULIDs (26 characters)."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "session_id",
+  "ref",
+  "",
+  "Sessions.id",
+  "app",
+  "The session this row belongs to (Sessions.id)."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "order",
+  "int",
+  "",
+  "whole number, 1 or more",
+  "app",
+  "Position within its parent, starting at 1."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "mode",
+  "enum",
+  "",
+  "run | bike | hike | stairs | ski | other",
+  "app",
+  "Mode of this leg."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "duration_min",
+  "number",
+  "min",
+  "number, 0 or more",
+  "app",
+  "Duration of the leg."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "distance_km",
+  "number",
+  "km",
+  "number, 0 or more",
+  "app",
+  "Distance, entered only when the session has no_watch TRUE."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "vert_m",
+  "number",
+  "m",
+  "number, 0 or more",
+  "app",
+  "Vertical gain. For stairs, floors x floor height when floors are given; otherwise entered only with no_watch."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "floors",
+  "int",
+  "",
+  "whole number, 0 or more",
+  "app",
+  "Floors climbed, for stairs."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "steps",
+  "int",
+  "",
+  "whole number, 0 or more",
+  "app",
+  "Steps climbed, for stairs."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "pack_kg",
+  "number",
+  "kg",
+  "number, 0 or more",
+  "app",
+  "Pack weight."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "terrain",
+  "text",
+  "",
+  "",
+  "app",
+  "Terrain, e.g. road, trail, technical, snow."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "notes",
+  "text",
+  "",
+  "",
+  "app",
+  "Free-text notes."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "EnduranceLegs",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "tab",
+  "Checkins",
+  "",
+  "table",
+  "",
+  "",
+  "app",
+  "Tyler's daily check-in: one live row per date. All 1-5 scales have 5 as the best state."
+ ],
+ [
+  "column",
+  "Checkins",
+  "id",
+  "id",
+  "",
+  "",
+  "app",
+  "Unique id. The app makes ULIDs (26 characters)."
+ ],
+ [
+  "column",
+  "Checkins",
+  "date",
+  "date",
+  "",
+  "YYYY-MM-DD",
+  "app",
+  "Day of the check-in, YYYY-MM-DD."
+ ],
+ [
+  "column",
+  "Checkins",
+  "sleep_quality",
+  "int",
+  "",
+  "whole number, 1 to 5",
+  "app",
+  "Sleep quality last night, 1 to 5; 5 is always the best state."
+ ],
+ [
+  "column",
+  "Checkins",
+  "energy",
+  "int",
+  "",
+  "whole number, 1 to 5",
+  "app",
+  "Energy, 1 to 5; 5 is always the best state."
+ ],
+ [
+  "column",
+  "Checkins",
+  "soreness",
+  "int",
+  "",
+  "whole number, 1 to 5",
+  "app",
+  "Soreness (5 means none), 1 to 5; 5 is always the best state."
+ ],
+ [
+  "column",
+  "Checkins",
+  "soreness_area",
+  "text",
+  "",
+  "",
+  "app",
+  "Where Tyler is sore."
+ ],
+ [
+  "column",
+  "Checkins",
+  "stress",
+  "int",
+  "",
+  "whole number, 1 to 5",
+  "app",
+  "Life stress (5 means none), 1 to 5; 5 is always the best state."
+ ],
+ [
+  "column",
+  "Checkins",
+  "motivation",
+  "int",
+  "",
+  "whole number, 1 to 5",
+  "app",
+  "Motivation to train, 1 to 5; 5 is always the best state."
+ ],
+ [
+  "column",
+  "Checkins",
+  "illness",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE if Tyler is ill."
+ ],
+ [
+  "column",
+  "Checkins",
+  "alcohol_drinks",
+  "number",
+  "",
+  "number, 0 or more",
+  "app",
+  "Drinks of alcohol last night."
+ ],
+ [
+  "column",
+  "Checkins",
+  "pain",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE if Tyler had pain."
+ ],
+ [
+  "column",
+  "Checkins",
+  "pain_area",
+  "text",
+  "",
+  "",
+  "app",
+  "Where the pain was, if pain is TRUE."
+ ],
+ [
+  "column",
+  "Checkins",
+  "pain_score",
+  "int",
+  "",
+  "whole number, 0 to 10",
+  "app",
+  "Pain intensity 0 (none) to 10 (worst imaginable), if pain is TRUE."
+ ],
+ [
+  "column",
+  "Checkins",
+  "notes",
+  "text",
+  "",
+  "",
+  "app",
+  "Free-text notes."
+ ],
+ [
+  "column",
+  "Checkins",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "Checkins",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "Checkins",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "tab",
+  "WeekNotes",
+  "",
+  "table",
+  "",
+  "",
+  "app",
+  "Tyler's note to the coach for a week: travel, work stress, anything else."
+ ],
+ [
+  "column",
+  "WeekNotes",
+  "id",
+  "id",
+  "",
+  "",
+  "app",
+  "Unique id. The app makes ULIDs (26 characters)."
+ ],
+ [
+  "column",
+  "WeekNotes",
+  "week_start",
+  "date",
+  "",
+  "YYYY-MM-DD",
+  "app",
+  "Monday of the week, YYYY-MM-DD."
+ ],
+ [
+  "column",
+  "WeekNotes",
+  "note",
+  "text",
+  "",
+  "",
+  "app",
+  "The note."
+ ],
+ [
+  "column",
+  "WeekNotes",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00."
+ ],
+ [
+  "column",
+  "WeekNotes",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "WeekNotes",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ]
+]
