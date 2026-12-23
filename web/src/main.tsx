@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import './style.css';
 import { connection, route, start, updateReady } from './state';
+import { CheckinScreen } from './screens/checkin';
 import { History } from './screens/history';
 import { NewSession } from './screens/new';
 import { SessionScreen } from './screens/session';
@@ -13,6 +14,7 @@ function Screen() {
   const [name, id] = route.value.split('/');
   if (!connection.value || name === 'setup') return <Setup />;
   if (name === 'session' && id) return <SessionScreen key={id} id={id} />;
+  if (name === 'checkin' && id) return <CheckinScreen key={id} date={id} />;
   if (name === 'new') return <NewSession />;
   if (name === 'history') return <History />;
   if (name === 'settings') return <Settings />;

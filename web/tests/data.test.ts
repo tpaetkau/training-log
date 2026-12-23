@@ -26,11 +26,18 @@ describe('checkUrl', () => {
 });
 
 describe('rows', () => {
-  const row = (id: string, updated_at: string) => ({ id, updated_at });
+  const at = (time: string) => `2026-12-23T${time}.000-07:00`;
+  const row = (id: string, time: string) => ({ id, updated_at: at(time) });
+  const ids = (rows: Array<{ id: string; updated_at: string }>) => rows.map((r) => [r.id, r.updated_at.slice(11, 19)]);
+
   it('a slow read does not undo a save that finished meanwhile', () => {
-    const known = [row('a', '05'), row('new', '06'), row('gone', '01'), row('b', '01')];
-    const merged = mergeRows(known, [row('a', '02'), row('b', '03')], '04');
-    expect(merged.map((r) => [r.id, r.updated_at])).toEqual([['a', '05'], ['b', '03'], ['new', '06']]);
+    const known = [row('a', '10:00:05'), row('new', '09:59:58'), row('gone', '08:00:00'), row('b', '08:00:00')];
+    const merged = mergeRows(known, [row('a', '08:00:00'), row('b', '09:00:00')], at('10:00:00'));
+    expect(ids(merged)).toEqual([['a', '10:00:05'], ['b', '09:00:00'], ['new', '09:59:58']]);
+  });
+  it('follows a Sheet that was restored to an older version', () => {
+    const known = [row('a', '09:30:00'), row('added since', '09:40:00')];
+    expect(ids(mergeRows(known, [row('a', '08:00:00')], at('10:00:00')))).toEqual([['a', '08:00:00']]);
   });
   it('sorts newest first, with unsaved rows on top of their time', () => {
     const rows = [

@@ -7,7 +7,7 @@
  * until an answer arrives. If the next save then conflicts with exactly that content, the "other"
  * version is our own, so the draft carries on from it instead of bothering Tyler.
  */
-import type { Actions, AnyRow, Children, ChildTab, SavedUnit, SaveTab } from '../../../shared/api';
+import { PARENT_OF, type Actions, type AnyRow, type Children, type ChildTab, type SavedUnit, type SaveTab } from '../../../shared/api';
 import { sameValue } from '../../../shared/validate';
 import { Refused } from './api';
 import type { KeyValue } from './storage';
@@ -28,6 +28,8 @@ export interface Draft {
   unconfirmed: SavePayload[];
   /** Tyler has left the form. The draft goes away once it is saved. */
   closed: boolean;
+  /** Screen state that isn't part of the row yet, such as an exercise picked but not done. Never sent. */
+  extra?: Record<string, unknown>;
 }
 
 export type Problem =
@@ -55,14 +57,14 @@ const RETRY_MS = [5000, 15000, 60000];
 const PREFIX = 'draft:';
 const MANAGED = new Set(['created_at', 'updated_at', 'deleted']);
 
-/** True when the Sheet holds everything this payload asked for. */
+/** True when the Sheet holds everything this payload asked for. The server fills in the link to the parent row. */
 export function holds(current: SavedUnit, sent: SavePayload): boolean {
-  const matches = (want: AnyRow, have: AnyRow) => Object.keys(want).every((k) => MANAGED.has(k) || sameValue(want[k], have[k]));
+  const matches = (want: AnyRow, have: AnyRow, link?: string) => Object.keys(want).every((k) => MANAGED.has(k) || k === link || sameValue(want[k], have[k]));
   if (current.row.deleted === true || !matches(sent.row, current.row)) return false;
   return (Object.keys(sent.children ?? {}) as ChildTab[]).every((tab) => {
     const want = sent.children![tab]!;
     const have = new Map((current.children?.[tab] ?? []).map((r) => [r.id, r]));
-    return want.length === have.size && want.every((r) => have.has(r.id!) && matches(r, have.get(r.id!)!));
+    return want.length === have.size && want.every((r) => have.has(r.id!) && matches(r, have.get(r.id!)!, PARENT_OF[tab].column));
   });
 }
 
@@ -133,6 +135,22 @@ export class Drafts {
     this.changed(d);
   }
 
+  /** Add child rows read from the Sheet after the draft was opened. Not an edit. */
+  load(id: string, children: Children): void {
+    const d = this.drafts.get(id);
+    if (!d) return;
+    d.children = { ...children, ...d.children };
+    this.changed(d);
+  }
+
+  /** Remember screen state with the draft. Not an edit. */
+  note(id: string, extra: Record<string, unknown>): void {
+    const d = this.drafts.get(id);
+    if (!d) return;
+    d.extra = { ...d.extra, ...extra };
+    this.changed(d);
+  }
+
   /** Save now instead of after the pause. Resolves when the attempt is over, whatever came of it. */
   flush(id: string): Promise<void> {
     if (this.problems.get(id)?.kind === 'conflict') return Promise.resolve();
@@ -185,10 +203,31 @@ export class Drafts {
         return this.fail(d, e);
       }
     }
+    const theirId = p.current?.row.id as string | undefined;
+    if (theirId && theirId !== id) {
+      // The Sheet has another row for the same day (a check-in or week note). Put this content there.
+      this.discard(id);
+      this.open(d.tab, { ...d.row, id: theirId, updated_at: base });
+      this.edit(theirId, {});
+      return this.flush(theirId);
+    }
     d.row = { ...d.row, updated_at: base };
     this.problems.delete(id);
     this.changed(d);
     return this.flush(id);
+  }
+
+  /**
+   * The server refuses a set whose exercise it doesn't know. So save new exercises and places first.
+   * Returns what went wrong, or null.
+   */
+  private async saveReferences(d: Draft): Promise<string | null> {
+    const rows = [d.row, ...Object.values(d.children ?? {}).flat()];
+    const ids = new Set(rows.flatMap((r) => Object.keys(r).filter((k) => k.endsWith('_id')).map((k) => r[k])));
+    const waiting = [...ids].map((id) => this.drafts.get(String(id))).filter((o) => !!o && o !== d && o.rev !== o.savedRev);
+    await Promise.all(waiting.map((o) => this.flush(o!.id)));
+    const stuck = waiting.find((o) => this.drafts.has(o!.id) && o!.rev !== o!.savedRev);
+    return stuck ? `${stuck.row.name ?? 'Something new'} isn't saved yet. ${this.problems.get(stuck.id)?.message ?? ''}`.trim() : null;
   }
 
   private run(id: string): Promise<void> {
@@ -210,6 +249,9 @@ export class Drafts {
     for (;;) {
       const d = this.drafts.get(id);
       if (!d || d.rev === d.savedRev) return;
+      const missing = await this.saveReferences(d);
+      if (this.drafts.get(id) !== d) return;
+      if (missing) return this.fail(d, new Error(missing));
       const rev = d.rev;
       const payload: SavePayload = { tab: d.tab, row: { ...d.row }, ...(d.children ? { children: d.children } : {}) };
       this.problems.delete(id);

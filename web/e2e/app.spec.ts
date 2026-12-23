@@ -11,7 +11,8 @@ test('setup explains a bad address and a bad token, then connects and remembers'
   await app.getByLabel('API address').fill(API_URL);
   await app.getByRole('button', { name: 'Connect' }).click();
   await expect(app.getByRole('alert')).toHaveText(/refused this token/);
-  await app.getByLabel('Token').fill(TOKEN);
+  await app.getByLabel('API address').fill(`${API_URL} ${TOKEN}`); // as the Sheet's menu copies them
+  await expect(app.getByLabel('API address')).toHaveValue(API_URL);
   await app.getByRole('button', { name: 'Connect' }).click();
   await expect(app.getByRole('button', { name: 'Log a session' })).toBeVisible();
   line.mode = 'down';
@@ -121,13 +122,22 @@ test('settings save at once, and go back if the save fails', async ({ app, api, 
 });
 
 test('every button and field is big enough for a thumb, and nothing scrolls sideways', async ({ app, api }) => {
-  api.ok('save', { tab: 'Sessions', row: { id: 's1', date: '2026-12-14', session_type: 'hike', title: 'A'.repeat(60), pain: true, no_watch: true, updated_at: null } });
+  const session = (id: string, session_type: string, children: object = {}) =>
+    api.ok('save', { tab: 'Sessions', row: { id, date: '2026-12-14', session_type, title: 'A'.repeat(60), pain: true, no_watch: true, updated_at: null }, children });
+  session('s1', 'run_bike', { EnduranceLegs: [{ id: 'l1', order: 1, mode: 'run' }, { id: 'l2', order: 2, mode: 'bike' }] });
+  session('s2', 'strength', { StrengthSets: [{ id: 'a', exercise_id: 'ex-pull-up', exercise_order: 1, set_no: 1, reps: 12, load_kg: -22.68, rir: 2, set_type: 'warmup' }, { id: 'b', exercise_id: 'ex-single-leg-rdl', exercise_order: 2, set_no: 1, reps: 10, side: 'left' }] });
+  session('s3', 'climb_indoor', { ClimbEntries: [{ id: 'c', order: 1, discipline: 'top_rope', grade: '5.10a', grade_system: 'yds', grade_index: 10, laps: 12, attempts: 3, result: 'top_rope_clean', height_m: 14, route_name: 'A long route name' }] });
+  session('s4', 'hangboard', { HangSets: [{ id: 'h', order: 1, protocol: 'repeaters', hang_s: 7, reps: 6, sets: 3, edge_mm: 20, grip: 'three_finger_drag', added_load_kg: -10 }] });
+  session('s5', 'stairs', { EnduranceLegs: [{ id: 'r', order: 1, mode: 'stairs', floors: 40, vert_m: 120 }] });
   await connect(app);
-  for (const path of ['today', 'history', 'settings', 'new', 'setup', 'session/s1']) {
+  for (const path of ['today', 'history', 'settings', 'new', 'setup', 'checkin/2026-12-14', 'session/s1', 'session/s2', 'session/s3', 'session/s4', 'session/s5']) {
     await app.goto(`/#/${path}`);
     await expect(app.locator('button').first()).toBeVisible();
+    // Open the first logged row and every folded part, so their controls are measured too.
+    for (const row of await app.getByRole('button', { name: /^Edit / }).all()) await row.click();
+    await app.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
     const report = await app.evaluate(() => ({
-      small: [...document.querySelectorAll<HTMLElement>('button, input, select, textarea')]
+      small: [...document.querySelectorAll<HTMLElement>('button, input, select, textarea, summary')]
         .filter((e) => e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().width < 44)
         .map((e) => `${e.textContent || e.id} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`),
       sideways: document.documentElement.scrollWidth - innerWidth,

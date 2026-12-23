@@ -14,6 +14,14 @@ export function Setup() {
   const [error, setError] = useState<{ field: 'url' | 'token' | 'form'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
+  /** The Sheet's menu copies the address and the token together, so one paste fills in both. */
+  function paste(text: string, single: (v: string) => void) {
+    const both = /^\s*(https:\/\/\S+)\s+(\S{20,})\s*$/.exec(text);
+    if (!both) return single(text);
+    setUrl(both[1]!);
+    setToken(both[2]!);
+  }
+
   async function submit(event: Event) {
     event.preventDefault();
     const checked = checkUrl(url);
@@ -44,14 +52,14 @@ export function Setup() {
         </div>
       )}
       <form onSubmit={submit}>
-        <Field label="API address" hint="Ends in /exec" error={error?.field === 'url' ? error.text : null}>
+        <Field label="API address" hint="On the Mac, in the Sheet: Training Log, then Show API token. Copy both, and paste here." error={error?.field === 'url' ? error.text : null}>
           {(id) => (
-            <input id={id} type="url" value={url} autocomplete="off" autocapitalize="off" spellcheck={false} onInput={(e) => setUrl(e.currentTarget.value)} />
+            <input id={id} type="text" inputMode="url" value={url} autocomplete="off" autocapitalize="off" spellcheck={false} onInput={(e) => paste(e.currentTarget.value, setUrl)} />
           )}
         </Field>
-        <Field label="Token" hint="In the Sheet: Training Log, then Show API token" error={error?.field === 'token' ? error.text : null}>
+        <Field label="Token" error={error?.field === 'token' ? error.text : null}>
           {(id) => (
-            <input id={id} type="password" value={token} autocomplete="off" onInput={(e) => setToken(e.currentTarget.value)} />
+            <input id={id} type="password" value={token} autocomplete="off" onInput={(e) => paste(e.currentTarget.value, setToken)} />
           )}
         </Field>
         {error?.field === 'form' && <p class="error" role="alert">{error.text}</p>}

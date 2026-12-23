@@ -1,6 +1,6 @@
 import { addDays } from '../../../shared/dates';
 import { showDate, today } from '../core/clock';
-import { go, loaded, refreshing, sessions, unsavedSessions } from '../state';
+import { checkinFor, go, loaded, refreshing, sessions, useDraft, waiting } from '../state';
 import { SessionList } from '../ui/session-list';
 import { Shell } from '../ui/shell';
 
@@ -9,15 +9,16 @@ export function Today() {
   const all = sessions.value;
   const todays = all.filter((s) => s.date === day);
   const lastWeek = all.filter((s) => s.date! < day && s.date! >= addDays(day, -7));
-  const waiting = unsavedSessions.value.length;
+  const count = waiting.value.length;
   return (
     <Shell title={showDate(day, { weekday: 'long', month: 'long', day: 'numeric' })}>
-      {waiting > 0 && (
+      {count > 0 && (
         <div class="notice warn" role="status">
-          <p>{waiting === 1 ? '1 session is' : `${waiting} sessions are`} saved on this phone but not in the Sheet yet.</p>
+          <p>{count === 1 ? '1 entry is' : `${count} entries are`} saved on this phone but not in the Sheet yet.</p>
         </div>
       )}
       <button type="button" class="primary" onClick={() => go('new')}>Log a session</button>
+      <CheckinCard day={day} />
       <section>
         <h2>Today</h2>
         {todays.length ? <SessionList rows={todays} /> : <p class="empty">{loaded.value || !refreshing.value ? 'Nothing logged yet.' : 'Loading…'}</p>}
@@ -29,5 +30,17 @@ export function Today() {
         </section>
       )}
     </Shell>
+  );
+}
+
+function CheckinCard({ day }: { day: string }) {
+  const row = checkinFor(day);
+  const { state } = useDraft(row?.id ?? '');
+  const open = () => go(`checkin/${day}`);
+  if (!row) return <button type="button" class="big" onClick={open}>Daily check-in</button>;
+  return (
+    <button type="button" class="quiet done" onClick={open}>
+      Check-in done{state === 'problem' ? ', not in the Sheet yet' : ''}. Edit
+    </button>
   );
 }

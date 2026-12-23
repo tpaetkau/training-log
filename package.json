@@ -18,8 +18,8 @@
     "docs": "tsx scripts/gen-docs.ts",
     "build:gas": "npm run docs && node apps-script/build.mjs",
     "gas:create": "node scripts/gas-create.mjs",
-    "gas:push:test": "npm run build:gas && cd apps-script && clasp --project .clasp.test.json push --force",
-    "gas:push:prod": "npm run build:gas && cd apps-script && clasp --project .clasp.prod.json push --force",
+    "gas:push:test": "npm run docs && node apps-script/build.mjs test && cd apps-script && clasp --project .clasp.test.json push --force",
+    "gas:push:prod": "npm run docs && node apps-script/build.mjs prod && cd apps-script && clasp --project .clasp.prod.json push --force",
     "gas:deploy": "node scripts/gas-deploy.mjs",
     "test:api": "vitest run --config vitest.api.config.ts",
     "gas:status:test": "npm run build:gas && cd apps-script && clasp --project .clasp.test.json show-file-status"

@@ -1,16 +1,38 @@
 /** Pure helpers for lists of rows. */
 import type { AnyRow } from '../../../shared/api';
+import { headersOf, type Row, type TabName } from '../../../shared/schema';
+
+/** A row with every column present and blank, so nothing has to guess about missing ones. */
+export function blankRow<N extends TabName>(tab: N): Row<N> {
+  return Object.fromEntries(headersOf(tab).map((c) => [c, null])) as unknown as Row<N>;
+}
+
+/** Without blanks and server columns, to save space on the phone. fillRow undoes it. */
+export function slimRow(row: AnyRow): AnyRow {
+  return Object.fromEntries(Object.entries(row).filter(([k, v]) => v !== null && k !== 'created_at' && k !== 'updated_at' && k !== 'deleted'));
+}
+
+export function fillRow(tab: TabName, slim: AnyRow): AnyRow {
+  return { ...blankRow(tab), ...slim } as AnyRow;
+}
+
+/** A save takes a few seconds, so a read that started around the same time may have missed it. */
+const OVERLAP_MS = 60000;
+
+/** True when this version was saved so close to a read that the read may not show it. */
+export function savedAround(stamp: unknown, readAt: string): boolean {
+  return Date.parse(String(stamp ?? '')) > Date.parse(readAt) - OVERLAP_MS;
+}
 
 /**
- * A fresh read, unless we already know better. A save that finished while the read was running has a
- * later updated_at than what the read saw.
+ * The fresh read wins, except over a newer version this phone saved while the read was running. Older
+ * leftovers never win, so the phone follows along when Tyler restores the Sheet from version history.
  */
 export function mergeRows<T extends AnyRow>(known: readonly T[], fetched: readonly T[], readAt: string): T[] {
   const byId = new Map(fetched.map((r) => [r.id, r]));
   for (const row of known) {
-    const stamp = String(row.updated_at ?? '');
     const other = byId.get(row.id!);
-    if (other ? stamp > String(other.updated_at ?? '') : stamp > readAt) byId.set(row.id!, row);
+    if (savedAround(row.updated_at, readAt) && (!other || Date.parse(String(row.updated_at)) > Date.parse(String(other.updated_at ?? '')))) byId.set(row.id!, row);
   }
   return [...byId.values()];
 }

@@ -13,6 +13,7 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `validate.ts` row validation derived from the schema.
   - `cells.ts` row object <-> Sheet cell array.
   - `api.ts` the API contract: actions, payloads, answers, error codes. Types and names only.
+  - `units.ts` kg and lb. `grades.ts` climbing grades and `grade_index`.
   - `dates.ts` calendar math on YYYY-MM-DD text.
   - `seed.ts` seed exercise library.
   - `coach-guide.md` hand-written coach guide with `{{placeholders}}`; `docs.ts` renders it.
@@ -28,7 +29,9 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
 - `tests-api/` integration tests against the TEST Sheet.
 - `web/` the PWA: Preact, signals, Vite. Hash routes, one bundle, no router library.
   - `src/core/drafts.ts` drafts and autosave; read its header before touching saves. `api.ts` client, `connection.ts` URL and token, `rows.ts`, `storage.ts`, `clock.ts`.
-  - `src/state.ts` everything the screens show, and the actions they call. `src/screens/`, `src/ui/`, `src/style.css`.
+  - `src/state.ts` everything the screens show, and the actions they call. `src/screens/`, `src/panels/` (one logger per kind of session), `src/ui/`, `src/style.css`.
+  - `src/ui/row-log.tsx` the control every logger shares: rows logged so far, and the next one filled in from the last.
+  - `src/core/sets.ts`, `climbs.ts`, `hangs.ts`, `legs.ts` the rules behind the loggers, without any screen.
   - `sw.js` the service worker; `vite.config.ts` fills in its file list and adds the content security policy.
   - `tests/` unit tests (part of `npm test`). `e2e/` Playwright in WebKit at iPhone size, over the real API code and an in-memory Sheet.
   - `dev/fake-api.ts` made-up data for `npm run dev`; connect with the address and token in that file.
@@ -104,6 +107,13 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - M2: A new session is not sent until Tyler changes something or taps Finish.
 - M2: Start time is left blank with a "Now" button. A wrong default would break the coach's matching to Garmin.
 - M2: The common session form is built (it is what autosave runs on). M3 adds the type panels to it.
+- M3: Loads are stored in kg rounded to 0.01, which brings back every 0.1 lb exactly.
+- M3: Routes (YDS, French) share one `grade_index` scale and boulders (V, Font) another. A plain 5.10 sits in the middle of 5.10a to d.
+- M3: One leg copies the session's duration, distance and vert; with more legs, the session is their total (`syncLegs`).
+- M3: A new exercise or place is saved before the session that uses it, because the server refuses unknown ids.
+- M3: The phone keeps a year of sets for "last time". Older sessions load theirs when opened. If the phone's copy and the Sheet differ, the Sheet wins unless the phone saved within a minute of the read; so restoring the Sheet from version history works.
+- M3: The rest clock counts down `default_rest_s` after each logged set. No sound: iPhone web apps can't alert in the background.
+- M3: The Sheet's token dialog copies the API address and token together, and the setup screen takes both in one paste.
 
 ## Status
 
@@ -111,8 +121,8 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - [x] Public GitHub repo, with Pages deploying from GitHub Actions (`.github/workflows/deploy.yml`): every push runs `npm run check`, and a push to `main` that passes publishes `web/`.
 - [x] M1 API. Unit tests, integration tests on TEST, and the browser check from GitHub Pages all pass (Dec 23, 2026). The real Sheet has no API yet: run `npm run gas:deploy -- prod` when the app is ready for Tyler's phone.
 - [x] M2 App shell: setup, Today, session form, History (list and calendar), Settings, autosave, offline shell, Pages deploy.
-- [ ] M3 Loggers (stop for iPhone test). Before the stop, run `npm run gas:deploy -- prod` and walk Tyler through the phone setup. The Sheet's menu does not work in the iPhone Sheets app, so he copies the URL and token from the Mac.
-- [ ] M4 Plan (stop for iPhone test). Decide what happens to a plan row's status when its logged session is deleted; the API leaves it alone.
-- [ ] M5 Library. Offer archive, not delete, for exercises and locations that logs or plans use.
+- [ ] M3 Loggers and check-in: built, tested and published. Waiting for Tyler's iPhone test. The Sheet's menu does not work in the iPhone Sheets app, so he copies the address and token on the Mac.
+- [ ] M4 Plan (stop for iPhone test). Prefill the loggers through `suggest` in `row-log.tsx`, and start a strength session from the plan with the draft's `extra.picked`. Decide what happens to a plan row's status when its logged session is deleted; the API leaves it alone.
+- [ ] M5 Library. Starting a strength session from a template (SPEC 4.2) belongs here too. Offer archive, not delete, for exercises and locations that logs or plans use.
 - [ ] M6 Progress, export, import (stop for iPhone test)
 - [ ] M7 Handoff

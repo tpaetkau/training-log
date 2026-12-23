@@ -36,4 +36,6 @@ if (!id) {
 info[env].deploymentId = id;
 info[env].apiUrl = `https://script.google.com/macros/s/${id}/exec`;
 writeFileSync(infoFile, JSON.stringify(info, null, 2) + '\n');
+// The first deploy only now knows its address, and the Sheet's token dialog shows it. So push once more.
+if (!known) execFileSync('npm', ['run', '--silent', `gas:push:${env}`], { cwd: root, stdio: 'inherit' });
 console.log(`Deployed ${info[env].title} version ${version}.\nAPI URL: ${info[env].apiUrl}`);

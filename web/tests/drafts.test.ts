@@ -3,6 +3,7 @@ import { makeApi } from '../../tests/fake-sheet';
 import type { AnyRow, SavedUnit } from '../../shared/api';
 import { NoAnswer, Refused } from '../src/core/api';
 import { DEBOUNCE_MS, Drafts, type SavePayload } from '../src/core/drafts';
+import { blankRow } from '../src/core/rows';
 import type { KeyValue } from '../src/core/storage';
 
 type Trouble = 'none' | 'never arrives' | 'answer lost';
@@ -135,7 +136,8 @@ describe('bad connections', () => {
   it('carries on after a lost answer, even with new edits and a restart in between', async () => {
     t.net.trouble = 'answer lost';
     t.drafts.open('Sessions', NEW, { StrengthSets: [] });
-    const set = { id: 'a', exercise_id: 'ex-back-squat', exercise_order: 1, set_no: 1, reps: 5, load_kg: 185 * 0.45359237 };
+    // A full row, as the loggers make it: blank session_id and all.
+    const set = { ...(blankRow('StrengthSets') as AnyRow), id: 'a', exercise_id: 'ex-back-squat', exercise_order: 1, set_no: 1, reps: 5, load_kg: 185 * 0.45359237 };
     t.drafts.edit('s1', { rpe: 5 }, { StrengthSets: [set] });
     await settle();
     expect(inSheet().rpe).toBe(5); // it did arrive
@@ -166,6 +168,52 @@ describe('bad connections', () => {
     t.drafts.open('Sessions', NEW);
     expect(t.drafts.storageFull).toBe(true);
   });
+});
+
+describe('new exercises', () => {
+  const squat = { id: 'ex-new', name: 'Sled push', measure: 'reps', updated_at: null };
+  const sets = [{ id: 'a', exercise_id: 'ex-new', exercise_order: 1, set_no: 1, reps: 5 }];
+  function log() {
+    t.drafts.open('Exercises', squat);
+    t.drafts.edit('ex-new', {});
+    t.drafts.close('ex-new');
+    t.drafts.open('Sessions', NEW);
+    t.drafts.edit('s1', {}, { StrengthSets: sets });
+  }
+
+  it('reach the Sheet before the sets that use them, even when slow', async () => {
+    t.net.delay = 5000;
+    log();
+    void t.drafts.flush('s1');
+    await settle(20000);
+    expect(t.net.sent.map((p) => p.tab)).toEqual(['Exercises', 'Sessions']);
+    expect(t.api.sheet.rows('StrengthSets')).toHaveLength(1);
+  });
+
+  it('hold the session back, on the phone, until they are saved', async () => {
+    t.net.trouble = 'never arrives';
+    log();
+    await settle();
+    expect(t.drafts.problem('s1')).toMatchObject({ kind: 'retry', message: expect.stringContaining('Sled push') });
+    expect(t.net.sent.every((p) => p.tab === 'Exercises')).toBe(true);
+    t.net.trouble = 'none';
+    await settle(60000);
+    expect(t.drafts.unsaved()).toEqual([]);
+    expect(t.api.sheet.rows('StrengthSets')).toHaveLength(1);
+  });
+});
+
+it('a second check-in for a day goes into the first one, when Tyler keeps his', async () => {
+  t.api.ok('save', { tab: 'Checkins', row: { id: 'c1', date: '2026-12-14', energy: 2, notes: 'Early', updated_at: null } });
+  t.drafts.open('Checkins', { id: 'c2', date: '2026-12-14', energy: null, notes: null, updated_at: null });
+  t.drafts.edit('c2', { energy: 4 });
+  await settle();
+  expect(t.drafts.problem('c2')).toMatchObject({ kind: 'conflict', message: 'There is already a check-in for 2026-12-14.' });
+  await t.drafts.resolve('c2', 'mine');
+  const rows = t.api.sheet.rows('Checkins');
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ id: 'c1', energy: 4, notes: null });
+  expect(t.drafts.unsaved()).toEqual([]);
 });
 
 describe('real conflicts', () => {

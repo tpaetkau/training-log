@@ -54,12 +54,20 @@ npm run gas:deploy -- test   # push and publish the API for the TEST Sheet (or: 
 npm run test:api        # check the TEST API end to end
 ```
 
-`npm run test:api` needs the TEST token once: in `training-log-db-TEST` choose **Training Log → Show API token**, click **Copy**, then run
+`npm run test:api` needs the TEST token once: in `training-log-db-TEST` choose **Training Log → Show API token**, click **Copy only the token**, then run
 
 ```
 printf 'TEST_API_TOKEN=%s\n' "$(pbpaste)" > .env.test.local
 ```
 
 That file is not committed.
+
+## Connect the app on the iPhone
+
+1. In Safari, open the GitHub Pages address. Tap Share, then **Add to Home Screen**, and open the app from there.
+2. On the Mac, in `training-log-db`, choose **Training Log → Show API token** and click **Copy**.
+3. On the iPhone, paste into **API address**. That fills in the token too. Tap **Connect**.
+
+Copying on the Mac and pasting on the iPhone needs both on the same Apple account, with Bluetooth, Wi-Fi and Handoff on.
 
 A push to `main` that passes its checks publishes the app to GitHub Pages. Rotating the token and restoring from version history are covered as those parts are built.

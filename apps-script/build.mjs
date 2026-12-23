@@ -1,6 +1,7 @@
 // Bundles apps-script/src (TypeScript + shared/) into apps-script/dist/Code.js for clasp.
 // clasp 3 no longer compiles TypeScript, so esbuild does it here.
 import { build } from 'esbuild';
+import { existsSync, readFileSync } from 'node:fs';
 import { copyFile, mkdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +15,11 @@ export const GLOBALS = ['doPost', 'onOpen', 'setupSheet', 'showApiToken', 'rotat
 
 const footer = GLOBALS.map((name) => `function ${name}() { return TL.${name}.apply(this, arguments); }`).join('\n');
 
+// `node build.mjs test|prod` puts that API's address in the Sheet's token dialog. It never enters the repo.
+const infoFile = join(here, '.sheets.local.json');
+const info = existsSync(infoFile) ? JSON.parse(readFileSync(infoFile, 'utf8')) : {};
+const apiUrl = info[process.argv[2]]?.apiUrl ?? '';
+
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 
@@ -25,6 +31,7 @@ await build({
   globalName: 'TL',
   // Apps Script's V8 runtime: keep syntax conservative.
   target: 'es2019',
+  define: { __API_URL__: JSON.stringify(apiUrl) },
   platform: 'neutral',
   charset: 'utf8',
   legalComments: 'none',

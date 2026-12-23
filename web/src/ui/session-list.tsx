@@ -1,9 +1,9 @@
-import { drafts, go, type Session, useDraft } from '../state';
+import { go, openDraft, type Session, useDraft } from '../state';
 import { showDate } from '../core/clock';
 import { TYPE_LABEL } from '../labels';
 
 export function openSession(row: Session): void {
-  drafts.open('Sessions', row);
+  openDraft(row);
   go(`session/${row.id}`);
 }
 

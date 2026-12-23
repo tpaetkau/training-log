@@ -84,42 +84,91 @@ export function parseNumber(text: string, min: number, max: number, whole = fals
   return Number.isFinite(n) && n >= min && n <= max && (!whole || Number.isInteger(n)) ? n : undefined;
 }
 
-export function NumberField(props: {
+interface NumberProps {
   label: string;
   value: number | null;
   onChange: (v: number | null) => void;
   min?: number;
   max?: number;
   whole?: boolean;
-  hint?: string;
-}) {
-  const { min = 0, max = 100000, whole = false } = props;
-  // Keep the text as typed, so "7." doesn't jump back to "7" halfway through.
+}
+
+/** Input props for typing a number. Keeps the text as typed, so "7." doesn't jump back to "7" halfway through. */
+function useNumberInput({ value, onChange, min = 0, max = 100000, whole = false }: NumberProps) {
   const [text, setText] = useState<string | null>(null);
-  const shown = text ?? (props.value === null ? '' : String(props.value));
   const bad = text !== null && parseNumber(text, min, max, whole) === undefined;
+  const range = max < 100000 ? ` from ${min} to ${max}` : min === 0 ? ' of 0 or more' : '';
+  return {
+    error: bad ? `Enter a ${whole ? 'whole ' : ''}number${range}. The last good value is kept.` : null,
+    reset: () => setText(null),
+    input: {
+      type: 'text' as const,
+      inputMode: whole ? ('numeric' as const) : ('decimal' as const),
+      autocomplete: 'off',
+      value: text ?? (value === null ? '' : String(value)),
+      'aria-invalid': bad,
+      // Typing replaces the old number instead of adding to it.
+      onFocus: (e: { currentTarget: HTMLInputElement }) => e.currentTarget.select(),
+      onInput: (e: { currentTarget: HTMLInputElement }) => {
+        const next = e.currentTarget.value;
+        setText(next);
+        const n = parseNumber(next, min, max, whole);
+        if (n !== undefined) onChange(n);
+      },
+      onBlur: () => !bad && setText(null),
+    },
+  };
+}
+
+export function NumberField(props: NumberProps & { hint?: string }) {
+  const { input, error } = useNumberInput(props);
   return (
-    <Field
-      label={props.label}
-      {...(props.hint ? { hint: props.hint } : {})}
-      error={bad ? `Enter a ${whole ? 'whole ' : ''}number${max < 100000 ? ` from ${min} to ${max}` : ` of ${min} or more`}. The last good value is kept.` : null}
-    >
+    <Field label={props.label} {...(props.hint ? { hint: props.hint } : {})} error={error}>
+      {(id) => <input id={id} {...input} />}
+    </Field>
+  );
+}
+
+/** A number with big - and + buttons. `signed` adds a button for a negative number, which the iPhone keypad can't type. */
+export function Stepper(props: NumberProps & { step?: number; signed?: boolean }) {
+  const { step = 1, signed, value } = props;
+  const min = props.min ?? (signed ? -100000 : 0);
+  const max = props.max ?? 100000;
+  const { input, error, reset } = useNumberInput({ ...props, min, max });
+  const to = (n: number) => {
+    reset();
+    props.onChange(Math.min(max, Math.max(min, Math.round(n * 100) / 100)));
+  };
+  return (
+    <Field label={props.label} error={error}>
       {(id) => (
-        <input
-          id={id}
-          type="text"
-          inputMode={whole ? 'numeric' : 'decimal'}
-          autocomplete="off"
-          value={shown}
-          aria-invalid={bad}
-          onInput={(e) => {
-            const next = e.currentTarget.value;
-            setText(next);
-            const n = parseNumber(next, min, max, whole);
-            if (n !== undefined) props.onChange(n);
-          }}
-          onBlur={() => !bad && setText(null)}
-        />
+        <div class="stepper">
+          <button type="button" aria-label={`Less: ${props.label}`} onClick={() => to((value ?? 0) - step)}>−</button>
+          <input id={id} {...input} />
+          <button type="button" aria-label={`More: ${props.label}`} onClick={() => to((value ?? 0) + step)}>+</button>
+          {signed && <button type="button" aria-label={`Switch between added and assisted: ${props.label}`} onClick={() => value && to(-value)}>±</button>}
+        </div>
+      )}
+    </Field>
+  );
+}
+
+/** A dropdown over a map of labels. */
+export function Select<T extends string>(props: {
+  label: string;
+  options: Partial<Record<T, string>>;
+  value: T | null;
+  onChange: (value: T | null) => void;
+  /** Words for "not recorded". Leave out when a value is required. */
+  blank?: string;
+}) {
+  return (
+    <Field label={props.label}>
+      {(id) => (
+        <select id={id} value={props.value ?? ''} onChange={(e) => props.onChange((e.currentTarget.value || null) as T | null)}>
+          {(props.blank !== undefined || props.value === null) && <option value="">{props.blank ?? ''}</option>}
+          {(Object.entries(props.options) as Array<[T, string]>).map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
       )}
     </Field>
   );
