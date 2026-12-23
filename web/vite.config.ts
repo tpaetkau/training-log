@@ -29,16 +29,23 @@ const serviceWorker: Plugin = {
   apply: 'build',
   closeBundle() {
     const dist = join(import.meta.dirname, 'dist');
-    const files = (readdirSync(dist, { recursive: true, withFileTypes: true }) as import('node:fs').Dirent[])
+    const all = (readdirSync(dist, { recursive: true, withFileTypes: true }) as import('node:fs').Dirent[])
       .filter((f) => f.isFile() && f.name !== 'sw.js')
       .map((f) => relative(dist, join(f.parentPath, f.name)))
       .sort();
+    const isDemo = (f: string) => f.startsWith('demos/');
+    const files = all.filter((f) => !isDemo(f));
+    const demos = all.filter((f) => isDemo(f) && !f.endsWith('.txt'));
     const source = readFileSync(join(import.meta.dirname, 'sw.js'), 'utf8');
-    const hash = createHash('sha256').update(source);
-    for (const f of files) hash.update(f).update(readFileSync(join(dist, f)));
+    const hashOf = (list: string[], seed = '') => list.reduce((h, f) => h.update(f).update(readFileSync(join(dist, f))), createHash('sha256').update(seed)).digest('hex').slice(0, 12);
+    const list = (names: string[]) => JSON.stringify(names.map((f) => `./${f}`));
     writeFileSync(
       join(dist, 'sw.js'),
-      source.replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify(files.map((f) => `./${f}`))),
+      source
+        .replace('__VERSION__', hashOf(files, source))
+        .replace('__FILES__', list(files))
+        .replace('__DEMO_VERSION__', `demos-${hashOf(demos)}`)
+        .replace('__DEMO_FILES__', list(demos)),
     );
   },
 };

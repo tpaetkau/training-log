@@ -30,6 +30,7 @@
     "@types/google-apps-script": "^2.0.18",
     "@types/node": "^22.0.0",
     "esbuild": "^0.28.2",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.5",

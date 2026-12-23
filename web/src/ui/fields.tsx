@@ -1,4 +1,5 @@
 /** Form controls. Every tap target is at least 44 px (SPEC.md 4.9). */
+import { signal } from '@preact/signals';
 import { useId, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 
@@ -54,21 +55,27 @@ export const YES_NO: Array<Option<boolean>> = [
   { value: true, label: 'Yes' },
 ];
 
+/** The explanation that is open now. */
+const help = signal<string | null>(null);
+
+/** Where the text behind a "?" appears: in the flow, so it never covers a button. */
+export function HelpText({ text }: { text: string }) {
+  return help.value === text ? <p class="hint help-text" role="note">{text}</p> : null;
+}
+
 export function Field(props: { label: string; children: (id: string) => ComponentChildren; error?: string | null; hint?: string; hideLabel?: boolean; help?: string }) {
   const id = useId();
-  const [helping, setHelping] = useState(false);
   const label = <label class={props.hideLabel ? 'unseen' : 'label'} for={id}>{props.label}</label>;
   return (
     <div class="field">
       {props.help ? (
         <div class="with-help">
           {label}
-          <button type="button" class="help" aria-label={`What is ${props.label}?`} aria-expanded={helping} onClick={() => setHelping(!helping)}>?</button>
+          <button type="button" class="help" aria-label={`What is ${props.label}?`} aria-expanded={help.value === props.help} onClick={() => (help.value = help.value === props.help ? null : props.help!)}>?</button>
         </div>
       ) : (
         label
       )}
-      {helping && <p class="hint help-text">{props.help}</p>}
       {props.hint && <span class="hint">{props.hint}</span>}
       {props.children(id)}
       {props.error && <span class="error" role="alert">{props.error}</span>}

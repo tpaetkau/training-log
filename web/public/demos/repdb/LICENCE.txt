@@ -1,0 +1,4 @@
+Exercise data by RepDB (https://repdb.co). Pictures from the RepDB free set, resized for this app.
+Licence: https://github.com/sergei-argutin/exercise-dataset/blob/main/LICENSE-DATA.md
+They may be used inside applications with this credit. They may not be republished as a dataset, and may not
+be used as input or reference for image generators.

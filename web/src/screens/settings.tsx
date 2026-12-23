@@ -55,6 +55,21 @@ export function Settings() {
         </button>
       </section>
       <section>
+        <h2>Exercise demos</h2>
+        <Choice
+          label="Show pictures of exercises"
+          options={[{ value: true, label: 'On' }, { value: false, label: 'Off' }]}
+          value={prefs.value.demos}
+          onChange={(v) => v !== null && setPref({ demos: v })}
+        />
+        <p class="hint">
+          <a href="https://repdb.co" target="_blank" rel="noreferrer">Exercise data by RepDB (repdb.co)</a>. Line drawings by{' '}
+          <a href="https://github.com/bryllim/workout-guide" target="_blank" rel="noreferrer">Bryl Lim and Everkinetic</a>,{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>, resized. Thirteen drawings
+          were made for this app. The videos are other people's; nobody has checked them for you.
+        </p>
+      </section>
+      <section>
         <h2>Connection</h2>
         <p>Connected to <b>{c.sheet}</b>.</p>
         <button type="button" onClick={() => go('setup')}>Change address or token</button>

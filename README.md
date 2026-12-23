@@ -11,6 +11,12 @@ iPhone PWA  --POST JSON + token-->  Apps Script web app  -->  training-log-db (G
 - Data model: `shared/schema.ts`. Coach guide: `COACH.md` (also in the Sheet's README tab).
 - Status and conventions: `CLAUDE.md`.
 
+## Credits
+
+- [Exercise data by RepDB (repdb.co)](https://repdb.co): most exercise pictures, from the RepDB free set, resized. They may not be republished as a dataset or fed to image generators.
+- Line drawings by [Bryl Lim and Everkinetic](https://github.com/bryllim/workout-guide), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), resized.
+- The other thirteen drawings were made for this app (`scripts/draw-demos.mjs`).
+
 ## One-time setup (Tyler, on the Mac)
 
 You need Node 20 or later (`node -v`).
@@ -69,5 +75,9 @@ That file is not committed.
 3. On the iPhone, paste into **API address**. That fills in the token too. Tap **Connect**.
 
 Copying on the Mac and pasting on the iPhone needs both on the same Apple account, with Bluetooth, Wi-Fi and Handoff on.
+
+## Lost or replaced phone
+
+In `training-log-db`, choose **Training Log → Rotate token**. The old token stops working at once, so a lost phone can no longer read or write anything. Then connect your new phone with the new token. To clean a phone you still have, use **Settings → Disconnect this phone** in the app.
 
 A push to `main` that passes its checks publishes the app to GitHub Pages. Rotating the token and restoring from version history are covered as those parts are built.

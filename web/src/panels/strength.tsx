@@ -3,10 +3,11 @@ import type { AnyRow } from '../../../shared/api';
 import { describeSet, describeSets, groupSets, nextSet, SET_TYPE_LABEL, ungroup, type Exercise, type Group, type StrengthSet } from '../core/sets';
 import { describeItem, plannedSet } from '../core/plan';
 import { drafts, exercises, lastTime, loadUnit, say, setting, targetsOf, type Session } from '../state';
-import { Select, Stepper } from '../ui/fields';
+import { HelpText, Select, Stepper } from '../ui/fields';
 import { LoadStepper } from '../ui/load';
 import { RowLog } from '../ui/row-log';
 import { running, startHold, startRest } from '../timers';
+import { Demo } from '../ui/demo';
 import { ExercisePicker } from './exercise-picker';
 
 const RIR: Record<string, string> = Object.fromEntries([0, 1, 2, 3, 4, 5].map((n) => [n, String(n)]));
@@ -84,6 +85,7 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
             </button>
             {isOpen && (
               <>
+                {exercise && <Demo exercise={exercise} />}
                 <RowLog
                   noun="set"
                   rows={card.sets}
@@ -140,6 +142,7 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
                           <Select label="Side" options={{ both: 'Each', left: 'Left', right: 'Right' }} value={s.side} onChange={(v) => set({ side: v })} />
                         )}
                       </div>
+                      <HelpText text={RIR_HELP} />
                     </>
                   )}
                 />

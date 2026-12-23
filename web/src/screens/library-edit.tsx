@@ -13,6 +13,7 @@ import {
   archive, deleteRow, drafts, exercises, goBack, isUsed, lastTime, linesOf, loaded, loadUnit, locations, openLibrary, startWorkout, useDraft, workouts,
 } from '../state';
 import { Choice, NameField, NumberField, Select, Stepper, TextField, YES_NO } from '../ui/fields';
+import { Demo } from '../ui/demo';
 import { LoadStepper } from '../ui/load';
 import { PLACE_LABEL } from '../ui/place';
 import { ProblemCard } from '../ui/problem';
@@ -102,6 +103,8 @@ export function ExerciseScreen({ id }: { id: string }) {
       />
       <Choice label="One side at a time?" options={YES_NO} value={row.unilateral ?? false} onChange={(v) => set({ unilateral: !!v })} />
       <Choice label="Is body weight the load?" hint="Then the load you enter is added weight, or assistance" options={YES_NO} value={row.bodyweight ?? false} onChange={(v) => set({ bodyweight: !!v })} />
+      <Demo exercise={row} />
+      <TextField label="Your own video link" value={row.video_url} placeholder="https://… replaces the built-in one" onChange={(v) => set({ video_url: v })} />
       <TextField label="Notes" value={row.notes} onChange={(v) => set({ notes: v })} />
       <PutAway tab="Exercises" row={row} what="exercise" used={used} />
     </EditScreen>

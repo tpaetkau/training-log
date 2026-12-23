@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import './style.css';
+import { prefs } from './core/prefs';
 import { connection, route, start, updateReady } from './state';
 import { CheckinScreen } from './screens/checkin';
 import { History } from './screens/history';
@@ -50,7 +51,9 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   });
   sw.register('./sw.js')
     .then((reg) => {
-      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void reg.update().catch(() => {}));
+      // Fetch the exercise pictures quietly, once the app has settled.
+      setTimeout(() => prefs.value.demos && navigator.onLine && (sw.controller ?? (reg as ServiceWorkerRegistration | undefined)?.active)?.postMessage('fetch-demos'), 8000);
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void reg?.update().catch(() => {}));
     })
     .catch(() => {}); // no worker here: everything works, except opening without signal
 }

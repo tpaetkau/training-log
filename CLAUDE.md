@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Notes for future Claude sessions on this repo. Read `SPEC.md` first; it is the source of requirements. It is git-ignored (this repo is public), so it exists only in the local folder and in the claude.ai project "Workout App Builder".
+Notes for future Claude sessions on this repo. Read `SPEC.md` first, then `private/SPEC-ADDENDUM-1.md`; they are the source of requirements, and where they differ the addendum wins. Both are git-ignored (this repo is public), so it exists only in the local folder and in the claude.ai project "Workout App Builder".
 
 ## What this is
 
@@ -13,6 +13,7 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `validate.ts` row validation derived from the schema.
   - `cells.ts` row object <-> Sheet cell array.
   - `api.ts` the API contract: actions, payloads, answers, error codes. Types and names only.
+  - `board.ts` the hangboard's holds. `seed-hangs.ts` hangboard workouts to start with.
   - `units.ts` kg and lb. `grades.ts` climbing grades and `grade_index`.
   - `dates.ts` calendar math on YYYY-MM-DD text.
   - `seed.ts` seed exercise library.
@@ -21,15 +22,18 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `src/main.ts` bundle entry. `build.mjs` bundles to `dist/Code.js` with esbuild.
   - `src/setup-plan.ts` pure plan of tabs, formats, validation, seeds (unit-tested).
   - `src/setup.ts` applies the plan with SpreadsheetApp. Idempotent; never overwrites data.
+  - `src/migrations.ts` the steps between schema versions. Setup runs them; the version is written last.
   - `src/token.ts`, `src/ui.ts` API token and the "Training Log" Sheet menu.
   - `src/api/` the JSON API. `gas.ts` is the only file that calls Google (`doPost`, the lock, the Sheet store); `handle.ts` (token, dispatch), `save.ts`, `plan.ts`, `settings.ts`, `read.ts` and `db.ts` are pure and unit-tested.
   - `src/generated/readme-rows.json` generated; do not edit.
-- `scripts/` `gen-docs.ts` (COACH.md + README tab rows), `gas-create.mjs` (create a Sheet + bound script), `gas-deploy.mjs` (push + publish the web app), `gen-icons.mjs` (app icons).
+- `scripts/` `gen-docs.ts` (COACH.md + README tab rows), `gas-create.mjs` (create a Sheet + bound script), `gas-deploy.mjs` (push + publish the web app), `gen-icons.mjs` (app icons), `check-privacy.ts` (part of `npm run check`), `build-demos.mjs` and `draw-demos.mjs` (exercise pictures).
 - `tests/` vitest unit tests; `fake-sheet.ts` is an in-memory Sheet that runs the real request path.
 - `tests-api/` integration tests against the TEST Sheet. `plan.test.ts` needs the sample week of 2026-12-21 there; don't edit those rows.
 - `web/` the PWA: Preact, signals, Vite. Hash routes, one bundle, no router library.
   - `src/core/drafts.ts` drafts and autosave; read its header before touching saves. `api.ts` client, `connection.ts` URL and token, `rows.ts`, `storage.ts`, `clock.ts`.
   - `src/state.ts` everything the screens show, and the actions they call. `src/screens/`, `src/panels/` (one logger per kind of session), `src/ui/`, `src/style.css`.
+  - `src/core/timer.ts` the pure countdown behind every timer. `src/timers.ts` runs it, with `core/sound.ts` and `core/wake.ts`. Drive tests with a fake clock.
+  - `src/core/demos.ts`, `videos.ts`, `src/ui/demo.tsx` exercise pictures and video links. Pictures have their own cache in `sw.js`, outside the app shell.
   - `src/ui/row-log.tsx` the control every logger shares: rows logged so far, and the next one filled in from the last.
   - `src/core/sets.ts`, `climbs.ts`, `hangs.ts`, `legs.ts`, `plan.ts`, `workouts.ts` the rules behind the loggers, the plan and saved workouts, without any screen.
   - `sw.js` the service worker; `vite.config.ts` fills in its file list and adds the content security policy.
@@ -42,7 +46,7 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
 ```
 npm test                 # unit tests
 npm run typecheck        # tsc (TypeScript 7)
-npm run check            # both
+npm run check            # privacy check, then both
 npm run docs             # regenerate COACH.md and README tab rows
 npm run build:gas        # docs + bundle apps-script/dist
 npm run gas:create -- test|prod   # create Sheet + bound script (Tyler's Google login)
@@ -65,7 +69,7 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 
 ## Conventions
 
-- Schema change: follow SPEC.md 5.4. Bump `SCHEMA_VERSION`, add a migration, `npm run docs`, update the verbatim lists in `tests/schema.test.ts`, and end with a note telling Tyler the coach's project instructions need updating. New columns go at the right only.
+- Schema change: follow SPEC.md 5.4. Add a step to `migrations.ts` even when there is no data to change. Tyler copies the real Sheet first (File > Make a copy), then runs Training Log > Set up or repair sheet, which applies it. On TEST, the API action `upgrade` does the same. Then deploy the API, then merge the app. Bump `SCHEMA_VERSION`, add a migration, `npm run docs`, update the verbatim lists in `tests/schema.test.ts`, and end with a note telling Tyler the coach's project instructions need updating. New columns go at the right only, after `deleted`.
 - Apps Script runtime: esbuild targets es2019 syntax, but built-ins are not polyfilled. In `apps-script/src` and any `shared/` file it imports, avoid `replaceAll`, `Array.prototype.at`, `Object.hasOwn`, `structuredClone`, and similar post-2019 methods. `shared/docs.ts` runs only in Node, so it may use them.
 - New top-level Apps Script functions (triggers, menu callbacks, `doPost`) must be exported from `src/main.ts` and listed in `GLOBALS` in `build.mjs`.
 - All text-like columns (id, ref, text, date, time, timestamp, enum, grade) are formatted as plain text in the Sheet. Numbers and booleans are not.
@@ -80,6 +84,9 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 
 ## Safety rules
 
+- The repo and the site are public; the data is not. Never put anything about Tyler's ability, injuries, gyms or the coach's rulings in code, comments, tests, seeds or commit messages. Sample data uses invented names.
+- After every `gas:deploy`, the script checks that requests without the right token are refused. Never send the real script anything else.
+- RepDB pictures must never be an input or reference for an image generator, and the repo may not become a dataset of them. Keep the licence notes and the credits in Settings and README.md.
 - `.gitignore` ignores every folder named `data`, `private` or `exports`. Never give a source folder one of those names: git skips it without a word.
 - Never commit: `.clasprc.json`, `apps-script/.clasp.*.json`, `apps-script/.sheets.local.json`, `.env*`, `SPEC.md`, `private/` (import sources), exports, Tyler's Word doc. See `.gitignore`.
 - Integration tests run against `training-log-db-TEST` only. Never point a test at the real Sheet.
@@ -112,7 +119,7 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - M3: One leg copies the session's duration, distance and vert; with more legs, the session is their total (`syncLegs`).
 - M3: A new exercise or place is saved before the session that uses it, because the server refuses unknown ids.
 - M3: The phone keeps a year of sets for "last time". Older sessions load theirs when opened. If the phone's copy and the Sheet differ, the Sheet wins unless the phone saved within a minute of the read; so restoring the Sheet from version history works.
-- M3: The rest clock counts down `default_rest_s` after each logged set. No sound: iPhone web apps can't alert in the background.
+- M3: The rest clock counts down `default_rest_s` after each logged set. (Replaced: it now beeps; see A1.)
 - M3: The Sheet's token dialog copies the API address and token together, and the setup screen takes both in one paste.
 - M4: Plan rows are drafts too, sent through `setPlanStatus`. A plan row waits for its new session to be saved, never the other way round, or both would wait forever.
 - M4: If the coach edits a plan row while Tyler finishes it, the status is saved on top of the coach's new version without asking. The app asks only if the status itself changed elsewhere.
@@ -123,15 +130,23 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - M5: The API refuses to delete an exercise or place that live logs, workouts or plans use. The phone only knows a year of sets, so the server decides. Archive those instead.
 - M5: A saved workout's lines are shown to the loggers as plan items (`asTargets`), so the plan and workouts share one path. The link from a session to its workout stays on the phone; `Sessions` has no column for it.
 - M5: Exercises picked but not started survive leaving an unfinished session (`leftovers` in the phone's storage, last 10 sessions). Finish clears them.
+- A1 (addendum 1): Timers beep with Web Audio in the `ambient` audio session, so they mix with music and never pause it. The price is that silent mode mutes them, which a page can't detect. No sound while the app is hidden or the phone locked.
+- A1: Every timed phase ends the same way (`cuesOf` in `timer.ts`): a warning at 10 s if the phase is 15 s or longer, then 3, 2, 1, then a go or stop tone. Higher pitch leads into work.
+- A1: Beep volume and the demo switch live on the phone (`core/prefs.ts`), not in the Sheet's Settings.
+- A1: "Each side" timed sets run left, then right, and log one row if both were held equally long, else one row per side.
+- A1: `attempts` means total tries, including the successful one.
+- A1: Pallof press, deadlift, trap bar deadlift and farmer carry skip a Workout Guide frame that is much fainter or bolder than the others.
 
 ## Status
 
 - [x] M0. Both Sheets are set up and checked against the schema (Dec 23, 2026): tabs, headers, text formats, dropdowns, 73 exercises, README rows. A coach-style append through the Sheets connector passed on TEST.
 - [x] Public GitHub repo, with Pages deploying from GitHub Actions (`.github/workflows/deploy.yml`): every push runs `npm run check`, and a push to `main` that passes publishes `web/`.
-- [x] M1 API. Unit tests, integration tests on TEST, and the browser check from GitHub Pages all pass (Dec 23, 2026). The real Sheet has no API yet: run `npm run gas:deploy -- prod` when the app is ready for Tyler's phone.
+- [x] M1 API. Unit tests, integration tests on TEST, and the browser check from GitHub Pages all pass (Dec 23, 2026).
 - [x] M2 App shell: setup, Today, session form, History (list and calendar), Settings, autosave, offline shell, Pages deploy.
 - [x] M3 Loggers and check-in. Tyler tried them on his iPhone (Dec 23, 2026). The Sheet's menu does not work in the iPhone Sheets app, so he copies the address and token on the Mac.
 - [x] M4 Plan. Tyler logged a planned session from his iPhone against the sample week in the TEST Sheet (Dec 23, 2026); the rows arrived correctly.
 - [x] M5 Library: exercises, places and saved workouts, with archive, delete and undo; start a session from a workout, or save one as a workout.
+- [ ] Addendum 1, steps A to C: schema version 2, countdowns, exercise demos. Built and tested on TEST. Next: Tyler copies and updates the real Sheet, then deploy, merge, and stop for his iPhone test (addendum section 8).
+- [ ] Addendum 1, steps D and E: gym climbing screen, hangboard timer. Then stop for his iPhone test.
 - [ ] M6 Progress, export, import (stop for iPhone test). Before the import, Tyler puts copies of his Word log and workbook in `private/`. The API has no import action yet; `save` accepts `source: import`.
 - [ ] M7 Handoff
