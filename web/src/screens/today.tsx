@@ -25,7 +25,7 @@ export function Today() {
       )}
       <PlanProblems />
       <CheckinCard day={day} />
-      {planned.length > 0 && <PlanDay rows={planned} />}
+      {planned.length > 0 ? <PlanDay rows={planned} /> : loaded.value && <p class="empty">No plan for today.</p>}
       <button type="button" class={planned.length ? 'big' : 'primary'} onClick={() => go('new')}>{planned.length ? 'Log something else' : 'Log a session'}</button>
       {(extra.length > 0 || !planned.length) && (
         <section>

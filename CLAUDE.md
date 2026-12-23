@@ -116,7 +116,7 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - M3: The Sheet's token dialog copies the API address and token together, and the setup screen takes both in one paste.
 - M4: Plan rows are drafts too, sent through `setPlanStatus`. A plan row waits for its new session to be saved, never the other way round, or both would wait forever.
 - M4: If the coach edits a plan row while Tyler finishes it, the status is saved on top of the coach's new version without asking. The app asks only if the status itself changed elsewhere.
-- M4: Finish sets the status: done, partial if Tyler says so, or moved (with a note) when the session's date differs from the plan's. Back leaves it planned, and the card offers Continue.
+- M4: Finish sets the status: done, partial if planned sets, climbs or hangs are missing (Tyler can overrule it), or moved (with a note) when the session's date differs from the plan's. Back leaves it planned, and the card offers Continue.
 - M4: Deleting a logged session sets its plan row back to planned. Undo restores both.
 - M4: `PlanItems` has no protocol column, so the app guesses it for hangs: repeaters for short rests, density for hangs of 20 s or more, else max hangs. Tyler can change it.
 - M4: The app shows slips in the coach's rows (such as a mistyped date, which would hide a session) on Today and Week.
@@ -128,7 +128,7 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - [x] M1 API. Unit tests, integration tests on TEST, and the browser check from GitHub Pages all pass (Dec 23, 2026). The real Sheet has no API yet: run `npm run gas:deploy -- prod` when the app is ready for Tyler's phone.
 - [x] M2 App shell: setup, Today, session form, History (list and calendar), Settings, autosave, offline shell, Pages deploy.
 - [x] M3 Loggers and check-in. Tyler tried them on his iPhone (Dec 23, 2026). The Sheet's menu does not work in the iPhone Sheets app, so he copies the address and token on the Mac.
-- [ ] M4 Plan: built, tested and published. Waiting for Tyler's iPhone test, against the sample week in the TEST Sheet.
+- [x] M4 Plan. Tyler logged a planned session from his iPhone against the sample week in the TEST Sheet (Dec 23, 2026); the rows arrived correctly.
 - [ ] M5 Library. Starting a strength session from a template (SPEC 4.2) belongs here too. Offer archive, not delete, for exercises and locations that logs or plans use.
 - [ ] M6 Progress, export, import (stop for iPhone test)
 - [ ] M7 Handoff

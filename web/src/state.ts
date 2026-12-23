@@ -322,7 +322,7 @@ export function openDraft(row: Session): void {
 function pickPlanned(id: string): void {
   const d = drafts.get(id);
   const p = plan.value.find((x) => x.id === d?.row.plan_session_id);
-  if (!d?.children || !p || p.status !== 'planned' || d.extra?.picked) return;
+  if (!d?.children || !p || (p.status !== 'planned' && p.status !== 'partial') || d.extra?.picked) return;
   const picked = itemsOf(p.id).filter((i) => i.item_type === 'exercise' && i.exercise_id).map((i) => i.exercise_id!);
   for (const g of groupSets((d.children.StrengthSets ?? []) as StrengthSet[])) {
     const at = picked.indexOf(g.exerciseId);

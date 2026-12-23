@@ -101,6 +101,7 @@ test('an untouched new session leaves no trace', async ({ app, api, line }) => {
   await connect(app);
   await startSession(app, 'Ski');
   await app.getByRole('button', { name: 'Back' }).click();
+  await expect(app.getByText('No plan for today.')).toBeVisible();
   await expect(app.getByText('Nothing logged yet.')).toBeVisible();
   expect(line.log).not.toContain('save');
   expect(api.sheet.rows('Sessions')).toEqual([]);

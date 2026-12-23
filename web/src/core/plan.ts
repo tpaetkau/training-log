@@ -1,5 +1,5 @@
 /** The coach's plan: wording, the Saturday choice, what status a logged session earns, and prefilled rows. */
-import type { AnyRow } from '../../../shared/api';
+import type { AnyRow, Children } from '../../../shared/api';
 import { gradeIndex, gradesOf, type GradeSystem } from '../../../shared/grades';
 import type { Row } from '../../../shared/schema';
 import { showLoad, type LoadUnit } from '../../../shared/units';
@@ -112,6 +112,23 @@ export function earned(plan: PlanSession, session: Row<'Sessions'>, partly: bool
     session_id: session.id,
     status_note: otherDay ? `Done on ${showDate(session.date!, { weekday: 'long' })}, ${session.date}` : null,
   };
+}
+
+/**
+ * Planned work that hasn't been logged in full: exercises with fewer sets than planned (warm-ups don't
+ * count), and climbs or hangs with fewer entries than the plan has. Intervals and notes can't be checked.
+ */
+export function unfinished(items: readonly PlanItem[], children: Children): PlanItem[] {
+  const sets = ((children.StrengthSets ?? []) as StrengthSet[]).filter((s) => s.set_type !== 'warmup');
+  const left = { exercise: new Map<string, number>(), climb: children.ClimbEntries?.length ?? 0, hang: children.HangSets?.length ?? 0 };
+  for (const s of sets) left.exercise.set(s.exercise_id!, (left.exercise.get(s.exercise_id!) ?? 0) + 1);
+  return items.filter((i) => {
+    if (i.item_type === 'climb' || i.item_type === 'hang') return --left[i.item_type] < 0;
+    if (i.item_type !== 'exercise' || !i.exercise_id) return false;
+    const now = (left.exercise.get(i.exercise_id) ?? 0) - (i.sets ?? 1);
+    left.exercise.set(i.exercise_id, Math.max(0, now));
+    return now < 0;
+  });
 }
 
 export const NOT_DONE: PlanChange = { status: 'planned', session_id: null, status_note: null };

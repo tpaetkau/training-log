@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnyRow } from '../../../shared/api';
 import { SESSION_TYPES } from '../../../shared/schema';
 import { timeNow } from '../core/clock';
 import type { Climb } from '../core/climbs';
 import type { Hang } from '../core/hangs';
 import { isEndurance, stairVert, type Leg } from '../core/legs';
+import { unfinished } from '../core/plan';
 import type { StrengthSet } from '../core/sets';
 import { TYPE_LABEL } from '../labels';
 import { ClimbingPanel } from '../panels/climbing';
@@ -12,7 +13,7 @@ import { HangboardPanel } from '../panels/hangboard';
 import { LegsPanel, StairsPanel } from '../panels/legs';
 import { StrengthPanel } from '../panels/strength';
 import {
-  changeType, childrenOf, deleteSession, drafts, editSession, fetchChildren, finishPlanned, goBack, loadChildren, loaded, locations, openDraft, plan,
+  changeType, childrenOf, deleteSession, drafts, editSession, exercises, fetchChildren, finishPlanned, goBack, itemsOf, loadChildren, loaded, locations, openDraft, plan,
   sessions, setting, useDraft, wantedTabs, type Session,
 } from '../state';
 import { Choice, Field, NumberField, scale, Select, TextField } from '../ui/fields';
@@ -25,6 +26,7 @@ import { PainFields } from './checkin';
 export function SessionScreen({ id }: { id: string }) {
   const { draft, state, problem, storageFull } = useDraft(id);
   const known = sessions.value.find((s) => s.id === id);
+  const wasShort = useRef(false);
 
   useEffect(() => () => drafts.close(id), [id]);
   useEffect(() => {
@@ -51,7 +53,12 @@ export function SessionScreen({ id }: { id: string }) {
   const covers = endurance || type === 'other' || type === 'climb_outdoor';
 
   const planned = plan.value.find((p) => p.id === row.plan_session_id);
-  const partly = (draft.extra?.partly as boolean | undefined) ?? planned?.status === 'partial';
+  // Until Tyler says otherwise, go by what he logged, so the coach never reads "done" for half a session.
+  const missing = planned && children ? unfinished(itemsOf(planned.id), children) : [];
+  // A partly done session that he completes now becomes done. One he called partial himself stays so.
+  if (missing.length) wasShort.current = true;
+  const partly = (draft.extra?.partly as boolean | undefined) ?? (missing.length ? planned!.status === 'planned' || planned!.status === 'partial' : planned?.status === 'partial' && !wasShort.current);
+  const missingNames = missing.map((i) => exercises.value.find((e) => e.id === i.exercise_id)?.name ?? (i.item_type === 'climb' ? 'climbs' : 'hangs'));
 
   const finish = () => {
     // Finishing an untouched new session still means it happened.
@@ -99,6 +106,7 @@ export function SessionScreen({ id }: { id: string }) {
         {planned && (
           <Choice
             label="Did you do what was planned?"
+            {...(missing.length ? { hint: `Not logged in full: ${[...new Set(missingNames)].join(', ')}` } : {})}
             options={[{ value: false, label: 'All of it' }, { value: true, label: 'Part of it' }]}
             value={partly}
             onChange={(v) => {

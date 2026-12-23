@@ -39,6 +39,7 @@ test('log against the plan: sets filled in, a break halfway, and the plan says d
 
   await app.getByRole('button', { name: 'Continue' }).click();
   await expect(app.getByRole('button', { name: /^Side plank/ })).toBeVisible(); // still waiting
+  await app.getByRole('button', { name: 'Log set 2 of 2' }).click();
   await app.getByRole('button', { name: /^Side plank/ }).click();
   await app.getByRole('button', { name: 'Log set 1 of 1' }).click();
   await app.getByRole('button', { name: 'Finish' }).click();
@@ -50,10 +51,46 @@ test('log against the plan: sets filled in, a break halfway, and the plan says d
   expect(logged[0]).toMatchObject({ plan_session_id: 'p1', title: 'Lower body', session_type: 'strength', date: day });
   expect(status(api.sheet, 'p1').session_id).toBe(logged[0]!.id);
   expect(api.sheet.rows('StrengthSets')).toMatchObject([
-    { exercise_id: 'ex-back-squat', exercise_order: 1, reps: 5, load_kg: 83.91 },
+    { exercise_id: 'ex-back-squat', exercise_order: 1, set_no: 1, reps: 5, load_kg: 83.91 },
+    { exercise_id: 'ex-back-squat', exercise_order: 1, set_no: 2, reps: 5, load_kg: 83.91 },
     { exercise_id: 'ex-side-plank', exercise_order: 2, duration_s: 45 },
   ]);
   expect(api.sheet.row('PlanSessions', 'p1')).toMatchObject({ title: 'Lower body', purpose: 'Keep the legs strong', created_at: STAMP });
+});
+
+test('half a session is partly done, unless Tyler says it was all of it', async ({ app, api }) => {
+  const { session, item } = coach(api.sheet);
+  session('p1', { session_type: 'strength', title: 'Lower body' });
+  item('p1-1', 'p1', { item_type: 'exercise', exercise_id: 'ex-back-squat', sets: 1, reps: 5 });
+  item('p1-2', 'p1', { order: 2, item_type: 'exercise', exercise_id: 'ex-side-plank', sets: 2, duration_s: 45 });
+  await connect(app);
+  await app.getByRole('button', { name: 'Log this' }).click();
+  await app.getByRole('button', { name: 'Log set 1 of 1' }).click();
+  await expect(app.getByText('Not logged in full: Side plank')).toBeVisible();
+  await app.getByRole('button', { name: 'Finish' }).click();
+  await expect(card(app, 'Lower body')).toContainText('Partly done');
+  await expect.poll(() => status(api.sheet, 'p1').status).toBe('partial');
+  await app.getByRole('button', { name: 'Open session' }).click();
+  await app.getByRole('group', { name: 'Did you do what was planned?' }).getByRole('button', { name: 'All of it' }).click();
+  await expect.poll(() => status(api.sheet, 'p1').status).toBe('done');
+});
+
+test('finishing the rest of a partly done session makes it done', async ({ app, api }) => {
+  const { session, item } = coach(api.sheet);
+  session('p1', { session_type: 'strength', title: 'Lower body' });
+  item('p1-1', 'p1', { item_type: 'exercise', exercise_id: 'ex-back-squat', sets: 1, reps: 5 });
+  item('p1-2', 'p1', { order: 2, item_type: 'exercise', exercise_id: 'ex-side-plank', sets: 1, duration_s: 45 });
+  await connect(app);
+  await app.getByRole('button', { name: 'Log this' }).click();
+  await app.getByRole('button', { name: 'Log set 1 of 1' }).click();
+  await app.getByRole('button', { name: 'Finish' }).click();
+  await expect.poll(() => status(api.sheet, 'p1').status).toBe('partial');
+  await app.getByRole('button', { name: 'Open session' }).click();
+  await expect(app.getByRole('button', { name: /^Side plank/ })).toBeVisible(); // still waiting, and already open
+  await app.getByRole('button', { name: 'Log set 1 of 1' }).click();
+  await app.getByRole('button', { name: 'Finish' }).click();
+  await expect.poll(() => status(api.sheet, 'p1').status).toBe('done');
+  expect(api.sheet.rows('StrengthSets')).toHaveLength(2);
 });
 
 test('Saturday options: side by side, choose one, change your mind', async ({ app, api }) => {

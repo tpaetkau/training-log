@@ -3,7 +3,7 @@ import { makeApi, SEEDED_AT } from '../../tests/fake-sheet';
 import type { AnyRow } from '../../shared/api';
 import { NoAnswer, Refused, restoreRow, saveDraft, type Call } from '../src/core/api';
 import { Drafts, type Draft } from '../src/core/drafts';
-import { blocks, choose, chosen, describeItem, earned, itemTabs, onlyCoachChanged, plannedClimb, plannedHang, plannedSet, targets, watchLine, type PlanItem, type PlanSession } from '../src/core/plan';
+import { blocks, choose, chosen, describeItem, earned, itemTabs, onlyCoachChanged, plannedClimb, plannedHang, plannedSet, targets, unfinished, watchLine, type PlanItem, type PlanSession } from '../src/core/plan';
 import { blankRow } from '../src/core/rows';
 
 const plan = (over: Partial<PlanSession>): PlanSession => ({ ...blankRow('PlanSessions'), id: 'plan-20261214-1', date: '2026-12-14', order: 1, status: 'planned', title: 'Run', session_type: 'run', ...over });
@@ -55,6 +55,29 @@ describe('status', () => {
     expect(earned(plan({}), session, false)).toEqual({ status: 'done', session_id: 's1', status_note: null });
     expect(earned(plan({}), session, true).status).toBe('partial');
     expect(earned(plan({}), { ...session, date: '2026-12-16' }, false)).toEqual({ status: 'moved', session_id: 's1', status_note: 'Done on Wednesday, 2026-12-16' });
+  });
+});
+
+describe('what is left', () => {
+  const items = [
+    item({ id: 'sq', exercise_id: 'squat', sets: 3 }),
+    item({ id: 'pl', exercise_id: 'plank', sets: null }),
+    item({ id: 'c1', item_type: 'climb' }),
+    item({ id: 'c2', item_type: 'climb' }),
+    item({ id: 'n', item_type: 'note', text: 'Easy' }),
+  ];
+  const sets = (n: number, exercise_id: string, set_type = 'work') => Array.from({ length: n }, () => ({ exercise_id, set_type }));
+  const left = (children: object) => unfinished(items, children as never).map((i) => i.id);
+
+  it('is everything that can be checked, then less, then nothing', () => {
+    expect(left({})).toEqual(['sq', 'pl', 'c1', 'c2']);
+    expect(left({ StrengthSets: [...sets(2, 'squat'), ...sets(3, 'squat', 'warmup'), ...sets(1, 'plank')], ClimbEntries: [{}] })).toEqual(['sq', 'c2']);
+    expect(left({ StrengthSets: [...sets(5, 'squat'), ...sets(1, 'plank')], ClimbEntries: [{}, {}] })).toEqual([]);
+  });
+  it('counts sets once when the plan has an exercise twice', () => {
+    const twice = [item({ id: 'top', exercise_id: 'squat', sets: 1 }), item({ id: 'back-off', exercise_id: 'squat', sets: 3 })];
+    expect(unfinished(twice, { StrengthSets: sets(2, 'squat') }).map((i) => i.id)).toEqual(['back-off']);
+    expect(unfinished(twice, { StrengthSets: sets(4, 'squat') })).toEqual([]);
   });
 });
 
