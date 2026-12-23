@@ -77,8 +77,7 @@ npm run gas:push:prod    # build and push to the real Sheet's script
 
 ## Status
 
-- [x] M0 code. TEST Sheet created, set up, and checked against the schema (Dec 23, 2026); coach-style append through the Sheets connector passed.
-- [ ] M0 remaining: Tyler runs Training Log -> Set up or repair sheet on the real Sheet (created and in the coach folder, code pushed); then compare it with the schema: 16 tabs, headers, text formats, dropdowns, 73 exercises, README rows.
+- [x] M0. Both Sheets are set up and checked against the schema (Dec 23, 2026): tabs, headers, text formats, dropdowns, 73 exercises, README rows. A coach-style append through the Sheets connector passed on TEST.
 - [ ] Before M1: Tyler creates a public GitHub repo (or approves you creating it with `gh`) and turns on Pages with GitHub Actions as the source.
 - [ ] M1 API
 - [ ] M2 App shell
