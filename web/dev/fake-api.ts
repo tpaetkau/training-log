@@ -1,6 +1,6 @@
 /** Data for `npm run dev`. Connect with http://localhost:5173/fake-api and the token below. */
 import { FakeSheet, makeApi, TOKEN } from '../../tests/fake-sheet';
-import { addDays } from '../../shared/dates';
+import { addDays, mondayOf } from '../../shared/dates';
 import { today } from '../src/core/clock';
 
 export { TOKEN };
@@ -23,6 +23,20 @@ const child = (tab: string, id: string, session_id: string, row: Record<string, 
 [1, 2].forEach((n) => child('StrengthSets', `pl${n}`, 'd3', { exercise_id: 'ex-side-plank', exercise_order: 3, set_no: n, set_type: 'work', duration_s: 45, side: n === 1 ? 'left' : 'right' }));
 child('ClimbEntries', 'c1', 'd2', { order: 1, discipline: 'lead', grade: '5.10a', grade_system: 'yds', grade_index: 10, result: 'flash', attempts: 1, laps: 1, height_m: 14 });
 child('ClimbEntries', 'c2', 'd2', { order: 2, discipline: 'lead', grade: '5.10c', grade_system: 'yds', grade_index: 10.5, result: 'send', attempts: 2, laps: 4, height_m: 14, route_name: 'Blue arete' });
+
+const week = mondayOf(day);
+const stamp = { created_at: '2026-12-01T00:00:00.000-07:00', updated_at: '2026-12-01T00:00:00.000-07:00', deleted: false };
+const planned = (id: string, on: string, row: Record<string, unknown>) => sheet.put('PlanSessions', { id, week_start: week, date: on, order: 1, status: 'planned', ...stamp, ...row });
+const item = (id: string, plan_session_id: string, order: number, row: Record<string, unknown>) => sheet.put('PlanItems', { id, plan_session_id, order, ...stamp, ...row });
+planned('p1', day, { session_type: 'strength', title: 'Lower body strength', purpose: 'Heavy legs, low volume.', garmin_profile: 'STRENGTH', vo2max_rec: false, target_duration_min: 50, details: 'Warm up 10 min on the bike.', coach_notes: 'Stop if the knee talks.' });
+item('p1-1', 'p1', 1, { item_type: 'exercise', exercise_id: 'ex-back-squat', sets: 3, reps: 5, load_kg: 83.91, rir_target: 2, rest_s: 180, text: 'Slow down, fast up.' });
+item('p1-2', 'p1', 2, { item_type: 'exercise', exercise_id: 'ex-side-plank', sets: 2, duration_s: 45, rest_s: 60 });
+planned('p2', day, { order: 2, session_type: 'trail_run', title: 'Long trail run', option_group: 'x', option_label: 'A', target_duration_min: 180, target_distance_km: 22, target_vert_m: 900, hr_ceiling_bpm: 145, intensity: 'Z2', garmin_profile: 'TRAIL-noVO2', vo2max_rec: false, purpose: 'Time on feet.' });
+planned('p3', day, { order: 3, session_type: 'alpine', title: 'Ski tour', option_group: 'x', option_label: 'B', target_duration_min: 240, target_vert_m: 1200, hr_ceiling_bpm: 150, purpose: 'Vert with a pack.' });
+planned('p4', addDays(day, 1), { session_type: 'mobility', title: 'Hips and ankles', target_duration_min: 20 });
+planned('p5', addDays(day, 2), { session_type: 'run', title: 'Easy run', target_duration_min: 45, hr_ceiling_bpm: 145 });
+planned('p6', addDays(day, -1), { session_type: 'climb_indoor', title: 'Easy mileage', status: 'done', session_id: 'd2' });
+planned('p7', addDays(day, -2), { session_type: 'run', title: 'Strides', status: 'skipped', status_note: 'Travel day' });
 
 const api = makeApi(sheet);
 export const answer = (body: string): string => JSON.stringify(api.raw(body));

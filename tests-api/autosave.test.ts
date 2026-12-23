@@ -1,7 +1,7 @@
 /** The app's own client and autosave engine against the real TEST API. */
 import { expect, it } from 'vitest';
 import type { AnyRow, SavedUnit } from '../shared/api';
-import { makeCall, NoAnswer } from '../web/src/core/api';
+import { makeCall, NoAnswer, restoreRow, saveDraft } from '../web/src/core/api';
 import { Drafts } from '../web/src/core/drafts';
 import type { KeyValue } from '../web/src/core/storage';
 import { config } from './client';
@@ -22,11 +22,11 @@ it('autosave survives a lost answer on the real Sheet', async () => {
   const drafts = new Drafts({
     storage,
     async save(payload) {
-      const unit = await call('save', payload);
+      const unit = await saveDraft(call, payload);
       if (loseAnswer) throw new NoAnswer('lost');
       return unit;
     },
-    restore: (tab, id, updated_at) => call('setDeleted', { tab, id, updated_at, deleted: false }),
+    restore: (tab, id, updated_at) => restoreRow(call, tab, id, updated_at),
     onSaved: (_tab, unit) => saved.push(unit),
     onChange: () => {},
   });

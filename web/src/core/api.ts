@@ -1,5 +1,6 @@
 /** Calls to the Apps Script API. See shared/api.ts for the contract. */
-import type { ActionName, Actions, ApiErrorBody, ApiResponse } from '../../../shared/api';
+import type { ActionName, Actions, ApiErrorBody, ApiResponse, PlanStatusUpdate, SavedUnit, SaveTab } from '../../../shared/api';
+import type { DraftTab, SavePayload } from './drafts';
 
 /** The server may wait 20 s for its lock, so give it longer than that. */
 const TIMEOUT_MS = 40000;
@@ -41,4 +42,16 @@ export function makeCall({ url, token }: { url: string; token: string }): Call {
     if (answer.ok) return answer.data;
     throw new Refused(answer.error);
   };
+}
+
+/** Save a draft. Plan rows go through setPlanStatus, which takes nothing but the app's own columns. */
+export async function saveDraft(call: Call, payload: SavePayload): Promise<SavedUnit> {
+  if (payload.tab !== 'PlanSessions') return call('save', { ...payload, tab: payload.tab });
+  const { id, updated_at, status, session_id, status_note } = payload.row as unknown as Required<PlanStatusUpdate>;
+  const { rows } = await call('setPlanStatus', { updates: [{ id, updated_at, status, session_id, status_note }] });
+  return { row: rows[0]! };
+}
+
+export function restoreRow(call: Call, tab: DraftTab, id: string, updated_at: string | null): Promise<SavedUnit> {
+  return call('setDeleted', { tab: tab as SaveTab, id, updated_at, deleted: false });
 }

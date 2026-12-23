@@ -12,11 +12,12 @@ import { HangboardPanel } from '../panels/hangboard';
 import { LegsPanel, StairsPanel } from '../panels/legs';
 import { StrengthPanel } from '../panels/strength';
 import {
-  changeType, childrenOf, deleteSession, drafts, editSession, fetchChildren, goBack, loadChildren, loaded, locations, openDraft, sessions, setting,
-  tabsFor, useDraft, type Session,
+  changeType, childrenOf, deleteSession, drafts, editSession, fetchChildren, finishPlanned, goBack, loadChildren, loaded, locations, openDraft, plan,
+  sessions, setting, useDraft, wantedTabs, type Session,
 } from '../state';
 import { Choice, Field, NumberField, scale, Select, TextField } from '../ui/fields';
 import { PlaceField } from '../ui/place';
+import { PlanFacts } from '../ui/plan-card';
 import { ProblemCard } from '../ui/problem';
 import { FormTop } from '../ui/shell';
 import { PainFields } from './checkin';
@@ -49,9 +50,13 @@ export function SessionScreen({ id }: { id: string }) {
   const totalled = endurance && (legs?.length ?? 0) > 1;
   const covers = endurance || type === 'other' || type === 'climb_outdoor';
 
+  const planned = plan.value.find((p) => p.id === row.plan_session_id);
+  const partly = (draft.extra?.partly as boolean | undefined) ?? planned?.status === 'partial';
+
   const finish = () => {
     // Finishing an untouched new session still means it happened.
     if (isNew && draft.rev === 0) drafts.edit(id, {});
+    finishPlanned(id, partly);
     goBack();
   };
 
@@ -63,6 +68,12 @@ export function SessionScreen({ id }: { id: string }) {
         {storageFull && <div class="notice bad" role="alert"><p>This phone is out of storage, so edits are not kept if the app closes. Stay here until it says Saved.</p></div>}
         {problem && <ProblemCard draft={draft} problem={problem} />}
 
+        {planned && (
+          <details class="card padded" open={isNew}>
+            <summary>The plan</summary>
+            <div class="stack"><PlanFacts plan={planned} within /></div>
+          </details>
+        )}
         <div class="pair when">
           <Field label="Date">
             {(f) => <input id={f} type="date" required value={row.date!} onInput={(e) => e.currentTarget.value && set({ date: e.currentTarget.value })} />}
@@ -78,13 +89,25 @@ export function SessionScreen({ id }: { id: string }) {
         </div>
         <PlaceField type={type} value={row.location_id} onChange={(place) => changePlace(id, place)} />
 
-        {!children && tabsFor(type).length > 0 && <LoadDetails row={row} />}
+        {!children && wantedTabs(row).length > 0 && <LoadDetails row={row} />}
         {children?.StrengthSets && <StrengthPanel session={row} rows={children.StrengthSets as StrengthSet[]} picked={(draft.extra?.picked as string[] | undefined) ?? []} />}
         {children?.ClimbEntries && <ClimbingPanel session={row} rows={children.ClimbEntries as Climb[]} />}
         {children?.HangSets && <HangboardPanel session={row} rows={children.HangSets as Hang[]} />}
         {legs && type === 'stairs' && <StairsPanel session={row} rows={legs} />}
 
         <h2 class="divider">The whole session</h2>
+        {planned && (
+          <Choice
+            label="Did you do what was planned?"
+            options={[{ value: false, label: 'All of it' }, { value: true, label: 'Part of it' }]}
+            value={partly}
+            onChange={(v) => {
+              drafts.note(id, { partly: v });
+              // Already finished once, so the plan can follow at once.
+              if (planned.session_id === id) finishPlanned(id, !!v);
+            }}
+          />
+        )}
         {totalled ? (
           <p>Total time: <b>{row.duration_min === null ? 'not entered' : `${row.duration_min} min`}</b></p>
         ) : (
@@ -180,11 +203,13 @@ function FuelFields({ row, set }: { row: Session; set: (change: Partial<Session>
   return (
     <details open={used || (row.duration_min ?? 0) > 90}>
       <summary>Food and drink</summary>
+      <div class="stack">
       <div class="pair">
         <NumberField label="Carbs (g)" value={row.fuel_carbs_g} onChange={(v) => set({ fuel_carbs_g: v })} />
         <NumberField label="Fluid (ml)" value={row.fuel_fluid_ml} onChange={(v) => set({ fuel_fluid_ml: v })} />
       </div>
       <TextField label="Products and notes" value={row.fuel_notes} onChange={(v) => set({ fuel_notes: v })} />
+      </div>
     </details>
   );
 }

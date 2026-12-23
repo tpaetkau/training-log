@@ -23,6 +23,8 @@ export function RowLog<R extends { id: string | null }>(props: {
   missing?: (row: R) => string | null;
   onChange: (rows: R[]) => void;
   onLog?: (row: R) => void;
+  /** How many rows the plan asks for. */
+  total?: number;
   /** A one-tap change on a logged row, e.g. "+1 lap". */
   quick?: { label: string; change: (row: R) => Partial<R> };
 }) {
@@ -102,7 +104,7 @@ export function RowLog<R extends { id: string | null }>(props: {
             setWarning(null);
           })}
           {warning && <p class="error" role="alert">{warning}</p>}
-          <button type="button" class="log" onClick={log}>Log {noun} {rows.length + 1}</button>
+          <button type="button" class="log" onClick={log}>Log {noun} {rows.length + 1}{props.total && rows.length < props.total ? ` of ${props.total}` : ''}</button>
         </div>
       )}
     </div>

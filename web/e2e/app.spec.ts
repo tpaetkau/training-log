@@ -1,4 +1,4 @@
-import { API_URL, connect, expect, startSession, test, TOKEN } from './fixtures';
+import { API_URL, connect, expect, phoneToday, startSession, test, TOKEN } from './fixtures';
 
 const live = (rows: Array<Record<string, any>>) => rows.filter((r) => !r.deleted);
 
@@ -129,8 +129,12 @@ test('every button and field is big enough for a thumb, and nothing scrolls side
   session('s3', 'climb_indoor', { ClimbEntries: [{ id: 'c', order: 1, discipline: 'top_rope', grade: '5.10a', grade_system: 'yds', grade_index: 10, laps: 12, attempts: 3, result: 'top_rope_clean', height_m: 14, route_name: 'A long route name' }] });
   session('s4', 'hangboard', { HangSets: [{ id: 'h', order: 1, protocol: 'repeaters', hang_s: 7, reps: 6, sets: 3, edge_mm: 20, grip: 'three_finger_drag', added_load_kg: -10 }] });
   session('s5', 'stairs', { EnduranceLegs: [{ id: 'r', order: 1, mode: 'stairs', floors: 40, vert_m: 120 }] });
+  const day = { week_start: '2026-12-14', session_type: 'trail_run', title: 'A long planned title', status: 'planned', order: 1, target_duration_min: 180, target_vert_m: 1200, hr_ceiling_bpm: 145, garmin_profile: 'TRAIL-noVO2', purpose: 'Time on feet' };
+  api.sheet.put('PlanSessions', { ...day, id: 'plan-A', date: phoneToday(), option_group: 'sat', option_label: 'A' });
+  api.sheet.put('PlanSessions', { ...day, id: 'plan-B', date: phoneToday(), option_group: 'sat', option_label: 'B' });
+  api.sheet.put('PlanSessions', { ...day, id: 'plan-C', date: phoneToday(), order: 2 });
   await connect(app);
-  for (const path of ['today', 'history', 'settings', 'new', 'setup', 'checkin/2026-12-14', 'session/s1', 'session/s2', 'session/s3', 'session/s4', 'session/s5']) {
+  for (const path of ['today', 'week', 'plan/plan-A', 'plan/plan-C', 'history', 'settings', 'new', 'setup', 'checkin/2026-12-14', 'session/s1', 'session/s2', 'session/s3', 'session/s4', 'session/s5']) {
     await app.goto(`/#/${path}`);
     await expect(app.locator('button').first()).toBeVisible();
     // Open the first logged row and every folded part, so their controls are measured too.

@@ -109,7 +109,7 @@ export interface Actions {
   /** Soft-delete or restore a row together with its child rows. */
   setDeleted: { payload: { tab: SaveTab; id: string; updated_at: string | null; deleted: boolean }; data: SavedUnit };
 
-  /** Update the app's columns on plan rows. All of them succeed, or none are written. */
+  /** Update the app's columns on plan rows. Save the session before you link to it. All of them succeed, or none are written. */
   setPlanStatus: { payload: { updates: PlanStatusUpdate[] }; data: { rows: Array<Row<'PlanSessions'>> } };
 
   saveSettings: {

@@ -12,11 +12,13 @@ import { sameValue } from '../../../shared/validate';
 import { Refused } from './api';
 import type { KeyValue } from './storage';
 
-export type SavePayload = Actions['save']['payload'];
+/** Plan rows are drafts too, but go out through setPlanStatus. */
+export type DraftTab = SaveTab | 'PlanSessions';
+export type SavePayload = Omit<Actions['save']['payload'], 'tab'> & { tab: DraftTab };
 
 export interface Draft {
   id: string;
-  tab: SaveTab;
+  tab: DraftTab;
   /** The content. row.updated_at is the version it builds on: null until the Sheet has the row. */
   row: AnyRow;
   children?: Children;
@@ -46,8 +48,10 @@ export interface DraftDeps {
   storage: KeyValue;
   save(payload: SavePayload): Promise<SavedUnit>;
   /** Bring back a deleted row, so it can be saved again. */
-  restore(tab: SaveTab, id: string, updatedAt: string | null): Promise<SavedUnit>;
-  onSaved(tab: SaveTab, unit: SavedUnit): void;
+  restore(tab: DraftTab, id: string, updatedAt: string | null): Promise<SavedUnit>;
+  onSaved(tab: DraftTab, unit: SavedUnit): void;
+  /** Settle a conflict without asking: carry on from the Sheet's version, or forget the draft. */
+  onConflict?(draft: Draft, current: SavedUnit | null): 'rebase' | 'drop' | 'ask';
   /** Something about this draft changed. */
   onChange(id: string): void;
 }
@@ -110,7 +114,7 @@ export class Drafts {
   }
 
   /** Start editing a row, or carry on with the draft already on this phone. */
-  open(tab: SaveTab, row: AnyRow, children?: Children): Draft {
+  open(tab: DraftTab, row: AnyRow, children?: Children): Draft {
     const id = row.id as string;
     let d = this.drafts.get(id);
     if (d) d.closed = false;
@@ -218,16 +222,17 @@ export class Drafts {
   }
 
   /**
-   * The server refuses a set whose exercise it doesn't know. So save new exercises and places first.
-   * Returns what went wrong, or null.
+   * The server refuses links to rows it doesn't know, so save those first: new exercises and places before
+   * a session, a new session before its plan row. Plan rows are always in the Sheet, so nothing waits for
+   * them; if a session did, the two would wait for each other forever. Returns what went wrong, or null.
    */
   private async saveReferences(d: Draft): Promise<string | null> {
     const rows = [d.row, ...Object.values(d.children ?? {}).flat()];
     const ids = new Set(rows.flatMap((r) => Object.keys(r).filter((k) => k.endsWith('_id')).map((k) => r[k])));
-    const waiting = [...ids].map((id) => this.drafts.get(String(id))).filter((o) => !!o && o !== d && o.rev !== o.savedRev);
+    const waiting = [...ids].map((id) => this.drafts.get(String(id))).filter((o) => !!o && o !== d && o.tab !== 'PlanSessions' && o.rev !== o.savedRev);
     await Promise.all(waiting.map((o) => this.flush(o!.id)));
     const stuck = waiting.find((o) => this.drafts.has(o!.id) && o!.rev !== o!.savedRev);
-    return stuck ? `${stuck.row.name ?? 'Something new'} isn't saved yet. ${this.problems.get(stuck.id)?.message ?? ''}`.trim() : null;
+    return stuck ? `${stuck.row.name ?? 'The session'} isn't saved yet. ${this.problems.get(stuck.id)?.message ?? ''}`.trim() : null;
   }
 
   private run(id: string): Promise<void> {
@@ -272,6 +277,16 @@ export class Drafts {
           d.unconfirmed = [];
           this.store(d);
           continue;
+        }
+        if (body?.code === 'conflict' || body?.code === 'not_found') {
+          const current = body.current ?? null;
+          const verdict = this.deps.onConflict?.(d, current) ?? 'ask';
+          if (verdict === 'drop') return this.discard(id);
+          if (verdict === 'rebase' && current) {
+            d.row = { ...d.row, updated_at: current.row.updated_at! };
+            this.store(d);
+            continue;
+          }
         }
         return this.fail(d, e);
       }

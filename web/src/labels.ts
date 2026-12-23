@@ -48,4 +48,7 @@ export const FIELD_LABEL: Record<string, string> = {
   motivation: 'Motivation',
   illness: 'Ill',
   alcohol_drinks: 'Drinks',
+  note: 'Note',
+  status: 'Status',
+  status_note: 'Status note',
 };

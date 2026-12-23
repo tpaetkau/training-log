@@ -1,5 +1,6 @@
 /** The app against the real API code over an in-memory Sheet. Requests to Google never leave the page. */
 import { test as base, expect, type Page } from '@playwright/test';
+import { today } from '../src/core/clock';
 import { makeApi, TOKEN } from '../../tests/fake-sheet';
 
 export const API_URL = 'https://script.google.com/macros/s/FAKE_deployment/exec';
@@ -32,16 +33,22 @@ export const test = base.extend<{ api: ReturnType<typeof makeApi>; line: Line; a
   },
 });
 
+/** The date on the test phone. It runs on this machine's clock. */
+export const phoneToday = () => today();
+
+/** Its words depend on whether the day has a plan. */
+const logButton = (page: Page) => page.getByRole('button', { name: /^Log (a session|something else)$/ });
+
 export async function connect(page: Page): Promise<void> {
   await page.goto('/');
   await page.getByLabel('API address').fill(API_URL);
   await page.getByLabel('Token').fill(TOKEN);
   await page.getByRole('button', { name: 'Connect' }).click();
-  await expect(page.getByRole('button', { name: 'Log a session' })).toBeVisible();
+  await expect(logButton(page)).toBeVisible();
 }
 
 export async function startSession(page: Page, type: string): Promise<void> {
-  await page.getByRole('button', { name: 'Log a session' }).click();
+  await logButton(page).click();
   await page.getByRole('button', { name: type, exact: true }).click();
   await expect(page.getByRole('heading', { name: type })).toBeVisible();
 }

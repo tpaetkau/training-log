@@ -1,21 +1,24 @@
 /** Everything the screens show: the connection, rows from the Sheet, drafts, and the current route. */
 import { batch, computed, signal } from '@preact/signals';
-import { CHILD_TABS, type AnyRow, type Children, type SavedUnit, type SaveTab } from '../../shared/api';
-import { addDays } from '../../shared/dates';
+import { CHILD_TABS, type AnyRow, type Children, type SavedUnit } from '../../shared/api';
+import { addDays, mondayOf } from '../../shared/dates';
 import { SETTINGS, type Row, type SettingKey } from '../../shared/schema';
 import type { LoadUnit } from '../../shared/units';
 import { today } from './core/clock';
-import { makeCall, NoAnswer, Refused, type Call } from './core/api';
+import { makeCall, NoAnswer, Refused, restoreRow, saveDraft, type Call } from './core/api';
 import { forgetConnection, loadConnection, sheetStorage, storeConnection, type Connection } from './core/connection';
-import { Drafts, type Draft } from './core/drafts';
+import { Drafts, type Draft, type DraftTab } from './core/drafts';
+import { earned, itemTabs, NOT_DONE, onlyCoachChanged, type PlanChange, type PlanItem, type PlanSession } from './core/plan';
 import { firstLegs, isEndurance, sumOf, syncLegs, type Leg } from './core/legs';
 import { blankRow, fillRow, mergeRows, newestFirst, savedAround, slimRow, upsertRow } from './core/rows';
+import { groupSets, type StrengthSet } from './core/sets';
 import type { KeyValue } from './core/storage';
 import { ulid } from './core/ulid';
 import type { SessionType } from './labels';
 
 export type Session = Row<'Sessions'>;
 export type Checkin = Row<'Checkins'>;
+export type WeekNote = Row<'WeekNotes'>;
 export type SessionChildTab = (typeof CHILD_TABS.Sessions)[number];
 type Library = { [N in 'Exercises' | 'Locations' | 'Templates' | 'TemplateItems']: Array<Row<N>> };
 
@@ -43,6 +46,13 @@ export const updateReady = signal(false);
 const fetched = signal<Session[]>([]);
 const fetchedCheckins = signal<Checkin[]>([]);
 const details = signal<Record<string, Detail>>({});
+const fetchedPlan = signal<PlanSession[]>([]);
+const fetchedNotes = signal<WeekNote[]>([]);
+const planItems = signal<PlanItem[]>([]);
+/** Slips in the coach's rows, in plain words. */
+export const planProblems = signal<string[]>([]);
+/** Weeks of plan kept on the phone, before and after this one. */
+export const PLAN_WEEKS = { back: 8, ahead: 3 };
 const draftsChanged = signal(0);
 const hidden = signal<ReadonlySet<string>>(new Set());
 
@@ -88,8 +98,18 @@ function connect(c: Connection): void {
   call = makeCall(c);
   drafts = new Drafts({
     storage: store,
-    save: (payload) => call('save', payload),
-    restore: (tab, id, updated_at) => call('setDeleted', { tab, id, updated_at, deleted: false }),
+    save: (payload) => saveDraft(call, payload),
+    restore: (tab, id, updated_at) => restoreRow(call, tab, id, updated_at),
+    onConflict(draft, current) {
+      if (draft.tab !== 'PlanSessions') return 'ask';
+      if (!current || current.row.deleted === true) {
+        say(`The coach took “${draft.row.title}” out of the plan. What you logged is safe.`);
+        fetchedPlan.value = fetchedPlan.value.filter((p) => p.id !== draft.id);
+        return 'drop';
+      }
+      // The coach rewording a session is no reason to stop Tyler from finishing it.
+      return onlyCoachChanged(draft.extra?.base as AnyRow, current.row) ? 'rebase' : 'ask';
+    },
     onSaved: rowSaved,
     onChange: () => void draftsChanged.value++,
   });
@@ -99,11 +119,18 @@ function connect(c: Connection): void {
     fetched.value = store.get('sessions') ?? [];
     fetchedCheckins.value = store.get('checkins') ?? [];
     details.value = readDetails();
+    fetchedPlan.value = store.get('plan') ?? [];
+    fetchedNotes.value = store.get('notes') ?? [];
+    planItems.value = store.get('planItems') ?? [];
+    planProblems.value = [];
     loaded.value = store.get('sessions') !== null;
     hidden.value = new Set();
     connection.value = c;
     draftsChanged.value++;
   });
+  // Forms that were open when the app was closed count as left, except the one on screen again now.
+  const onScreen = route.value.split('/')[1];
+  for (const d of drafts.all()) if (!d.closed && d.id !== onScreen) drafts.close(d.id);
   drafts.flushAll();
   void refresh();
 }
@@ -120,10 +147,12 @@ export async function refresh(): Promise<void> {
   refreshing.value = true;
   try {
     const day = today();
-    const [boot, log, deep] = await Promise.all([
+    const week = mondayOf(day);
+    const [boot, log, deep, plan] = await Promise.all([
       call('bootstrap', {}),
       call('read', { tabs: ['Sessions', 'Checkins'] }),
       call('read', { tabs: ['Sessions', ...CHILD_TABS.Sessions], from: addDays(day, -DETAIL_DAYS), to: addDays(day, 7) }),
+      call('read', { tabs: ['PlanSessions', 'PlanItems', 'WeekNotes'], from: addDays(week, -7 * PLAN_WEEKS.back), to: addDays(week, 7 * PLAN_WEEKS.ahead + 6) }),
     ]);
     if (mine !== era) return;
     batch(() => {
@@ -133,6 +162,10 @@ export async function refresh(): Promise<void> {
       fetchedCheckins.value = mergeRows(fetchedCheckins.value, log.tabs.Checkins ?? [], log.now);
       const newer = Object.entries(details.value).filter(([id, d]) => savedAround(d.at, deep.now) && d.at === fetched.value.find((r) => r.id === id)?.updated_at);
       details.value = { ...detailsFrom(deep.tabs), ...Object.fromEntries(newer) };
+      fetchedPlan.value = mergeRows(fetchedPlan.value, plan.tabs.PlanSessions ?? [], plan.now);
+      fetchedNotes.value = mergeRows(fetchedNotes.value, plan.tabs.WeekNotes ?? [], plan.now);
+      planItems.value = plan.tabs.PlanItems ?? [];
+      planProblems.value = plan.problems;
       loaded.value = true;
       refreshError.value = null;
     });
@@ -141,6 +174,9 @@ export async function refresh(): Promise<void> {
     store.set('library', library.value);
     store.set('sessions', fetched.value);
     store.set('checkins', fetchedCheckins.value);
+    store.set('plan', fetchedPlan.value);
+    store.set('notes', fetchedNotes.value);
+    store.set('planItems', planItems.value);
     writeDetails();
   } catch (e) {
     if (mine === era) refreshError.value = messageOf(e);
@@ -197,8 +233,16 @@ function writeDetails(): void {
   detailTimer = setTimeout(() => target.set('details', eachRow(details.value, (_tab, row) => slimRow(row))), 1500);
 }
 
-function rowSaved(tab: SaveTab, unit: SavedUnit): void {
+function rowSaved(tab: DraftTab, unit: SavedUnit): void {
   const { row } = unit;
+  if (tab === 'PlanSessions') {
+    fetchedPlan.value = upsertRow(fetchedPlan.value, row as PlanSession);
+    return void store.set('plan', fetchedPlan.value);
+  }
+  if (tab === 'WeekNotes') {
+    fetchedNotes.value = upsertRow(fetchedNotes.value, row as WeekNote);
+    return void store.set('notes', fetchedNotes.value);
+  }
   if (tab === 'Checkins') {
     fetchedCheckins.value = upsertRow(fetchedCheckins.value, row as Checkin);
     store.set('checkins', fetchedCheckins.value);
@@ -251,11 +295,18 @@ export function tabsFor(type: SessionType): SessionChildTab[] {
   return [];
 }
 
-/** The tabs worth editing: the ones for this type, and any that already hold rows. */
-function editable(type: SessionType, children: Children): Children {
+/** The loggers this session shows: the ones for its type, and what the plan asks for on top. */
+export function wantedTabs(row: Session): SessionChildTab[] {
+  const wanted = new Set<SessionChildTab>([...tabsFor(row.session_type!), ...itemTabs(itemsOf(row.plan_session_id))]);
+  return CHILD_TABS.Sessions.filter((t) => wanted.has(t));
+}
+
+/** The tabs worth editing: the wanted ones, and any that already hold rows. */
+function editable(row: Session, children: Children): Children {
   const out: Children = {};
+  const wanted = wantedTabs(row);
   for (const tab of CHILD_TABS.Sessions) {
-    if (tabsFor(type).includes(tab) || children[tab]?.length) out[tab] = children[tab] ?? [];
+    if (wanted.includes(tab) || children[tab]?.length) out[tab] = children[tab] ?? [];
   }
   return out;
 }
@@ -263,7 +314,21 @@ function editable(type: SessionType, children: Children): Children {
 /** Open a session for editing, with its child rows if this phone has them. */
 export function openDraft(row: Session): void {
   const children = childrenOf(row);
-  drafts.open('Sessions', row, children ? editable(row.session_type!, children) : undefined);
+  drafts.open('Sessions', row, children ? editable(row, children) : undefined);
+  pickPlanned(row.id!);
+}
+
+/** Bring back the planned exercises Tyler hasn't started, when he returns to a planned session. */
+function pickPlanned(id: string): void {
+  const d = drafts.get(id);
+  const p = plan.value.find((x) => x.id === d?.row.plan_session_id);
+  if (!d?.children || !p || p.status !== 'planned' || d.extra?.picked) return;
+  const picked = itemsOf(p.id).filter((i) => i.item_type === 'exercise' && i.exercise_id).map((i) => i.exercise_id!);
+  for (const g of groupSets((d.children.StrengthSets ?? []) as StrengthSet[])) {
+    const at = picked.indexOf(g.exerciseId);
+    if (at !== -1) picked.splice(at, 1);
+  }
+  drafts.note(id, { picked });
 }
 
 /** Give a draft its child rows, once they are known and match the version it was opened from. */
@@ -271,7 +336,10 @@ export function loadChildren(id: string): boolean {
   const d = drafts.get(id);
   if (!d || d.children) return true;
   const children = childrenOf(d.row as Session);
-  if (children) drafts.load(id, editable(d.row.session_type as SessionType, children));
+  if (children) {
+    drafts.load(id, editable(d.row as Session, children));
+    pickPlanned(id);
+  }
   return !!children;
 }
 
@@ -323,10 +391,10 @@ export const history = computed(() =>
     .filter((h): h is { session: Session; children: Children } => h.children !== null),
 );
 
-/** Sessions and check-ins Tyler has finished that the Sheet doesn't have yet. */
+/** What Tyler has finished that couldn't be saved to the Sheet yet. */
 export const waiting = computed(() => {
   draftsChanged.value;
-  return connection.value ? drafts.unsaved().filter((d) => d.closed && (d.tab === 'Sessions' || d.tab === 'Checkins')) : [];
+  return connection.value ? drafts.unsaved().filter((d) => d.closed && drafts.problem(d.id)) : [];
 });
 
 function hide(id: string, on: boolean): void {
@@ -337,11 +405,67 @@ function hide(id: string, on: boolean): void {
 }
 
 /** Start a draft with every column present, so screens can treat it like a row from the Sheet. */
-export function newSession(session_type: Session['session_type']): string {
+export function newSession(session_type: SessionType, p?: PlanSession): string {
   const id = ulid();
-  const children = editable(session_type!, isEndurance(session_type!) ? { EnduranceLegs: firstLegs(session_type!) } : {});
-  drafts.open('Sessions', { ...blankRow('Sessions'), id, date: today(), session_type, source: 'app' }, children);
+  const row: Session = { ...blankRow('Sessions'), id, date: today(), session_type, source: 'app' };
+  if (p) Object.assign(row, { title: p.title, plan_session_id: p.id });
+  drafts.open('Sessions', row, editable(row, isEndurance(session_type) ? { EnduranceLegs: firstLegs(session_type) } : {}));
+  pickPlanned(id);
   return id;
+}
+
+// ---------------------------------------------------------------------------
+// The plan
+// ---------------------------------------------------------------------------
+
+/** Plan rows with this phone's status changes on top. */
+export const plan = computed<PlanSession[]>(() => {
+  draftsChanged.value;
+  if (!connection.value) return [];
+  return fetchedPlan.value.map((p) => {
+    const d = drafts.get(p.id!);
+    return d ? { ...p, status: d.row.status as PlanSession['status'], session_id: d.row.session_id as string | null, status_note: d.row.status_note as string | null } : p;
+  });
+});
+
+export function itemsOf(planId: string | null): PlanItem[] {
+  return planId === null ? [] : planItems.value.filter((i) => i.plan_session_id === planId).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+}
+
+/** The session logged against a plan row, finished or not. */
+export function sessionFor(p: PlanSession): Session | undefined {
+  return sessions.value.find((s) => s.id === p.session_id) ?? sessions.value.find((s) => s.plan_session_id === p.id);
+}
+
+/** Change the app's columns on a plan row. On screen at once, saved in the background. */
+export function setPlan(id: string, change: PlanChange): void {
+  const row = plan.value.find((p) => p.id === id);
+  if (!row || (row.status === change.status && row.session_id === change.session_id && row.status_note === change.status_note)) return;
+  const fresh = !drafts.get(id);
+  drafts.open('PlanSessions', row as AnyRow);
+  if (fresh) drafts.note(id, { base: { status: row.status, session_id: row.session_id, status_note: row.status_note } });
+  drafts.edit(id, { ...change });
+  drafts.close(id);
+}
+
+/** Open the session for a plan row: the one already started, or a new one filled in from the plan. */
+export function logPlanned(p: PlanSession): void {
+  const started = sessionFor(p);
+  if (started) openDraft(started);
+  go(`session/${started?.id ?? newSession(p.session_type!, p)}`);
+}
+
+/** Tell the plan its session is finished. */
+export function finishPlanned(sessionId: string, partly: boolean): void {
+  const session = drafts.get(sessionId)?.row as Session | undefined;
+  const p = plan.value.find((x) => x.id === session?.plan_session_id);
+  if (session && p) setPlan(p.id!, earned(p, session, partly));
+}
+
+export function noteFor(week: string): WeekNote | undefined {
+  draftsChanged.value;
+  const draft = drafts.all().find((d) => d.tab === 'WeekNotes' && d.row.week_start === week);
+  return (draft?.row as WeekNote | undefined) ?? fetchedNotes.value.find((n) => n.week_start === week);
 }
 
 /** Edit a session, keeping its legs and totals in step. */
@@ -387,6 +511,9 @@ export function deleteSession(id: string): void {
   const inDoubt = !!first && (first.unconfirmed.length > 0 || drafts.state(id) === 'saving');
   let draft = inDoubt ? undefined : take();
   const dirty = () => !!draft && draft.rev !== draft.savedRev;
+  // The plan row that says this session was done goes back to planned, and returns with an Undo.
+  const planned = plan.value.find((p) => p.session_id === id);
+  const wasPlan: PlanChange | null = planned ? { status: planned.status, session_id: id, status_note: planned.status_note } : null;
   hide(id, true);
 
   /** The deleted row, or null if the Sheet never had it. */
@@ -407,6 +534,7 @@ export function deleteSession(id: string): void {
       }
     }
     keepSessions(fetched.value.filter((r) => r.id !== id));
+    if (planned) setPlan(planned.id!, NOT_DONE);
     return unit;
   })();
 
@@ -424,6 +552,7 @@ export function deleteSession(id: string): void {
         if (back) rowSaved('Sessions', back);
         if (draft && (dirty() || !back)) reviveDraft(draft, (back?.row.updated_at as string | undefined) ?? null);
         hide(id, false);
+        if (wasPlan) setPlan(planned!.id!, wasPlan);
       } catch (e) {
         say(`Not restored. ${messageOf(e)}`);
       }
@@ -481,7 +610,7 @@ export interface Toast {
 export const toast = signal<Toast | null>(null);
 
 /** When the last set was logged and in which session, for the rest clock. */
-export const restFrom = signal<{ session: string; at: number } | null>(null);
+export const restFrom = signal<{ session: string; at: number; rest: number | null } | null>(null);
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
 export function say(text: string, action?: Toast['action'], inForm = false): void {
@@ -506,7 +635,7 @@ export function goBack(): void {
 
 addEventListener('hashchange', () => {
   route.value = readRoute();
-  if (['today', 'history', 'settings'].includes(route.value)) lastTab = route.value;
+  if (['today', 'week', 'history', 'settings'].includes(route.value)) lastTab = route.value;
   // An Undo for a set can't work once its form is closed.
   if (toast.value?.inForm) toast.value = null;
   scrollTo(0, 0);

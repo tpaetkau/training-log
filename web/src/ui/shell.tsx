@@ -5,6 +5,7 @@ import { connection, go, goBack, refresh, refreshError, refreshing, restFrom, ro
 
 const TABS = [
   { path: 'today', label: 'Today', icon: 'M4 7h16v13H4zM4 11h16M8 4v4M16 4v4' },
+  { path: 'week', label: 'Week', icon: 'M4 6h16v12H4zM9.3 6v12M14.6 6v12' },
   { path: 'history', label: 'History', icon: 'M4 6h16M4 12h16M4 18h10' },
   { path: 'settings', label: 'Settings', icon: 'M4 8h9M19 8h1M4 16h1M11 16h9M16 5v6M8 13v6' },
 ];
@@ -94,7 +95,8 @@ export function FormTop(props: { state: SaveState; isNew: boolean; session?: str
 /** Counts down the default rest after each set, then counts up. Goes away after ten minutes. */
 function RestClock({ session }: { session: string }) {
   const [now, setNow] = useState(Date.now());
-  const from = restFrom.value?.session === session ? restFrom.value.at : null;
+  const mine = restFrom.value?.session === session ? restFrom.value : null;
+  const from = mine?.at ?? null;
   useEffect(() => {
     if (from === null) return;
     setNow(Date.now());
@@ -102,7 +104,7 @@ function RestClock({ session }: { session: string }) {
     return () => clearInterval(timer);
   }, [from]);
   if (from === null) return null;
-  const left = Number(setting('default_rest_s')) - Math.max(0, Math.floor((now - from) / 1000));
+  const left = (mine!.rest ?? Number(setting('default_rest_s'))) - Math.max(0, Math.floor((now - from) / 1000));
   if (left < -600) return null;
   const clock = `${Math.floor(Math.abs(left) / 60)}:${String(Math.abs(left) % 60).padStart(2, '0')}`;
   return <span class={`rest ${left <= 0 ? 'over' : ''}`} role="timer">{left > 0 ? `Rest ${clock}` : `Go, +${clock}`}</span>;

@@ -4,10 +4,12 @@ import { connection, route, start, updateReady } from './state';
 import { CheckinScreen } from './screens/checkin';
 import { History } from './screens/history';
 import { NewSession } from './screens/new';
+import { PlanScreen } from './screens/plan';
 import { SessionScreen } from './screens/session';
 import { Settings } from './screens/settings';
 import { Setup } from './screens/setup';
 import { Today } from './screens/today';
+import { Week } from './screens/week';
 import { ToastBar } from './ui/shell';
 
 function Screen() {
@@ -15,6 +17,8 @@ function Screen() {
   if (!connection.value || name === 'setup') return <Setup />;
   if (name === 'session' && id) return <SessionScreen key={id} id={id} />;
   if (name === 'checkin' && id) return <CheckinScreen key={id} date={id} />;
+  if (name === 'plan' && id) return <PlanScreen id={id} />;
+  if (name === 'week') return <Week />;
   if (name === 'new') return <NewSession />;
   if (name === 'history') return <History />;
   if (name === 'settings') return <Settings />;

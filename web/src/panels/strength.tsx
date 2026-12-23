@@ -1,7 +1,8 @@
 import { useRef, useState } from 'preact/hooks';
 import type { AnyRow } from '../../../shared/api';
 import { describeSet, describeSets, groupSets, nextSet, SET_TYPE_LABEL, ungroup, type Group, type StrengthSet } from '../core/sets';
-import { drafts, exercises, history, loadUnit, restFrom, say, type Session } from '../state';
+import { describeItem, plannedSet } from '../core/plan';
+import { drafts, exercises, history, itemsOf, loadUnit, restFrom, say, type Session } from '../state';
 import { Select, Stepper } from '../ui/fields';
 import { LoadStepper } from '../ui/load';
 import { RowLog } from '../ui/row-log';
@@ -24,10 +25,17 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
   // One card per exercise; the ones picked but not started yet come last.
   const cards: Group[] = [...groupSets(rows), ...picked.map((exerciseId) => ({ exerciseId, sets: [] }))];
   const keys = cards.map((c, i) => `${c.exerciseId}/${cards.slice(0, i).filter((o) => o.exerciseId === c.exerciseId).length}`);
+  /** The plan's item for a card: the first squat card gets the plan's first squat item, and so on. */
+  const items = itemsOf(session.plan_session_id).filter((i) => i.item_type === 'exercise');
+  const targetOf = (i: number) => items.filter((t) => t.exercise_id === cards[i]!.exerciseId)[Number(keys[i]!.split('/').pop())];
   // Undo runs later, so it must see the cards as they are then.
   const latest = useRef(cards);
   latest.current = cards;
-  const [open, setOpen] = useState<string | null>(keys[keys.length - 1] ?? null);
+  const [open, setOpen] = useState<string | null>(() => {
+    // Start at the first planned exercise that isn't finished; without a plan, at the last one.
+    const next = cards.findIndex((c, i) => targetOf(i) && c.sets.length < (targetOf(i)!.sets ?? 1));
+    return keys[next === -1 ? keys.length - 1 : next] ?? null;
+  });
 
   const commit = (next: Group[]) => {
     drafts.note(session.id!, { picked: next.filter((c) => !c.sets.length).map((c) => c.exerciseId) });
@@ -51,13 +59,15 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
       {cards.map((card, i) => {
         const exercise = exercises.value.find((e) => e.id === card.exerciseId);
         const last = lastTime(card.exerciseId, session);
+        const target = targetOf(i);
         const isOpen = open === keys[i];
         const isLast = !cards[i + 1]?.sets.length;
         return (
           <article class="card" key={keys[i]}>
             <button type="button" class="card-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : keys[i]!)}>
               <strong>{exercise?.name ?? 'Unknown exercise'}</strong>
-              {!isOpen && <span class="facts">{card.sets.length ? describeSets(card.sets, exercise, loadUnit()) : 'Not started'}</span>}
+              {!isOpen && <span class="facts">{card.sets.length ? describeSets(card.sets, exercise, loadUnit()) : target ? `Plan: ${describeItem(target, exercise, loadUnit())}` : 'Not started'}</span>}
+              {isOpen && target && <span class="target">Plan: {describeItem(target, exercise, loadUnit())}{target.text ? `. ${target.text}` : ''}</span>}
               {isOpen && last && <span class="facts">Last: {describeSets(last.sets, exercise, loadUnit())}</span>}
             </button>
             {isOpen && (
@@ -65,7 +75,11 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
                 <RowLog
                   noun="set"
                   rows={card.sets}
-                  suggest={() => nextSet(exercise, card.exerciseId, card.sets, last?.sets ?? [])}
+                  {...(target?.sets ? { total: target.sets } : {})}
+                  suggest={() => {
+                    const next = nextSet(exercise, card.exerciseId, card.sets, last?.sets ?? []);
+                    return target && !card.sets.length ? plannedSet(next, target) : next;
+                  }}
                   describe={(s) => describeSet(s, exercise, loadUnit())}
                   missing={(s) => {
                     if (exercise?.measure === 'time') return s.duration_s === null ? 'Enter the time first.' : null;
@@ -73,7 +87,7 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
                     return s.reps === null ? 'Enter the reps first.' : null;
                   }}
                   onChange={(sets) => commit(cards.map((c, j) => (j === i ? { ...c, sets } : c)))}
-                  onLog={() => (restFrom.value = { session: session.id!, at: Date.now() })}
+                  onLog={() => (restFrom.value = { session: session.id!, at: Date.now(), rest: target?.rest_s ?? null })}
                   editor={(s, set) => (
                     <>
                       <div class={exercise?.bodyweight ? 'stack' : 'pair'}>

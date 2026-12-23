@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeApi } from '../../tests/fake-sheet';
-import type { AnyRow, SavedUnit } from '../../shared/api';
+import type { Actions, AnyRow, SavedUnit, SaveTab } from '../../shared/api';
 import { NoAnswer, Refused } from '../src/core/api';
 import { DEBOUNCE_MS, Drafts, type SavePayload } from '../src/core/drafts';
 import { blankRow } from '../src/core/rows';
@@ -37,11 +37,11 @@ function setup() {
         const { trouble, delay } = net;
         if (delay) await new Promise((r) => setTimeout(r, delay));
         if (trouble === 'never arrives') throw new NoAnswer("Can't reach the training log.");
-        const answer = api.call('save', payload);
+        const answer = api.call('save', payload as Actions['save']['payload']);
         if (trouble === 'answer lost') throw new NoAnswer("Can't reach the training log.");
         return unwrap(answer);
       },
-      restore: async (tab, id, updated_at) => unwrap(api.call('setDeleted', { tab, id, updated_at, deleted: false })),
+      restore: async (tab, id, updated_at) => unwrap(api.call('setDeleted', { tab: tab as SaveTab, id, updated_at, deleted: false })),
       onSaved: (_tab, unit) => saved.push(unit),
       onChange: () => {},
     });

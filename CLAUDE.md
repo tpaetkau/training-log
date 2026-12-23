@@ -26,12 +26,12 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `src/generated/readme-rows.json` generated; do not edit.
 - `scripts/` `gen-docs.ts` (COACH.md + README tab rows), `gas-create.mjs` (create a Sheet + bound script), `gas-deploy.mjs` (push + publish the web app), `gen-icons.mjs` (app icons).
 - `tests/` vitest unit tests; `fake-sheet.ts` is an in-memory Sheet that runs the real request path.
-- `tests-api/` integration tests against the TEST Sheet.
+- `tests-api/` integration tests against the TEST Sheet. `plan.test.ts` needs the sample week of 2026-12-21 there; don't edit those rows.
 - `web/` the PWA: Preact, signals, Vite. Hash routes, one bundle, no router library.
   - `src/core/drafts.ts` drafts and autosave; read its header before touching saves. `api.ts` client, `connection.ts` URL and token, `rows.ts`, `storage.ts`, `clock.ts`.
   - `src/state.ts` everything the screens show, and the actions they call. `src/screens/`, `src/panels/` (one logger per kind of session), `src/ui/`, `src/style.css`.
   - `src/ui/row-log.tsx` the control every logger shares: rows logged so far, and the next one filled in from the last.
-  - `src/core/sets.ts`, `climbs.ts`, `hangs.ts`, `legs.ts` the rules behind the loggers, without any screen.
+  - `src/core/sets.ts`, `climbs.ts`, `hangs.ts`, `legs.ts`, `plan.ts` the rules behind the loggers and the plan, without any screen.
   - `sw.js` the service worker; `vite.config.ts` fills in its file list and adds the content security policy.
   - `tests/` unit tests (part of `npm test`). `e2e/` Playwright in WebKit at iPhone size, over the real API code and an in-memory Sheet.
   - `dev/fake-api.ts` made-up data for `npm run dev`; connect with the address and token in that file.
@@ -114,6 +114,12 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - M3: The phone keeps a year of sets for "last time". Older sessions load theirs when opened. If the phone's copy and the Sheet differ, the Sheet wins unless the phone saved within a minute of the read; so restoring the Sheet from version history works.
 - M3: The rest clock counts down `default_rest_s` after each logged set. No sound: iPhone web apps can't alert in the background.
 - M3: The Sheet's token dialog copies the API address and token together, and the setup screen takes both in one paste.
+- M4: Plan rows are drafts too, sent through `setPlanStatus`. A plan row waits for its new session to be saved, never the other way round, or both would wait forever.
+- M4: If the coach edits a plan row while Tyler finishes it, the status is saved on top of the coach's new version without asking. The app asks only if the status itself changed elsewhere.
+- M4: Finish sets the status: done, partial if Tyler says so, or moved (with a note) when the session's date differs from the plan's. Back leaves it planned, and the card offers Continue.
+- M4: Deleting a logged session sets its plan row back to planned. Undo restores both.
+- M4: `PlanItems` has no protocol column, so the app guesses it for hangs: repeaters for short rests, density for hangs of 20 s or more, else max hangs. Tyler can change it.
+- M4: The app shows slips in the coach's rows (such as a mistyped date, which would hide a session) on Today and Week.
 
 ## Status
 
@@ -121,8 +127,8 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - [x] Public GitHub repo, with Pages deploying from GitHub Actions (`.github/workflows/deploy.yml`): every push runs `npm run check`, and a push to `main` that passes publishes `web/`.
 - [x] M1 API. Unit tests, integration tests on TEST, and the browser check from GitHub Pages all pass (Dec 23, 2026). The real Sheet has no API yet: run `npm run gas:deploy -- prod` when the app is ready for Tyler's phone.
 - [x] M2 App shell: setup, Today, session form, History (list and calendar), Settings, autosave, offline shell, Pages deploy.
-- [ ] M3 Loggers and check-in: built, tested and published. Waiting for Tyler's iPhone test. The Sheet's menu does not work in the iPhone Sheets app, so he copies the address and token on the Mac.
-- [ ] M4 Plan (stop for iPhone test). Prefill the loggers through `suggest` in `row-log.tsx`, and start a strength session from the plan with the draft's `extra.picked`. Decide what happens to a plan row's status when its logged session is deleted; the API leaves it alone.
+- [x] M3 Loggers and check-in. Tyler tried them on his iPhone (Dec 23, 2026). The Sheet's menu does not work in the iPhone Sheets app, so he copies the address and token on the Mac.
+- [ ] M4 Plan: built, tested and published. Waiting for Tyler's iPhone test, against the sample week in the TEST Sheet.
 - [ ] M5 Library. Starting a strength session from a template (SPEC 4.2) belongs here too. Offer archive, not delete, for exercises and locations that logs or plans use.
 - [ ] M6 Progress, export, import (stop for iPhone test)
 - [ ] M7 Handoff

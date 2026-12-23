@@ -2,7 +2,8 @@ import type { AnyRow } from '../../../shared/api';
 import { gradesOf, systemFor, type GradeSystem } from '../../../shared/grades';
 import { describeClimb, DISCIPLINE_LABEL, RESULT_LABEL, summarize, withGrade, type Climb } from '../core/climbs';
 import { blankRow } from '../core/rows';
-import { drafts, history, locations, setting, type Session } from '../state';
+import { plannedClimb } from '../core/plan';
+import { drafts, history, itemsOf, locations, setting, type Session } from '../state';
 import { Field, Select, Stepper, TextField } from '../ui/fields';
 import { RowLog } from '../ui/row-log';
 
@@ -14,13 +15,16 @@ const ANGLES = { slab: 'Slab', vertical: 'Vertical', overhang: 'Overhang', roof:
 export function ClimbingPanel({ session, rows }: { session: Session; rows: Climb[] }) {
   const wall = locations.value.find((l) => l.id === session.location_id)?.wall_height_m ?? null;
   const total = summarize(rows);
+  const planned = itemsOf(session.plan_session_id).filter((i) => i.item_type === 'climb');
 
   function suggest(): Climb {
     const last = rows[rows.length - 1] ?? (history.value.find((h) => h.session.id !== session.id && h.children.ClimbEntries?.length)?.children.ClimbEntries!.at(-1) as Climb | undefined);
     const discipline = last?.discipline ?? (session.session_type === 'climb_outdoor' ? 'lead' : 'top_rope');
     const system = systemOf(discipline);
     const grade = rows.length && last?.grade_system === system ? last.grade : null;
-    return { ...blankRow('ClimbEntries'), discipline, ...withGrade(grade, system), result: 'send', attempts: 1, laps: 1, height_m: discipline === 'boulder' ? null : wall };
+    const next: Climb = { ...blankRow('ClimbEntries'), discipline, ...withGrade(grade, system), result: 'send', attempts: 1, laps: 1, height_m: discipline === 'boulder' ? null : wall };
+    const target = planned[rows.length];
+    return target ? plannedClimb(next, target, setting('route_grade_system') as GradeSystem, setting('boulder_grade_system') as GradeSystem) : next;
   }
 
   return (
@@ -38,6 +42,7 @@ export function ClimbingPanel({ session, rows }: { session: Session; rows: Climb
       <div class="card">
         <RowLog
           noun="climb"
+          {...(planned.length ? { total: planned.length } : {})}
           rows={rows}
           suggest={suggest}
           mark={(c) => c.grade ?? '–'}
@@ -64,10 +69,12 @@ export function ClimbingPanel({ session, rows }: { session: Session; rows: Climb
               </div>
               <details>
                 <summary>Name, angle and height</summary>
+                <div class="stack">
                 <TextField label="Route name" value={c.route_name} onChange={(v) => set({ route_name: v })} />
                 <div class="pair">
                   <Select label="Angle" blank="Not recorded" options={ANGLES} value={c.angle} onChange={(v) => set({ angle: v })} />
                   <Stepper label="Height (m)" value={c.height_m} onChange={(v) => set({ height_m: v })} />
+                </div>
                 </div>
               </details>
             </>
