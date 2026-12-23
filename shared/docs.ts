@@ -1,6 +1,7 @@
 /**
  * Generates COACH.md and the README tab from the schema and shared/coach-guide.md (SPEC.md 5.4, 6).
  */
+import { BOARD } from './board';
 import { SCHEMA_VERSION, TABS, getTab, type ColumnDef, type TabDef } from './schema';
 
 const WRITER_LABEL: Record<TabDef['writer'], string> = {
@@ -16,6 +17,9 @@ const GUIDE_ENUMS: Array<[tab: string, column: string]> = [
   ['PlanSessions', 'status'],
   ['PlanItems', 'item_type'],
   ['PlanItems', 'grip'],
+  ['PlanItems', 'fingers'],
+  ['HangWorkouts', 'protocol'],
+  ['HangWorkouts', 'coach_status'],
   ['Exercises', 'measure'],
   ['Exercises', 'source'],
 ];
@@ -70,12 +74,15 @@ function enumsList(): string {
   }).join('\n');
 }
 
+const boardList = () => BOARD.holds.map((h) => `${h.no} ${h.name}`).join('; ');
+
 /** Expand the {{placeholders}} in the hand-written guide. */
 export function renderGuide(guideTemplate: string): string {
   const out = guideTemplate
     .replaceAll('{{schema_version}}', String(SCHEMA_VERSION))
     .replaceAll('{{tabs}}', tabsTable())
-    .replaceAll('{{enums}}', enumsList());
+    .replaceAll('{{enums}}', enumsList())
+    .replaceAll('{{board}}', `${BOARD.name}: ${boardList()}.`);
   const leftover = /\{\{[^}]+\}\}/.exec(out);
   if (leftover) throw new Error(`Unknown placeholder in coach guide: ${leftover[0]}`);
   return out.trimEnd() + '\n';

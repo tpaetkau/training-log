@@ -3,13 +3,15 @@
  *   - checks every existing header row first and stops, changing nothing, on any mismatch;
  *   - creates missing tabs and appends missing columns at the right;
  *   - re-applies plain-text formats, enum dropdowns and range checks;
+ *   - brings an older Sheet up to this schema version (see migrations.ts);
  *   - seeds only empty tables and missing key/value keys;
  *   - rewrites the README tab from the schema;
  *   - creates the API token if there is none.
  * It never deletes or overwrites data rows.
  */
 import README_ROWS from './generated/readme-rows.json';
-import { SCHEMA_VERSION, TIMEZONE } from '../../shared/schema';
+import { SCHEMA_VERSION, TIMEZONE, headersOf } from '../../shared/schema';
+import { missingSteps, stepsFrom } from './migrations';
 import { buildSetupPlan, colLetter, compareHeaders, type TabPlan, type Validation } from './setup-plan';
 import { nowIso } from './time';
 import { ensureToken } from './token';
@@ -46,6 +48,10 @@ export function runSetup(ss: Spreadsheet): SetupResult {
   reorderTabs(ss, plan);
   removeEmptyDefaultTabs(ss, plan, log);
 
+  // The version goes in last, so an update that stops halfway simply runs again.
+  SpreadsheetApp.flush();
+  upgradeData(ss, log);
+
   const { created } = ensureToken();
   if (created) log.push('Created API token');
   SpreadsheetApp.flush();
@@ -63,17 +69,31 @@ function preflight(ss: Spreadsheet, plan: TabPlan[]): string[] {
     const cmp = compareHeaders(existing, tab.headers);
     if (!cmp.ok) problems.push(`${tab.name} ${cmp.error}`);
   }
-  const meta = ss.getSheetByName('Meta');
-  if (meta && meta.getLastRow() > 1) {
-    const rows = meta.getRange(2, 1, meta.getLastRow() - 1, 2).getDisplayValues();
-    const version = rows.find((r) => r[0] === 'schema_version');
-    if (version && version[1] !== String(SCHEMA_VERSION)) {
-      problems.push(
-        `Meta says schema_version ${version[1]}, but this code is version ${SCHEMA_VERSION}. Run the migration, not setup.`,
-      );
-    }
-  }
+  const version = versionRow(ss);
+  const problem = version && missingSteps(version.value);
+  if (problem) problems.push(problem);
   return problems;
+}
+
+/** The schema_version row of Meta, or null in a new Sheet. */
+function versionRow(ss: Spreadsheet): { n: number; value: string } | null {
+  const meta = ss.getSheetByName('Meta');
+  if (!meta || meta.getLastRow() < 2) return null;
+  const rows = meta.getRange(2, 1, meta.getLastRow() - 1, 2).getDisplayValues();
+  const i = rows.findIndex((r) => r[0] === 'schema_version');
+  return i === -1 ? null : { n: i + 2, value: rows[i]![1]! };
+}
+
+function upgradeData(ss: Spreadsheet, log: string[]): void {
+  const version = versionRow(ss)!;
+  const steps = stepsFrom(version.value);
+  if (!steps.length) return;
+  for (const step of steps) step.run?.(ss);
+  const meta = ss.getSheetByName('Meta')!;
+  const at = headersOf('Meta').indexOf('updated_at') + 1;
+  meta.getRange(version.n, 2).setValues([[String(SCHEMA_VERSION)]]);
+  meta.getRange(version.n, at).setValues([[nowIso()]]);
+  log.push(`Updated the Sheet from version ${version.value} to ${SCHEMA_VERSION}: ${steps.map((s) => s.what).join(' ')}`);
 }
 
 function applyTab(sh: Sheet, tab: TabPlan, log: string[]): void {

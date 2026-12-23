@@ -21,9 +21,9 @@ export type Session = Row<'Sessions'>;
 export type Checkin = Row<'Checkins'>;
 export type WeekNote = Row<'WeekNotes'>;
 export type SessionChildTab = (typeof CHILD_TABS.Sessions)[number];
-type Library = { [N in 'Exercises' | 'Locations' | 'Templates' | 'TemplateItems']: Array<Row<N>> };
+type Library = { [N in 'Exercises' | 'Locations' | 'Templates' | 'TemplateItems' | 'HangWorkouts' | 'HangWorkoutItems']: Array<Row<N>> };
 
-const NO_LIBRARY: Library = { Exercises: [], Locations: [], Templates: [], TemplateItems: [] };
+const NO_LIBRARY: Library = { Exercises: [], Locations: [], Templates: [], TemplateItems: [], HangWorkouts: [], HangWorkoutItems: [] };
 /** Sets, climbs, hangs and legs of one session, as of the session's updated_at. */
 interface Detail {
   at: string;
@@ -244,6 +244,9 @@ function mergeLibrary(fresh: Library, readAt: string): Library {
     Exercises: mergeRows(known.Exercises, fresh.Exercises, readAt),
     Locations: mergeRows(known.Locations, fresh.Locations, readAt),
     Templates,
+    // The hangboard timer will edit these; until then the Sheet is always right.
+    HangWorkouts: fresh.HangWorkouts ?? [],
+    HangWorkoutItems: fresh.HangWorkoutItems ?? [],
     TemplateItems: [...fresh.TemplateItems.filter((l) => !mine.has(l.template_id)), ...known.TemplateItems.filter((l) => mine.has(l.template_id))],
   };
 }

@@ -126,7 +126,7 @@ describe('climbs', () => {
 describe('hangs', () => {
   it('starts from the preset, then from last time without its RPE and notes', () => {
     const first = presetHang('repeaters', undefined);
-    expect(first).toMatchObject({ hang_s: 7, rest_s: 3, reps: 6, sets: 3, edge_mm: 20, hands: 'both' });
+    expect(first).toMatchObject({ hang_s: 7, rest_s: 3, reps: 6, sets: 3, hold_no: 19, edge_mm: 23, hands: 'both' });
     const again = presetHang('repeaters', { ...first, id: 'x', edge_mm: 18, added_load_kg: -5, rpe: 8, notes: 'Hard' });
     expect(again).toMatchObject({ id: null, edge_mm: 18, added_load_kg: -5, rpe: null, notes: null });
     expect(describeHang(again, 'kg')).toBe('Repeaters: 3 x 6 x 7 s, 18 mm half crimp, -5 kg');

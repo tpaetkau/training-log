@@ -70,6 +70,7 @@ export function makeApi(sheet = new FakeSheet()) {
     store: () => sheet,
     sheetName: () => 'training-log-db-FAKE',
     now: () => new Date(Date.UTC(2026, 11, 14, 14, 0, 0, ++tick)).toISOString().replace('Z', '-07:00'),
+    upgrade: () => ['Updated the Sheet'],
     withLock: (fn) => {
       locks.taken++;
       locks.held = true;

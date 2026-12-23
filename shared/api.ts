@@ -19,6 +19,7 @@ import type { DataTabName, Row, SettingKey, TabName } from './schema';
 export const CHILD_TABS = {
   Sessions: ['StrengthSets', 'ClimbEntries', 'HangSets', 'EnduranceLegs'],
   Templates: ['TemplateItems'],
+  HangWorkouts: ['HangWorkoutItems'],
 } as const;
 
 /** Child tab -> its parent tab and the column that points there. */
@@ -28,11 +29,12 @@ export const PARENT_OF = {
   HangSets: { tab: 'Sessions', column: 'session_id' },
   EnduranceLegs: { tab: 'Sessions', column: 'session_id' },
   TemplateItems: { tab: 'Templates', column: 'template_id' },
+  HangWorkoutItems: { tab: 'HangWorkouts', column: 'workout_id' },
   PlanItems: { tab: 'PlanSessions', column: 'plan_session_id' },
 } as const;
 
 /** Tabs the app may add to and edit through `save` and `setDeleted`. */
-export const SAVE_TABS = ['Sessions', 'Checkins', 'WeekNotes', 'Exercises', 'Locations', 'Templates'] as const;
+export const SAVE_TABS = ['Sessions', 'Checkins', 'WeekNotes', 'Exercises', 'Locations', 'Templates', 'HangWorkouts'] as const;
 export type SaveTab = (typeof SAVE_TABS)[number];
 export type ChildTab = keyof typeof PARENT_OF;
 
@@ -68,6 +70,9 @@ export interface Actions {
   /** Checks the URL and token. */
   ping: { payload: Record<string, never>; data: { sheet: string; schema_version: number; now: string } };
 
+  /** TEST Sheet only: bring the Sheet up to this code's schema version, as the Sheet's menu does. */
+  upgrade: { payload: Record<string, never>; data: { log: string[] } };
+
   /** What the app needs once at launch: settings and the library. */
   bootstrap: {
     payload: Record<string, never>;
@@ -80,6 +85,8 @@ export interface Actions {
         Locations: Array<Row<'Locations'>>;
         Templates: Array<Row<'Templates'>>;
         TemplateItems: Array<Row<'TemplateItems'>>;
+        HangWorkouts: Array<Row<'HangWorkouts'>>;
+        HangWorkoutItems: Array<Row<'HangWorkoutItems'>>;
       };
       problems: string[];
     };

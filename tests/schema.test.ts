@@ -1,32 +1,37 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { META_KEYS, SETTINGS, TABS, TEXT_TYPES, getTab, headersOf, type Row, type TabDef } from '../shared/schema';
+import { V1_COLUMNS } from './schema-v1';
 
 const tabs = TABS as readonly TabDef[];
 
 /**
- * The column lists in SPEC.md 5.2, copied verbatim. This is the coach contract:
+ * The column lists in SPEC.md 5.2 and its addendum 1, copied verbatim. This is the coach contract:
  * if this test fails, either the schema drifted by accident or the spec changed
  * (then follow SPEC.md 5.4 and update this list too).
  */
 const SPEC_COLUMNS: Record<string, string> = {
   Exercises:
-    'id, name, category, equipment, measure, unilateral, bodyweight, notes, source, archived, created_at, updated_at, deleted',
-  Locations: 'id, name, type, wall_height_m, floor_height_m, floors, notes, archived, created_at, updated_at, deleted',
+    'id, name, category, equipment, measure, unilateral, bodyweight, notes, source, archived, created_at, updated_at, deleted, video_url',
+  Locations: 'id, name, type, wall_height_m, floor_height_m, floors, notes, archived, created_at, updated_at, deleted, boulder_grades',
   Templates: 'id, name, session_type, notes, archived, created_at, updated_at, deleted',
   TemplateItems:
     'id, template_id, order, exercise_id, sets, reps, load_kg, duration_s, rest_s, notes, created_at, updated_at, deleted',
+  HangWorkouts:
+    'id, name, protocol, summary, source, source_note, coach_status, coach_note, archived, created_at, updated_at, deleted',
+  HangWorkoutItems:
+    'id, workout_id, order, hold_no, grip, fingers, hands, feet_on, added_load_kg, hang_s, rest_s, reps, sets, set_rest_s, rest_after_s, effort, created_at, updated_at, deleted',
   PlanSessions:
     'id, week_start, date, order, session_type, title, purpose, garmin_profile, vo2max_rec, target_duration_min, target_distance_km, target_vert_m, hr_ceiling_bpm, intensity, option_group, option_label, details, coach_notes, status, session_id, status_note, created_at, updated_at, deleted',
   PlanItems:
-    'id, plan_session_id, order, item_type, exercise_id, sets, reps, load_kg, rir_target, duration_s, rest_s, edge_mm, grip, grade_target, laps, text, created_at, updated_at, deleted',
+    'id, plan_session_id, order, item_type, exercise_id, sets, reps, load_kg, rir_target, duration_s, rest_s, edge_mm, grip, grade_target, laps, text, created_at, updated_at, deleted, hold_no, fingers, feet_on, set_rest_s, hang_workout_id',
   Sessions:
     'id, date, start_time, duration_min, session_type, title, plan_session_id, location_id, rpe, feel, no_watch, distance_km, vert_m, pain, pain_area, pain_score, fuel_carbs_g, fuel_fluid_ml, fuel_notes, conditions, notes, source, created_at, updated_at, deleted',
   StrengthSets:
     'id, session_id, exercise_id, exercise_order, set_no, set_type, reps, load_kg, rir, duration_s, distance_m, side, notes, created_at, updated_at, deleted',
   ClimbEntries:
-    'id, session_id, order, discipline, route_name, grade, grade_system, grade_index, angle, attempts, laps, result, height_m, notes, created_at, updated_at, deleted',
+    'id, session_id, order, discipline, route_name, grade, grade_system, grade_index, angle, attempts, laps, result, height_m, notes, created_at, updated_at, deleted, hold_color, wall, first_entry_id',
   HangSets:
-    'id, session_id, order, protocol, edge_mm, grip, hands, added_load_kg, hang_s, rest_s, reps, sets, rpe, notes, created_at, updated_at, deleted',
+    'id, session_id, order, protocol, edge_mm, grip, hands, added_load_kg, hang_s, rest_s, reps, sets, rpe, notes, created_at, updated_at, deleted, hold_no, fingers, feet_on, set_rest_s, fail_s',
   EnduranceLegs:
     'id, session_id, order, mode, duration_min, distance_km, vert_m, floors, steps, pack_kg, terrain, notes, created_at, updated_at, deleted',
   Checkins:
@@ -55,7 +60,12 @@ const SPEC_ENUMS: Array<[string, string, string]> = [
   ['ClimbEntries', 'discipline', 'boulder|top_rope|lead|auto_belay|trad|multipitch|ice|mixed|alpine'],
   ['ClimbEntries', 'angle', 'slab|vertical|overhang|roof'],
   ['ClimbEntries', 'result', 'onsight|flash|send|redpoint|repeat|top_rope_clean|fall|hang|working'],
-  ['HangSets', 'protocol', 'max_hang|repeaters|min_edge|density|other'],
+  ['HangSets', 'protocol', 'max_hang|repeaters|min_edge|density|other|low_load'],
+  ['HangWorkouts', 'coach_status', 'preferred|ok|hold'],
+  ['HangSets', 'fingers', 'four|front_three|back_three|front_two|middle_two|back_two'],
+  ['PlanItems', 'fingers', 'four|front_three|back_three|front_two|middle_two|back_two'],
+  ['Locations', 'boulder_grades', 'v|font|hex'],
+  ['ClimbEntries', 'grade_system', 'yds|french|v|font|wi|m|other|hex'],
   ['HangSets', 'grip', 'open_hand|half_crimp|full_crimp|three_finger_drag|pinch|sloper|jug'],
   ['HangSets', 'hands', 'both|left|right'],
   ['EnduranceLegs', 'mode', 'run|bike|hike|stairs|ski|other'],
@@ -71,6 +81,8 @@ describe('schema matches SPEC.md 5.2', () => {
       'Locations',
       'Templates',
       'TemplateItems',
+      'HangWorkouts',
+      'HangWorkoutItems',
       'PlanSessions',
       'PlanItems',
       'Sessions',
@@ -110,10 +122,14 @@ describe('schema is internally consistent', () => {
     }
   });
 
-  it('ends every data tab with created_at, updated_at, deleted', () => {
+  it('has created_at, updated_at and deleted in every data tab, with later columns only to their right', () => {
     for (const tab of tabs.filter((t) => t.kind === 'table')) {
-      expect(headersOf(tab.name).slice(-3), tab.name).toEqual(['created_at', 'updated_at', 'deleted']);
-      expect(tab.columns[0]!.name, tab.name).toBe('id');
+      const headers = headersOf(tab.name);
+      const at = headers.indexOf('created_at');
+      expect(headers.slice(at, at + 3), tab.name).toEqual(['created_at', 'updated_at', 'deleted']);
+      expect(headers[0], tab.name).toBe('id');
+      const v1 = V1_COLUMNS[tab.name];
+      if (v1) expect(headers.slice(0, v1.length), tab.name).toEqual(v1);
     }
   });
 

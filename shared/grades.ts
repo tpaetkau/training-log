@@ -1,6 +1,6 @@
 /**
  * Climbing grades and their grade_index, a number that is higher for harder climbs. Route systems (YDS,
- * French) share one scale and boulder systems (V, Font) another, so a change of system in Settings
+ * French) share one scale and boulder systems (V, Font, hex) another, so a change of system in Settings
  * keeps old and new climbs comparable. Conversions follow the usual published tables and are approximate.
  */
 import type { CLIMB_DISCIPLINES, GRADE_SYSTEMS } from './schema';
@@ -9,10 +9,12 @@ export type GradeSystem = (typeof GRADE_SYSTEMS)[number];
 export type Discipline = (typeof CLIMB_DISCIPLINES)[number];
 
 const yds: Array<[string, number]> = [];
-for (let n = 4; n <= 9; n++) yds.push([`5.${n}`, n]);
+for (let n = 4; n <= 9; n++) yds.push([`5.${n}-`, n - 0.25], [`5.${n}`, n], [`5.${n}+`, n + 0.25]);
 for (let n = 10; n <= 15; n++) {
   // Gyms often leave the letter out. A plain 5.10 sits in the middle of its letters.
   yds.push([`5.${n}`, n + 0.375]);
+  // A minus covers a and b, a plus covers c and d.
+  yds.push([`5.${n}-`, n + 0.125], [`5.${n}+`, n + 0.625]);
   ['a', 'b', 'c', 'd'].forEach((letter, i) => yds.push([`5.${n}${letter}`, n + i / 4]));
 }
 
@@ -39,6 +41,9 @@ for (let n = 1; n <= 7; n++) wi.push([`WI${n}`, n], [`WI${n}+`, n + 0.5]);
 const m: Array<[string, number]> = [];
 for (let n = 1; n <= 13; n++) m.push([`M${n}`, n]);
 
+/** Hex grades are ranges. Each index is the middle of the V range gyms publish for it. */
+const hex: Array<[string, number]> = [-0.5, 1, 3, 5, 7, 9, 11].map((index, i) => [`${i + 1} hex`, index]);
+
 const byDifficulty = (list: Array<[string, number]>) => [...list].sort((a, b) => a[1] - b[1]);
 const TABLES: Record<Exclude<GradeSystem, 'other'>, Array<[string, number]>> = {
   yds: byDifficulty(yds),
@@ -47,6 +52,7 @@ const TABLES: Record<Exclude<GradeSystem, 'other'>, Array<[string, number]>> = {
   font,
   wi,
   m,
+  hex,
 };
 
 /** Grades of a system, easiest first. */

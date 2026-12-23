@@ -51,7 +51,7 @@ export function HangboardPanel({ session, rows }: { session: Session; rows: Hang
                 }}
               />
               <div class="pair">
-                <Stepper label="Edge (mm)" value={h.edge_mm} onChange={(v) => set({ edge_mm: v })} />
+                <Stepper label="Edge (mm)" value={h.edge_mm} onChange={(v) => set({ edge_mm: v, hold_no: null })} />
                 <Select label="Grip" blank="Not recorded" options={GRIP_LABEL} value={h.grip} onChange={(v) => set({ grip: v })} />
               </div>
               <LoadStepper kg={h.added_load_kg} added onChange={(kg) => set({ added_load_kg: kg })} />

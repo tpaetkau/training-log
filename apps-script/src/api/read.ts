@@ -7,7 +7,7 @@ import { ApiError } from './errors';
 
 const DATE_COLUMN: Record<string, string> = { PlanSessions: 'date', Sessions: 'date', Checkins: 'date', WeekNotes: 'week_start' };
 const MANAGED = ['created_at', 'updated_at', 'deleted'];
-const LIBRARY = ['Exercises', 'Locations', 'Templates', 'TemplateItems'];
+const LIBRARY = ['Exercises', 'Locations', 'Templates', 'TemplateItems', 'HangWorkouts', 'HangWorkoutItems'];
 
 /** Refuse to work on a Sheet that a different version of the code set up. */
 export function checkVersion(db: Db): void {

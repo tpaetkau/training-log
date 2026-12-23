@@ -88,7 +88,7 @@ test('climbing: grades, +1 lap, a new gym with its wall height, and the summary'
 
   // The gym comes last, and its height still reaches the climbs already logged.
   await app.getByLabel('Place').selectOption('Add a place…');
-  await app.getByLabel('Name of the place').fill('The Hive');
+  await app.getByLabel('Name of the place').fill('Test Walls');
   await app.getByLabel('Typical route height (m)').fill('14,5');
   await app.getByRole('button', { name: 'Add place' }).click();
   await expect(app.locator('.summary')).toHaveText(/Climbs2Laps5Sends1Hardest5.10aAbout58 m/);
@@ -100,7 +100,7 @@ test('climbing: grades, +1 lap, a new gym with its wall height, and the summary'
     { order: 2, discipline: 'boulder', grade: 'V5', grade_system: 'v', grade_index: 5, result: 'fall', laps: 1, height_m: null },
   ]);
   const place = api.sheet.rows('Locations')[0]!;
-  expect(place).toMatchObject({ name: 'The Hive', type: 'climbing_gym', wall_height_m: 14.5 });
+  expect(place).toMatchObject({ name: 'Test Walls', type: 'climbing_gym', wall_height_m: 14.5 });
   expect(api.sheet.rows('Sessions')[0]!.location_id).toBe(place.id);
 });
 

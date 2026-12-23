@@ -3,6 +3,7 @@ import { escapeCell, type Cell } from '../../../shared/cells';
 import { TIMEZONE, getTab } from '../../../shared/schema';
 import { nowIso } from '../time';
 import { TABLE_SPARE_ROWS } from '../setup-plan';
+import { runSetup } from '../setup';
 import { getToken } from '../token';
 import { assertHeaders, type Store } from './db';
 import { ApiError } from './errors';
@@ -67,6 +68,7 @@ export function doPost(e: GoogleAppsScript.Events.DoPost): GoogleAppsScript.Cont
     store: () => new SheetStore(),
     sheetName: () => SpreadsheetApp.getActiveSpreadsheet().getName(),
     now: nowIso,
+    upgrade: () => runSetup(SpreadsheetApp.getActiveSpreadsheet()).log,
     withLock,
     logError: (err) => console.error(err instanceof Error ? err.stack : err),
   });

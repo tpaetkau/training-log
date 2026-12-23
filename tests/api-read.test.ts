@@ -36,7 +36,7 @@ describe('the door', () => {
     api.ok('ping', {});
     api.ok('read', { tabs: ['Sessions'] });
     expect(api.locks.taken).toBe(0);
-    api.ok('save', { tab: 'Locations', row: { id: 'l1', name: 'The Hive', type: 'climbing_gym', updated_at: null } });
+    api.ok('save', { tab: 'Locations', row: { id: 'l1', name: 'Test Walls', type: 'climbing_gym', updated_at: null } });
     expect(api.locks).toEqual({ taken: 1, held: false });
   });
 

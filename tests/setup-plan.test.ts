@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import README_ROWS from '../apps-script/src/generated/readme-rows.json';
 import { buildSetupPlan, colLetter, compareHeaders, TABLE_SPARE_ROWS } from '../apps-script/src/setup-plan';
 import { cellsToRow } from '../shared/cells';
-import { headersOf } from '../shared/schema';
+import { headersOf, SCHEMA_VERSION } from '../shared/schema';
 import { SEED_EXERCISES } from '../shared/seed';
 import { validateRow } from '../shared/validate';
 
@@ -59,7 +59,7 @@ describe('setup plan', () => {
       }
     }
     expect(byName.Meta!.seedRows.map((r) => r.slice(0, 2))).toEqual([
-      ['schema_version', '1'],
+      ['schema_version', String(SCHEMA_VERSION)],
       ['timezone', 'America/Vancouver'],
     ]);
   });

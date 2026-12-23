@@ -11,6 +11,7 @@ export const PROTOCOL_LABEL: Record<Protocol, string> = {
   repeaters: 'Repeaters',
   min_edge: 'Minimum edge',
   density: 'Density',
+  low_load: 'Low load',
   other: 'Other',
 };
 
@@ -26,16 +27,19 @@ export const GRIP_LABEL: Record<NonNullable<Hang['grip']>, string> = {
 
 export const HANDS_LABEL: Record<NonNullable<Hang['hands']>, string> = { both: 'Both', left: 'Left', right: 'Right' };
 
-/** Common starting points. Tyler's own last numbers replace them once he has some. */
+/** Common starting points, on edges the board has. Tyler's own last numbers replace them once he has some. */
+const MAIN_EDGE = { hold_no: 19, edge_mm: 23, fingers: 'four' as const };
+const SMALL_EDGE = { hold_no: 16, edge_mm: 15, fingers: 'four' as const };
 const PRESETS: Record<Protocol, Partial<Hang>> = {
-  max_hang: { edge_mm: 20, grip: 'half_crimp', hang_s: 10, rest_s: 180, reps: 1, sets: 5 },
-  repeaters: { edge_mm: 20, grip: 'half_crimp', hang_s: 7, rest_s: 3, reps: 6, sets: 3 },
-  min_edge: { edge_mm: 12, grip: 'half_crimp', hang_s: 10, rest_s: 180, reps: 1, sets: 5 },
-  density: { edge_mm: 20, grip: 'half_crimp', hang_s: 30, rest_s: 120, reps: 1, sets: 3 },
+  max_hang: { ...MAIN_EDGE, grip: 'half_crimp', hang_s: 10, rest_s: 180, reps: 1, sets: 5 },
+  repeaters: { ...MAIN_EDGE, grip: 'half_crimp', hang_s: 7, rest_s: 3, reps: 6, sets: 3 },
+  min_edge: { ...SMALL_EDGE, grip: 'half_crimp', hang_s: 10, rest_s: 180, reps: 1, sets: 5 },
+  density: { ...MAIN_EDGE, grip: 'half_crimp', hang_s: 30, rest_s: 120, reps: 1, sets: 3 },
+  low_load: { ...MAIN_EDGE, grip: 'open_hand', hang_s: 10, rest_s: 20, reps: 6, sets: 1, feet_on: true },
   other: {},
 };
 
-const COPIED = ['edge_mm', 'grip', 'hands', 'added_load_kg', 'hang_s', 'rest_s', 'reps', 'sets'] as const;
+const COPIED = ['hold_no', 'fingers', 'feet_on', 'set_rest_s', 'edge_mm', 'grip', 'hands', 'added_load_kg', 'hang_s', 'rest_s', 'reps', 'sets'] as const;
 
 /** A block for this protocol, from the last time Tyler did it, or else from the preset. */
 export function presetHang(protocol: Protocol, last: Hang | undefined): Hang {

@@ -27,7 +27,7 @@
   "",
   "",
   "",
-  "Schema version 1. This guide and the README tab come from the same source. If either disagrees with the Sheet's headers, trust the headers and tell Tyler."
+  "Schema version 2. This guide and the README tab come from the same source. If either disagrees with the Sheet's headers, trust the headers and tell Tyler."
  ],
  [
   "guide",
@@ -168,6 +168,26 @@
   "",
   "",
   "| `TemplateItems` | app | The exercises in each template, in order. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `HangWorkouts` | app or coach | Saved hangboard workouts for the timer. The app and the coach may add and edit them; nobody deletes rows. |"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "| `HangWorkoutItems` | app or coach | The blocks of each hangboard workout, in order. |"
  ],
  [
   "guide",
@@ -547,6 +567,126 @@
   "",
   "",
   "",
+  "### Climbs"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Hardest led: `ClimbEntries` with `discipline` `lead` and `result` `onsight`, `flash`, `send`, `redpoint` or `repeat`, highest `grade_index`. Hardest attempted: any `lead` row, whatever the result."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `attempts` is total tries that session, including the successful one. `first_entry_id` links later sessions on the same climb to its first row."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `hex` grades are ranges; their `grade_index` is the middle."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "### Hangs"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- The hangboard timer writes one `HangSets` row per set (`sets` 1). A row typed by hand may cover several."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `feet_on` TRUE: the load is unknown, so don't compare it with other sets. `fail_s`: a hang ended early, after that many seconds."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `hold_no` on the Metolius Contact Training Board: 1 Variable pinches; 2 Outer jugs; 3 63 mm round slopers; 4 30 mm 4-finger pockets; 5 40 mm 2-finger pockets; 6 20 mm 3-finger pockets; 7 30 mm 3-finger pockets; 8 32 mm 2-finger pockets; 9 20 mm 4-finger pockets; 10 25 mm 3-finger pockets; 11 25 mm 2-finger pockets; 12 12 mm 4-finger pockets; 13 17 mm 3-finger pockets; 14 17 mm 2-finger pockets; 15 53 mm flat sloper; 16 15 mm edge; 17 35 mm edge; 18 28 mm edge; 19 23 mm edge."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
   "### Matching sessions to Garmin"
  ],
  [
@@ -617,7 +757,7 @@
   "",
   "",
   "",
-  "Write only to `PlanSessions`, `PlanItems`, and (new rows only) `Exercises`."
+  "Write only to `PlanSessions`, `PlanItems`, `HangWorkouts` with `HangWorkoutItems`, and (new rows only) `Exercises`."
  ],
  [
   "guide",
@@ -757,7 +897,7 @@
   "",
   "",
   "",
-  "- `item_type` `exercise`: `exercise_id`, `sets`, `reps`, `load_kg`, `rir_target`, `rest_s` (or `duration_s` for holds)."
+  "- `item_type` `exercise`: `exercise_id`, `sets`, `reps`, `load_kg`, `rir_target`, `rest_s` (or `duration_s` for holds). `rest_s` drives an audible countdown, so fill it in."
  ],
  [
   "guide",
@@ -767,7 +907,7 @@
   "",
   "",
   "",
-  "- `item_type` `hang`: `edge_mm`, `grip`, `duration_s`, `rest_s`, `reps`, `sets`, `load_kg`."
+  "- `item_type` `hang`: either one row with `hang_workout_id`, which prescribes a whole `HangWorkouts` entry, or one row per block: `hold_no`, `grip`, `fingers`, `feet_on`, `duration_s`, `rest_s`, `reps`, `sets`, `set_rest_s`, `load_kg`."
  ],
  [
   "guide",
@@ -808,6 +948,56 @@
   "",
   "",
   "- Use existing `Exercises.id` values. To add an exercise, append an `Exercises` row with `source` `coach`, an unused id such as `ex-sled-push`, a `name` and a `measure`."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "### Hangboard workouts"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Set `coach_status` on each `HangWorkouts` row: `preferred`, `ok` or `hold`. With `hold`, the app shows `coach_note` and asks before it starts."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- To add a workout, append a `HangWorkouts` row (`source` `coach`, an id such as `hw-pinches`) and its `HangWorkoutItems` in `order`. You may edit both tabs. Never delete rows; set `archived` TRUE instead."
  ],
  [
   "guide",
@@ -928,6 +1118,36 @@
   "",
   "",
   "- `PlanItems.grip`: `open_hand`, `half_crimp`, `full_crimp`, `three_finger_drag`, `pinch`, `sloper`, `jug`"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `PlanItems.fingers`: `four`, `front_three`, `back_three`, `front_two`, `middle_two`, `back_two`"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `HangWorkouts.protocol`: `max_hang`, `repeaters`, `min_edge`, `density`, `other`, `low_load`"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `HangWorkouts.coach_status`: `preferred`, `ok`, `hold`"
  ],
  [
   "guide",
@@ -1068,6 +1288,16 @@
   "",
   "",
   "- `Exercises`: you and the app may both add rows; only the app archives."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `HangWorkouts` and `HangWorkoutItems`: you and the app may both add and edit rows."
  ],
  [
   "guide",
@@ -1370,6 +1600,16 @@
   "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
  ],
  [
+  "column",
+  "Exercises",
+  "video_url",
+  "text",
+  "",
+  "",
+  "app or coach",
+  "A video that shows the exercise. Overrides the link built into the app."
+ ],
+ [
   "tab",
   "Locations",
   "",
@@ -1488,6 +1728,16 @@
   "TRUE | FALSE",
   "app",
   "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "column",
+  "Locations",
+  "boulder_grades",
+  "enum",
+  "",
+  "v | font | hex",
+  "app",
+  "How this place grades boulders. Blank uses Settings."
  ],
  [
   "tab",
@@ -1717,6 +1967,336 @@
   "",
   "TRUE | FALSE",
   "app",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "tab",
+  "HangWorkouts",
+  "",
+  "table",
+  "",
+  "",
+  "app or coach",
+  "Saved hangboard workouts for the timer. The app and the coach may add and edit them; nobody deletes rows."
+ ],
+ [
+  "column",
+  "HangWorkouts",
+  "id",
+  "id",
+  "",
+  "",
+  "app or coach",
+  "Unique id. Seed and coach rows use readable ids such as hw-max-hangs; the app uses ULIDs."
+ ],
+ [
+  "column",
+  "HangWorkouts",
+  "name",
+  "text",
+  "",
+  "",
+  "app or coach",
+  "Workout name."
+ ],
+ [
+  "column",
+  "HangWorkouts",
+  "protocol",
+  "enum",
+  "",
+  "max_hang | repeaters | min_edge | density | other | low_load",
+  "app or coach",
+  "Hangboard protocol, copied to each logged set."
+ ],
+ [
+  "column",
+  "HangWorkouts",
+  "summary",
+  "text",
+  "",
+  "",
+  "app or coach",
+  "What it is, in a sentence or two."
+ ],
+ [
+  "column",
+  "HangWorkouts",
+  "source",
+  "enum",
+  "",
+  "seed | tyler | coach",
+  "app or coach",
+  "Who added the row."
+ ],
+ [
+  "column",
+  "HangWorkouts",
+  "source_note",
+  "text",
+  "",
+  "",
+  "app or coach",
+  "Where the workout comes from."
+ ],
+ [
+  "column",
+  "HangWorkouts",
+  "coach_status",
+  "enum",
+  "",
+  "preferred | ok | hold",
+  "app or coach",
+  "The coach sets this: preferred (listed first), ok, or hold (the app shows coach_note and asks before it starts)."
+ ],
+ [
+  "column",
+  "HangWorkouts",
+  "coach_note",
+  "text",
+  "",
+  "",
+  "app or coach",
+  "Why, in words Tyler sees."
+ ],
+ [
+  "column",
+  "HangWorkouts",
+  "archived",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app or coach",
+  "TRUE hides the row from pickers in the app. Its history stays."
+ ],
+ [
+  "column",
+  "HangWorkouts",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app or coach",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-07:00."
+ ],
+ [
+  "column",
+  "HangWorkouts",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app or coach",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "HangWorkouts",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app or coach",
+  "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "tab",
+  "HangWorkoutItems",
+  "",
+  "table",
+  "",
+  "",
+  "app or coach",
+  "The blocks of each hangboard workout, in order."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "id",
+  "id",
+  "",
+  "",
+  "app or coach",
+  "Unique id, e.g. hw-max-hangs-1."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "workout_id",
+  "ref",
+  "",
+  "HangWorkouts.id",
+  "app or coach",
+  "HangWorkouts.id."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "order",
+  "int",
+  "",
+  "whole number, 1 or more",
+  "app or coach",
+  "Position within its parent, starting at 1."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "hold_no",
+  "int",
+  "",
+  "whole number, 1 or more",
+  "app or coach",
+  "Hold number on the hangboard. The coach guide lists the holds."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "grip",
+  "enum",
+  "",
+  "open_hand | half_crimp | full_crimp | three_finger_drag | pinch | sloper | jug",
+  "app or coach",
+  "Grip."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "fingers",
+  "enum",
+  "",
+  "four | front_three | back_three | front_two | middle_two | back_two",
+  "app or coach",
+  "Fingers used."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "hands",
+  "enum",
+  "",
+  "both | left | right",
+  "app or coach",
+  "Both hands, or one-arm left or right."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "feet_on",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app or coach",
+  "TRUE if feet carried part of the weight, so the load was less than body weight by an unknown amount."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "added_load_kg",
+  "number",
+  "kg",
+  "number",
+  "app or coach",
+  "Added weight; negative means assistance."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "hang_s",
+  "number",
+  "s",
+  "number, 0 or more",
+  "app or coach",
+  "Time per hang."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "rest_s",
+  "number",
+  "s",
+  "number, 0 or more",
+  "app or coach",
+  "Rest between hangs inside a set."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "reps",
+  "int",
+  "",
+  "whole number, 1 or more",
+  "app or coach",
+  "Hangs per set."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "sets",
+  "int",
+  "",
+  "whole number, 1 or more",
+  "app or coach",
+  "Number of sets."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "set_rest_s",
+  "number",
+  "s",
+  "number, 0 or more",
+  "app or coach",
+  "Rest after each set. rest_s is the rest between hangs inside a set."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "rest_after_s",
+  "number",
+  "s",
+  "number, 0 or more",
+  "app or coach",
+  "Rest before the next block."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "effort",
+  "text",
+  "",
+  "",
+  "app or coach",
+  "A short cue, e.g. \"Stop 3 s before failure\"."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "created_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app or coach",
+  "When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-07:00."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "updated_at",
+  "timestamp",
+  "",
+  "ISO 8601 with offset",
+  "app or coach",
+  "When the row last changed, same format as created_at. Set it to the current time whenever you change the row."
+ ],
+ [
+  "column",
+  "HangWorkoutItems",
+  "deleted",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app or coach",
   "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
  ],
  [
@@ -2168,6 +2748,56 @@
   "TRUE | FALSE",
   "coach",
   "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "hold_no",
+  "int",
+  "",
+  "whole number, 1 or more",
+  "coach",
+  "Hold number on the hangboard. The coach guide lists the holds."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "fingers",
+  "enum",
+  "",
+  "four | front_three | back_three | front_two | middle_two | back_two",
+  "coach",
+  "Fingers used."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "feet_on",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "coach",
+  "TRUE if feet carried part of the weight, so the load was less than body weight by an unknown amount."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "set_rest_s",
+  "number",
+  "s",
+  "number, 0 or more",
+  "coach",
+  "Rest after each set. rest_s is the rest between hangs inside a set."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "hang_workout_id",
+  "ref",
+  "",
+  "HangWorkouts.id",
+  "coach",
+  "HangWorkouts.id, to prescribe a whole saved hangboard workout in one row."
  ],
  [
   "tab",
@@ -2675,7 +3305,7 @@
   "grade_system",
   "enum",
   "",
-  "yds | french | v | font | wi | m | other",
+  "yds | french | v | font | wi | m | other | hex",
   "app",
   "Grading system of grade."
  ],
@@ -2707,7 +3337,7 @@
   "",
   "whole number, 0 or more",
   "app",
-  "Attempts before the result."
+  "Total tries in this session, including the successful one. A flash or onsight is 1."
  ],
  [
   "column",
@@ -2780,6 +3410,36 @@
   "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
  ],
  [
+  "column",
+  "ClimbEntries",
+  "hold_color",
+  "text",
+  "",
+  "",
+  "app",
+  "Color of the holds or the tag."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "wall",
+  "text",
+  "",
+  "",
+  "app",
+  "Wall or section of the gym."
+ ],
+ [
+  "column",
+  "ClimbEntries",
+  "first_entry_id",
+  "text",
+  "",
+  "",
+  "app",
+  "ClimbEntries.id of the first row logged for this same climb. Blank on that first row."
+ ],
+ [
   "tab",
   "HangSets",
   "",
@@ -2825,7 +3485,7 @@
   "protocol",
   "enum",
   "",
-  "max_hang | repeaters | min_edge | density | other",
+  "max_hang | repeaters | min_edge | density | other | low_load",
   "app",
   "Hangboard protocol."
  ],
@@ -2958,6 +3618,56 @@
   "TRUE | FALSE",
   "app",
   "TRUE means deleted: ignore the row everywhere. FALSE (or blank) means live."
+ ],
+ [
+  "column",
+  "HangSets",
+  "hold_no",
+  "int",
+  "",
+  "whole number, 1 or more",
+  "app",
+  "Hold number on the hangboard. The coach guide lists the holds."
+ ],
+ [
+  "column",
+  "HangSets",
+  "fingers",
+  "enum",
+  "",
+  "four | front_three | back_three | front_two | middle_two | back_two",
+  "app",
+  "Fingers used."
+ ],
+ [
+  "column",
+  "HangSets",
+  "feet_on",
+  "bool",
+  "",
+  "TRUE | FALSE",
+  "app",
+  "TRUE if feet carried part of the weight, so the load was less than body weight by an unknown amount."
+ ],
+ [
+  "column",
+  "HangSets",
+  "set_rest_s",
+  "number",
+  "s",
+  "number, 0 or more",
+  "app",
+  "Rest after each set. rest_s is the rest between hangs inside a set."
+ ],
+ [
+  "column",
+  "HangSets",
+  "fail_s",
+  "number",
+  "s",
+  "number, 0 or more",
+  "app",
+  "Seconds held on a hang that ended early. Blank if every hang was held."
  ],
  [
   "tab",

@@ -36,6 +36,7 @@ const USED_IN: Partial<Record<SaveTab, Array<{ tab: string; column: string; what
     { tab: 'TemplateItems', column: 'exercise_id', what: 'saved workout line' },
     { tab: 'PlanItems', column: 'exercise_id', what: 'plan line' },
   ],
+  HangWorkouts: [{ tab: 'PlanItems', column: 'hang_workout_id', what: 'plan line' }],
   Locations: [{ tab: 'Sessions', column: 'location_id', what: 'session' }],
 };
 
@@ -155,8 +156,8 @@ export function checkRefs(db: Db, changes: Array<Pick<Change, 'tab' | 'before' |
 /** Rules that go beyond single columns. */
 function checkTabRules(db: Db, tab: SaveTab, change: Change): string[] {
   const { before, after } = change;
-  if (tab === 'Exercises' && !sameValue(after.source, before ? before.row.source : 'tyler')) {
-    return ['Exercises.source is set when the row is made: tyler for rows from the app'];
+  if ((tab === 'Exercises' || tab === 'HangWorkouts') && !sameValue(after.source, before ? before.row.source : 'tyler')) {
+    return [`${tab}.source is set when the row is made: tyler for rows from the app`];
   }
   const weekStart = after.week_start;
   if (tab === 'WeekNotes' && typeof weekStart === 'string' && isDate(weekStart) && mondayOf(weekStart) !== weekStart) {
@@ -204,7 +205,7 @@ export function save(db: Db, now: string, payload: Actions['save']['payload']): 
   if (!before && !isBlank(input.updated_at)) {
     throw new ApiError('not_found', 'This is no longer in the Sheet. Someone may have removed the row by hand.');
   }
-  if (!before && tab === 'Exercises' && isBlank(input.source)) input.source = 'tyler';
+  if (!before && (tab === 'Exercises' || tab === 'HangWorkouts') && isBlank(input.source)) input.source = 'tyler';
   if (!before && tab === 'Sessions' && isBlank(input.source)) input.source = 'app';
 
   const parent = merge(tab, input, before, now);
@@ -236,7 +237,7 @@ export function save(db: Db, now: string, payload: Actions['save']['payload']): 
   ];
   // References are only worth checking once the rows are well formed. The parent may be new, so skip links to it.
   if (!problems.length) {
-    problems.push(...checkRefs(db, children, ['session_id', 'template_id']), ...checkRefs(db, [parent]));
+    problems.push(...checkRefs(db, children, allowed.map((t) => PARENT_OF[t].column)), ...checkRefs(db, [parent]));
   }
   if (problems.length) throw invalid(problems);
   assertUnique(db, tab, parent.after);

@@ -5,6 +5,7 @@
 import { rowToCells, type Cell } from '../../shared/cells';
 import { META_KEYS, SETTINGS, TABS, TEXT_TYPES, type ColumnDef, type TabDef } from '../../shared/schema';
 import { SEED_EXERCISES } from '../../shared/seed';
+import { SEED_HANG_ITEMS, SEED_HANG_WORKOUTS } from '../../shared/seed-hangs';
 
 export type Validation =
   | { kind: 'list'; values: string[] }
@@ -78,6 +79,10 @@ function seedRowsFor(tab: TabDef, now: string, readmeRows: string[][]): Cell[][]
       return SEED_EXERCISES.map((e) =>
         rowToCells('Exercises', { ...e, source: 'seed', archived: false, deleted: false, ...stamp }),
       );
+    case 'HangWorkouts':
+      return SEED_HANG_WORKOUTS.map((w) => rowToCells('HangWorkouts', { ...w, source: 'seed', coach_status: 'ok', archived: false, deleted: false, ...stamp }));
+    case 'HangWorkoutItems':
+      return SEED_HANG_ITEMS.map((i) => rowToCells('HangWorkoutItems', { ...i, deleted: false, ...stamp }));
     default:
       return [];
   }

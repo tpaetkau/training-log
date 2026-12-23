@@ -17,6 +17,8 @@ export interface Deps {
   store(): Store;
   sheetName(): string;
   now(): string;
+  /** Bring the Sheet up to this code's schema version. */
+  upgrade(): string[];
   /** Runs fn while holding the script lock, and makes its writes permanent before letting go. */
   withLock<T>(fn: () => T): T;
   logError(e: unknown): void;
@@ -33,7 +35,17 @@ const READS: Partial<Record<ActionName, Handler>> = {
   read,
   export: exportAll,
 };
-const WRITES: Partial<Record<ActionName, Handler>> = { save, setDeleted, setPlanStatus, saveSettings };
+const WRITES: Partial<Record<ActionName, Handler>> = {
+  save,
+  setDeleted,
+  setPlanStatus,
+  saveSettings,
+  upgrade: (_db, _now, _payload, deps) => {
+    // On the real Sheet, Tyler does this from the menu, after making a copy.
+    if (!/-TEST$/.test(deps.sheetName())) throw new ApiError('bad_request', 'Only the TEST Sheet can be upgraded this way.');
+    return { log: deps.upgrade() };
+  },
+};
 
 function own(handlers: Partial<Record<ActionName, Handler>>, action: unknown): Handler | undefined {
   return typeof action === 'string' && Object.prototype.hasOwnProperty.call(handlers, action) ? handlers[action as ActionName] : undefined;

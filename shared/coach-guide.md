@@ -35,6 +35,18 @@ Joins:
 
 `StrengthSets` is the authoritative record of sets, reps and load. Garmin's rep counting is unreliable, so don't use it for strength work.
 
+### Climbs
+
+- Hardest led: `ClimbEntries` with `discipline` `lead` and `result` `onsight`, `flash`, `send`, `redpoint` or `repeat`, highest `grade_index`. Hardest attempted: any `lead` row, whatever the result.
+- `attempts` is total tries that session, including the successful one. `first_entry_id` links later sessions on the same climb to its first row.
+- `hex` grades are ranges; their `grade_index` is the middle.
+
+### Hangs
+
+- The hangboard timer writes one `HangSets` row per set (`sets` 1). A row typed by hand may cover several.
+- `feet_on` TRUE: the load is unknown, so don't compare it with other sets. `fail_s`: a hang ended early, after that many seconds.
+- `hold_no` on the {{board}}
+
 ### Matching sessions to Garmin
 
 - `no_watch` TRUE: Garmin has no record. The log's `duration_min`, `distance_km` and `vert_m` are the only record.
@@ -42,7 +54,7 @@ Joins:
 
 ## Writing next week's plan
 
-Write only to `PlanSessions`, `PlanItems`, and (new rows only) `Exercises`.
+Write only to `PlanSessions`, `PlanItems`, `HangWorkouts` with `HangWorkoutItems`, and (new rows only) `Exercises`.
 
 ### PlanSessions: one row per session
 
@@ -56,12 +68,17 @@ Write only to `PlanSessions`, `PlanItems`, and (new rows only) `Exercises`.
 ### PlanItems: prescribed work inside a session
 
 - `id`: the plan session's id plus `-N`, for example `plan-20261214-3-2`. `order` counts from 1.
-- `item_type` `exercise`: `exercise_id`, `sets`, `reps`, `load_kg`, `rir_target`, `rest_s` (or `duration_s` for holds).
-- `item_type` `hang`: `edge_mm`, `grip`, `duration_s`, `rest_s`, `reps`, `sets`, `load_kg`.
+- `item_type` `exercise`: `exercise_id`, `sets`, `reps`, `load_kg`, `rir_target`, `rest_s` (or `duration_s` for holds). `rest_s` drives an audible countdown, so fill it in.
+- `item_type` `hang`: either one row with `hang_workout_id`, which prescribes a whole `HangWorkouts` entry, or one row per block: `hold_no`, `grip`, `fingers`, `feet_on`, `duration_s`, `rest_s`, `reps`, `sets`, `set_rest_s`, `load_kg`.
 - `item_type` `climb`: `grade_target`, `laps`, and `text` for anything else.
 - `item_type` `interval`: `duration_s`, `rest_s`, `reps`, `text`.
 - `item_type` `note`: `text` only.
 - Use existing `Exercises.id` values. To add an exercise, append an `Exercises` row with `source` `coach`, an unused id such as `ex-sled-push`, a `name` and a `measure`.
+
+### Hangboard workouts
+
+- Set `coach_status` on each `HangWorkouts` row: `preferred`, `ok` or `hold`. With `hold`, the app shows `coach_note` and asks before it starts.
+- To add a workout, append a `HangWorkouts` row (`source` `coach`, an id such as `hw-pinches`) and its `HangWorkoutItems` in `order`. You may edit both tabs. Never delete rows; set `archived` TRUE instead.
 
 ### Changing a plan
 
@@ -83,6 +100,7 @@ Write only to `PlanSessions`, `PlanItems`, and (new rows only) `Exercises`.
 - Tyler's log tabs (`Sessions` and its detail tabs, `Checkins`, `WeekNotes`): the app only. Read them; never edit or delete them.
 - Plan tabs (`PlanSessions`, `PlanItems`): you. The app changes only `status`, `session_id`, `status_note` and `updated_at` on `PlanSessions`, and never deletes plan rows.
 - `Exercises`: you and the app may both add rows; only the app archives.
+- `HangWorkouts` and `HangWorkoutItems`: you and the app may both add and edit rows.
 - `Settings`, `Locations`, `Templates`, `TemplateItems`: the app only.
 - `README` and `Meta`: written by setup. Don't edit them.
 

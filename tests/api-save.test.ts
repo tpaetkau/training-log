@@ -162,6 +162,26 @@ describe('validation', () => {
   });
 });
 
+describe('schema version 2', () => {
+  it('saves a hang workout with its blocks, and new columns on sessions', () => {
+    const saved = api.ok('save', {
+      tab: 'HangWorkouts',
+      row: { id: 'w', name: 'Mine', protocol: 'low_load', updated_at: null },
+      children: { HangWorkoutItems: [{ id: 'w-1', order: 1, hold_no: 19, fingers: 'front_three', feet_on: true, hang_s: 10, reps: 6, sets: 1 }] },
+    });
+    expect(saved.row).toMatchObject({ source: 'tyler', deleted: false });
+    expect(saved.children!.HangWorkoutItems![0]).toMatchObject({ workout_id: 'w', feet_on: true });
+    api.sheet.put('PlanItems', { id: 'p', plan_session_id: 'x', order: 1, item_type: 'hang', hang_workout_id: 'w' });
+    expect(api.fail('setDeleted', { tab: 'HangWorkouts', id: 'w', updated_at: saved.row.updated_at as string, deleted: true }).message).toMatch(/1 plan line/);
+    expect(api.ok('bootstrap', {}).tabs.HangWorkouts).toHaveLength(6);
+  });
+  it('upgrades the TEST Sheet only', () => {
+    expect(api.fail('upgrade', {}).message).toMatch(/Only the TEST Sheet/);
+    const body = JSON.stringify({ token: 'test-token-test-token-test-token-test-token', action: 'upgrade' });
+    expect(api.raw(body, { sheetName: () => 'training-log-db-TEST' })).toEqual({ ok: true, data: { log: ['Updated the Sheet'] } });
+  });
+});
+
 describe('delete and undo', () => {
   it('deletes the session with its sets, and restores only the sets deleted with it', () => {
     const first = newSession();
@@ -212,14 +232,14 @@ describe('check-ins, week notes and the library', () => {
 
   it('deletes an unused exercise or place, and refuses one that is still in use', () => {
     const remove = (tab: 'Exercises' | 'Locations' | 'Sessions', id: string) => ({ tab, id, updated_at: api.sheet.row(tab, id).updated_at, deleted: true });
-    api.ok('save', { tab: 'Locations', row: { id: 'gym', name: 'The Hive', type: 'climbing_gym', updated_at: null } });
+    api.ok('save', { tab: 'Locations', row: { id: 'gym', name: 'Test Walls', type: 'climbing_gym', updated_at: null } });
     api.ok('save', { tab: 'Sessions', row: session({ location_id: 'gym' }), children: { StrengthSets: [set('a', 1), set('b', 2)] } });
     api.sheet.put('PlanItems', { id: 'p', plan_session_id: 'x', order: 1, item_type: 'exercise', exercise_id: 'ex-back-squat' });
     expect(api.fail('setDeleted', remove('Exercises', 'ex-back-squat'))).toMatchObject({
       code: 'invalid',
       message: 'Back squat is used by 2 logged sets and 1 plan line. Archive it instead, so its history stays readable',
     });
-    expect(api.fail('setDeleted', remove('Locations', 'gym')).message).toMatch(/^The Hive is used by 1 session\./);
+    expect(api.fail('setDeleted', remove('Locations', 'gym')).message).toMatch(/^Test Walls is used by 1 session\./);
     api.ok('setDeleted', remove('Exercises', 'ex-front-squat'));
     api.ok('setDeleted', remove('Sessions', 's1')); // deleted rows don't count as use
     api.ok('setDeleted', remove('Locations', 'gym'));

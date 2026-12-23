@@ -8,10 +8,10 @@
  *
  * Changing anything here? Follow SPEC.md 5.4: bump SCHEMA_VERSION, add a migration,
  * run `npm run docs`, and tell Tyler the coach's project instructions need updating.
- * New columns go at the right-hand end of a tab, never in the middle.
+ * New columns go at the right-hand end of a tab, after `deleted`, never in the middle.
  */
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const TIMEZONE = 'America/Vancouver';
 
 // ---------------------------------------------------------------------------
@@ -103,7 +103,8 @@ export const CLIMB_DISCIPLINES = [
   'mixed',
   'alpine',
 ] as const;
-export const GRADE_SYSTEMS = ['yds', 'french', 'v', 'font', 'wi', 'm', 'other'] as const;
+export const GRADE_SYSTEMS = ['yds', 'french', 'v', 'font', 'wi', 'm', 'other', 'hex'] as const;
+export const BOULDER_GRADES = ['v', 'font', 'hex'] as const;
 export const ANGLES = ['slab', 'vertical', 'overhang', 'roof'] as const;
 export const CLIMB_RESULTS = [
   'onsight',
@@ -116,7 +117,9 @@ export const CLIMB_RESULTS = [
   'hang',
   'working',
 ] as const;
-export const HANG_PROTOCOLS = ['max_hang', 'repeaters', 'min_edge', 'density', 'other'] as const;
+export const HANG_PROTOCOLS = ['max_hang', 'repeaters', 'min_edge', 'density', 'other', 'low_load'] as const;
+export const FINGERS = ['four', 'front_three', 'back_three', 'front_two', 'middle_two', 'back_two'] as const;
+export const COACH_STATUSES = ['preferred', 'ok', 'hold'] as const;
 export const GRIPS = [
   'open_hand',
   'half_crimp',
@@ -195,6 +198,27 @@ const PAIN_SCORE = {
   min: 0,
   max: 10,
   description: 'Pain intensity 0 (none) to 10 (worst imaginable), if pain is TRUE.',
+} as const;
+
+// How a hang is held. Shared by logged sets, plan items and saved hang workouts.
+const HOLD_NO = {
+  name: 'hold_no',
+  type: 'int',
+  min: 1,
+  description: 'Hold number on the hangboard. The coach guide lists the holds.',
+} as const;
+const FINGERS_USED = { name: 'fingers', type: 'enum', values: FINGERS, description: 'Fingers used.' } as const;
+const FEET_ON = {
+  name: 'feet_on',
+  type: 'bool',
+  description: 'TRUE if feet carried part of the weight, so the load was less than body weight by an unknown amount.',
+} as const;
+const SET_REST = {
+  name: 'set_rest_s',
+  type: 'number',
+  unit: 's',
+  min: 0,
+  description: 'Rest after each set. rest_s is the rest between hangs inside a set.',
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -277,6 +301,7 @@ export const TABS = [
       CREATED_AT,
       UPDATED_AT,
       DELETED,
+      { name: 'video_url', type: 'text', description: 'A video that shows the exercise. Overrides the link built into the app.' },
     ],
   },
   {
@@ -296,6 +321,7 @@ export const TABS = [
       CREATED_AT,
       UPDATED_AT,
       DELETED,
+      { name: 'boulder_grades', type: 'enum', values: BOULDER_GRADES, description: 'How this place grades boulders. Blank uses Settings.' },
     ],
   },
   {
@@ -330,6 +356,58 @@ export const TABS = [
       { name: 'duration_s', type: 'number', unit: 's', min: 0, description: 'Hold time per set, for timed moves.' },
       { name: 'rest_s', type: 'number', unit: 's', min: 0, description: 'Rest between sets.' },
       NOTES,
+      CREATED_AT,
+      UPDATED_AT,
+      DELETED,
+    ],
+  },
+  {
+    name: 'HangWorkouts',
+    kind: 'table',
+    writer: 'both',
+    description: 'Saved hangboard workouts for the timer. The app and the coach may add and edit them; nobody deletes rows.',
+    columns: [
+      idCol('Unique id. Seed and coach rows use readable ids such as hw-max-hangs; the app uses ULIDs.'),
+      { name: 'name', type: 'text', required: true, description: 'Workout name.' },
+      { name: 'protocol', type: 'enum', values: HANG_PROTOCOLS, required: true, description: 'Hangboard protocol, copied to each logged set.' },
+      { name: 'summary', type: 'text', description: 'What it is, in a sentence or two.' },
+      { name: 'source', type: 'enum', values: EXERCISE_SOURCES, required: true, description: 'Who added the row.' },
+      { name: 'source_note', type: 'text', description: 'Where the workout comes from.' },
+      {
+        name: 'coach_status',
+        type: 'enum',
+        values: COACH_STATUSES,
+        description: 'The coach sets this: preferred (listed first), ok, or hold (the app shows coach_note and asks before it starts).',
+      },
+      { name: 'coach_note', type: 'text', description: 'Why, in words Tyler sees.' },
+      ARCHIVED,
+      CREATED_AT,
+      UPDATED_AT,
+      DELETED,
+    ],
+  },
+  {
+    name: 'HangWorkoutItems',
+    kind: 'table',
+    writer: 'both',
+    description: 'The blocks of each hangboard workout, in order.',
+    columns: [
+      idCol('Unique id, e.g. hw-max-hangs-1.'),
+      { name: 'workout_id', type: 'ref', ref: 'HangWorkouts', required: true, description: 'HangWorkouts.id.' },
+      ORDER,
+      HOLD_NO,
+      { name: 'grip', type: 'enum', values: GRIPS, description: 'Grip.' },
+      FINGERS_USED,
+      { name: 'hands', type: 'enum', values: HANDS, description: 'Both hands, or one-arm left or right.' },
+      FEET_ON,
+      { name: 'added_load_kg', type: 'number', unit: 'kg', description: 'Added weight; negative means assistance.' },
+      { name: 'hang_s', type: 'number', unit: 's', min: 0, required: true, description: 'Time per hang.' },
+      { name: 'rest_s', type: 'number', unit: 's', min: 0, description: 'Rest between hangs inside a set.' },
+      { name: 'reps', type: 'int', min: 1, description: 'Hangs per set.' },
+      { name: 'sets', type: 'int', min: 1, description: 'Number of sets.' },
+      SET_REST,
+      { name: 'rest_after_s', type: 'number', unit: 's', min: 0, description: 'Rest before the next block.' },
+      { name: 'effort', type: 'text', description: 'A short cue, e.g. "Stop 3 s before failure".' },
       CREATED_AT,
       UPDATED_AT,
       DELETED,
@@ -409,6 +487,16 @@ export const TABS = [
       CREATED_AT,
       UPDATED_AT,
       DELETED,
+      HOLD_NO,
+      FINGERS_USED,
+      FEET_ON,
+      SET_REST,
+      {
+        name: 'hang_workout_id',
+        type: 'ref',
+        ref: 'HangWorkouts',
+        description: 'HangWorkouts.id, to prescribe a whole saved hangboard workout in one row.',
+      },
     ],
   },
   {
@@ -491,7 +579,7 @@ export const TABS = [
         description: 'Numeric difficulty for comparing grades within a discipline; higher is harder. Computed by the app.',
       },
       { name: 'angle', type: 'enum', values: ANGLES, description: 'Wall angle.' },
-      { name: 'attempts', type: 'int', min: 0, description: 'Attempts before the result.' },
+      { name: 'attempts', type: 'int', min: 0, description: 'Total tries in this session, including the successful one. A flash or onsight is 1.' },
       { name: 'laps', type: 'int', min: 0, description: 'Times climbed, for laps and 4x4s.' },
       { name: 'result', type: 'enum', values: CLIMB_RESULTS, description: 'Outcome.' },
       { name: 'height_m', type: 'number', unit: 'm', min: 0, description: 'Route height, usually from the location.' },
@@ -499,6 +587,13 @@ export const TABS = [
       CREATED_AT,
       UPDATED_AT,
       DELETED,
+      { name: 'hold_color', type: 'text', description: 'Color of the holds or the tag.' },
+      { name: 'wall', type: 'text', description: 'Wall or section of the gym.' },
+      {
+        name: 'first_entry_id',
+        type: 'text',
+        description: 'ClimbEntries.id of the first row logged for this same climb. Blank on that first row.',
+      },
     ],
   },
   {
@@ -524,6 +619,17 @@ export const TABS = [
       CREATED_AT,
       UPDATED_AT,
       DELETED,
+      HOLD_NO,
+      FINGERS_USED,
+      FEET_ON,
+      SET_REST,
+      {
+        name: 'fail_s',
+        type: 'number',
+        unit: 's',
+        min: 0,
+        description: 'Seconds held on a hang that ended early. Blank if every hang was held.',
+      },
     ],
   },
   {
