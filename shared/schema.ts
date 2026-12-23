@@ -600,7 +600,7 @@ export const TABS = [
     name: 'HangSets',
     kind: 'table',
     writer: 'app',
-    description: 'Hangboard work. Replaces the hangboard fields of the old Manual Log tab.',
+    description: 'Hangboard sets, from the timer or typed by hand.',
     columns: [
       APP_ID,
       SESSION_ID,

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Notes for future Claude sessions on this repo. Read `SPEC.md` first, then `private/SPEC-ADDENDUM-1.md`; they are the source of requirements, and where they differ the addendum wins. Both are git-ignored (this repo is public), so it exists only in the local folder and in the claude.ai project "Workout App Builder".
+Notes for future Claude sessions on this repo. Milestones 0 to 7 are built; `README.md` covers publishing, the token and restoring. Read `SPEC.md` first, then `private/SPEC-ADDENDUM-1.md`; they are the source of requirements, and where they differ the addendum wins. Both are git-ignored (this repo is public), so it exists only in the local folder and in the claude.ai project "Workout App Builder".
 
 ## What this is
 
@@ -153,7 +153,9 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - M6: Warm-ups never count. Volume is reps times load; bodyweight moves count reps, because body weight isn't recorded. A set of "both sides" of a one-sided move counts twice.
 - M6: Grades are only compared within one discipline; auto belay counts as top rope. The pyramid counts a climb once, through `first_entry_id`.
 - M6: Hang loads are split by edge, grip, fingers, hands, protocol and hang time. Sets with feet on, or without one full hang, are left out.
+- M6: No import. Tyler chose to keep his old Word log and workbook as an archive (Dec 23, 2026); the app replaces both from here on. `source: import` stays in the schema, unused.
 - M6: Export takes two taps, because iOS opens the share sheet only right after a tap. It holds every tab but README, deleted rows included.
+- M7: `COACH.md` is close to its limit of 1,500 words (a unit test checks it). Cut something before you add to it.
 
 ## Status
 
@@ -166,5 +168,5 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - [x] M5 Library: exercises, places and saved workouts, with archive, delete and undo; start a session from a workout, or save one as a workout.
 - [x] Addendum 1, steps A to C: schema version 2, countdowns, exercise demos. Published, the real Sheet is at version 2, and Tyler's iPhone test passed (Dec 23, 2026). He can still check `private/demo-review.html`; remove any drawing or video he rejects.
 - [x] Addendum 1, steps D and E: gym climbing screen, hangboard timer. Tyler's iPhone test passed (Dec 23, 2026).
-- [ ] M6 Progress, export, import (stop for iPhone test). Progress and export are published (Dec 23, 2026); the import waits for Tyler's files. Before the import, Tyler puts copies of his Word log and workbook in `private/`. The API has no import action yet; `save` accepts `source: import`.
-- [ ] M7 Handoff
+- [ ] M6 Progress and export. Published (Dec 23, 2026). Waiting for Tyler's iPhone test. The import was dropped.
+- [ ] M7 Handoff. Guides done (Dec 23, 2026). Open for Tyler: run **Training Log > Set up or repair sheet** on the real Sheet to refresh its README tab, and update the coach's project instructions.

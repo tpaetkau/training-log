@@ -247,7 +247,7 @@
   "",
   "",
   "",
-  "| `HangSets` | app | Hangboard work. Replaces the hangboard fields of the old Manual Log tab. |"
+  "| `HangSets` | app | Hangboard sets, from the timer or typed by hand. |"
  ],
  [
   "guide",
@@ -417,7 +417,7 @@
   "",
   "",
   "",
-  "1. `PlanSessions` (filter by `week_start`): what you planned, and its `status`."
+  "1. `PlanSessions` (filter by `week_start`): what you planned, and its `status`. `partial`: begun, not finished. `moved`: done on another day. `status_note` has the day, or why Tyler skipped it."
  ],
  [
   "guide",
@@ -547,7 +547,7 @@
   "",
   "",
   "",
-  "`StrengthSets` is the authoritative record of sets, reps and load. Garmin's rep counting is unreliable, so don't use it for strength work."
+  "`StrengthSets` is the authoritative record of sets, reps and load. Garmin's rep counting is unreliable, so don't use it for strength work. Leave out `warmup` sets when you add up work. On a one-sided exercise, `side` `both` means those reps on each side."
  ],
  [
   "guide",
@@ -647,7 +647,7 @@
   "",
   "",
   "",
-  "- The hangboard timer writes one `HangSets` row per set (`sets` 1). A row typed by hand may cover several."
+  "- The hangboard timer writes one `HangSets` row per set (`sets` 1). A row typed by hand may cover several. Skipped sets have no row."
  ],
  [
   "guide",
@@ -798,6 +798,16 @@
   "",
   "",
   "- `id`: `plan-YYYYMMDD-N`. YYYYMMDD is the week's Monday; N counts that week's sessions from 1. Example: `plan-20261214-3`."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- The app shows plans up to three weeks ahead."
  ],
  [
   "guide",
@@ -3447,7 +3457,7 @@
   "",
   "",
   "app",
-  "Hangboard work. Replaces the hangboard fields of the old Manual Log tab."
+  "Hangboard sets, from the timer or typed by hand."
  ],
  [
   "column",

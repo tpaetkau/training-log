@@ -20,6 +20,27 @@ test('setup explains a bad address and a bad token, then connects and remembers'
   await expect(app.getByRole('button', { name: 'Log a session' })).toBeVisible();
 });
 
+test('a new token: one paste over the old address fills in both', async ({ app }) => {
+  await connect(app);
+  await app.getByRole('button', { name: 'Settings', exact: true }).click();
+  await app.getByRole('button', { name: 'Change address or token' }).click();
+  await expect(app.getByLabel('API address')).toHaveValue(API_URL);
+  // Copy what the Sheet's menu copies, then paste it with the cursor behind the old address.
+  await app.evaluate((text) => {
+    const box = document.body.appendChild(document.createElement('textarea'));
+    box.value = text;
+    box.select();
+  }, `${API_URL} ${TOKEN}`);
+  await app.keyboard.press('ControlOrMeta+C');
+  await app.getByLabel('API address').click();
+  await app.keyboard.press('End');
+  await app.keyboard.press('ControlOrMeta+V');
+  await expect(app.getByLabel('API address')).toHaveValue(API_URL);
+  await expect(app.getByLabel('Token')).toHaveValue(TOKEN);
+  await app.getByRole('button', { name: 'Connect' }).click();
+  await expect(app.getByRole('button', { name: 'Log a session' })).toBeVisible();
+});
+
 test('logs a session, autosaves it, and shows it in Today and History', async ({ app, api }) => {
   await connect(app);
   await startSession(app, 'Mobility');

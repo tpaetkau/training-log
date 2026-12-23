@@ -24,7 +24,7 @@ Tyler logs training on his iPhone in an app that writes to this Sheet. You read 
 | `Sessions` | app | One row per training session Tyler logged. The detail tabs hold sets, climbs, hangs and legs. |
 | `StrengthSets` | app | Every strength set. The authoritative record of sets, reps and load (Garmin rep counts are unreliable). |
 | `ClimbEntries` | app | Routes and problems climbed in a session. |
-| `HangSets` | app | Hangboard work. Replaces the hangboard fields of the old Manual Log tab. |
+| `HangSets` | app | Hangboard sets, from the timer or typed by hand. |
 | `EnduranceLegs` | app | Legs of runs, rides, hikes, stairs and combos. A run/bike session has one leg per mode; stair repeats are one leg each. |
 | `Checkins` | app | Tyler's daily check-in: one live row per date. All 1-5 scales have 5 as the best state. |
 | `WeekNotes` | app | Tyler's note to the coach for a week: travel, work stress, anything else. |
@@ -41,7 +41,7 @@ Tyler logs training on his iPhone in an app that writes to this Sheet. You read 
 
 Read these tabs for the week:
 
-1. `PlanSessions` (filter by `week_start`): what you planned, and its `status`.
+1. `PlanSessions` (filter by `week_start`): what you planned, and its `status`. `partial`: begun, not finished. `moved`: done on another day. `status_note` has the day, or why Tyler skipped it.
 2. `Sessions` (filter by `date`): what Tyler did, planned or not.
 3. The detail tabs, joined to `Sessions.id` by `session_id`: `StrengthSets`, `ClimbEntries`, `HangSets`, `EnduranceLegs`.
 4. `Checkins` (filter by `date`): daily well-being, one live row per date.
@@ -54,7 +54,7 @@ Joins:
 - `Sessions.location_id` → `Locations.id`.
 - `PlanItems.plan_session_id` → `PlanSessions.id`.
 
-`StrengthSets` is the authoritative record of sets, reps and load. Garmin's rep counting is unreliable, so don't use it for strength work.
+`StrengthSets` is the authoritative record of sets, reps and load. Garmin's rep counting is unreliable, so don't use it for strength work. Leave out `warmup` sets when you add up work. On a one-sided exercise, `side` `both` means those reps on each side.
 
 ### Climbs
 
@@ -64,7 +64,7 @@ Joins:
 
 ### Hangs
 
-- The hangboard timer writes one `HangSets` row per set (`sets` 1). A row typed by hand may cover several.
+- The hangboard timer writes one `HangSets` row per set (`sets` 1). A row typed by hand may cover several. Skipped sets have no row.
 - `feet_on` TRUE: the load is unknown, so don't compare it with other sets. `fail_s`: a hang ended early, after that many seconds.
 - `hold_no` on the Metolius Contact Training Board: 1 Variable pinches; 2 Outer jugs; 3 63 mm round slopers; 4 30 mm 4-finger pockets; 5 40 mm 2-finger pockets; 6 20 mm 3-finger pockets; 7 30 mm 3-finger pockets; 8 32 mm 2-finger pockets; 9 20 mm 4-finger pockets; 10 25 mm 3-finger pockets; 11 25 mm 2-finger pockets; 12 12 mm 4-finger pockets; 13 17 mm 3-finger pockets; 14 17 mm 2-finger pockets; 15 53 mm flat sloper; 16 15 mm edge; 17 35 mm edge; 18 28 mm edge; 19 23 mm edge.
 
@@ -80,6 +80,7 @@ Write only to `PlanSessions`, `PlanItems`, `HangWorkouts` with `HangWorkoutItems
 ### PlanSessions: one row per session
 
 - `id`: `plan-YYYYMMDD-N`. YYYYMMDD is the week's Monday; N counts that week's sessions from 1. Example: `plan-20261214-3`.
+- The app shows plans up to three weeks ahead.
 - `week_start`: that Monday. `date`: the session's day. `order`: order within the day, from 1.
 - For every session, fill `session_type`, `title`, `purpose`, `garmin_profile`, `vo2max_rec` and the targets that apply. Fill `hr_ceiling_bpm` for every session with a heart-rate cap.
 - `status`: write `planned`. Leave `session_id` and `status_note` blank; the app fills them.

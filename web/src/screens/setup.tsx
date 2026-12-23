@@ -15,12 +15,15 @@ export function Setup() {
   const [busy, setBusy] = useState(false);
 
   /** The Sheet's menu copies the address and the token together, so one paste fills in both. */
-  function paste(text: string, single: (v: string) => void) {
+  function fillBoth(text: string): boolean {
     const both = /^\s*(https:\/\/\S+)\s+(\S{20,})\s*$/.exec(text);
-    if (!both) return single(text);
+    if (!both) return false;
     setUrl(both[1]!);
     setToken(both[2]!);
+    return true;
   }
+  /** Pasted text replaces the old address, wherever the cursor is. */
+  const onPaste = (e: ClipboardEvent) => fillBoth(e.clipboardData?.getData('text') ?? '') && e.preventDefault();
 
   async function submit(event: Event) {
     event.preventDefault();
@@ -54,12 +57,12 @@ export function Setup() {
       <form onSubmit={submit}>
         <Field label="API address" hint="On the Mac, in the Sheet: Training Log, then Show API token. Copy both, and paste here." error={error?.field === 'url' ? error.text : null}>
           {(id) => (
-            <input id={id} type="text" inputMode="url" value={url} autocomplete="off" autocapitalize="off" spellcheck={false} onInput={(e) => paste(e.currentTarget.value, setUrl)} />
+            <input id={id} type="text" inputMode="url" value={url} autocomplete="off" autocapitalize="off" spellcheck={false} onPaste={onPaste} onInput={(e) => fillBoth(e.currentTarget.value) || setUrl(e.currentTarget.value)} />
           )}
         </Field>
         <Field label="Token" error={error?.field === 'token' ? error.text : null}>
           {(id) => (
-            <input id={id} type="password" value={token} autocomplete="off" onInput={(e) => paste(e.currentTarget.value, setToken)} />
+            <input id={id} type="password" value={token} autocomplete="off" onPaste={onPaste} onInput={(e) => fillBoth(e.currentTarget.value) || setToken(e.currentTarget.value)} />
           )}
         </Field>
         {error?.field === 'form' && <p class="error" role="alert">{error.text}</p>}
