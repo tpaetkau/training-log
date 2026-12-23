@@ -12,6 +12,8 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `schema.ts` every tab, column, type, enum, unit, description. Single source of truth.
   - `validate.ts` row validation derived from the schema.
   - `cells.ts` row object <-> Sheet cell array.
+  - `api.ts` the API contract: actions, payloads, answers, error codes. Types and names only.
+  - `dates.ts` calendar math on YYYY-MM-DD text.
   - `seed.ts` seed exercise library.
   - `coach-guide.md` hand-written coach guide with `{{placeholders}}`; `docs.ts` renders it.
 - `apps-script/` backend (clasp project)
@@ -19,9 +21,11 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `src/setup-plan.ts` pure plan of tabs, formats, validation, seeds (unit-tested).
   - `src/setup.ts` applies the plan with SpreadsheetApp. Idempotent; never overwrites data.
   - `src/token.ts`, `src/ui.ts` API token and the "Training Log" Sheet menu.
+  - `src/api/` the JSON API. `gas.ts` is the only file that calls Google (`doPost`, the lock, the Sheet store); `handle.ts` (token, dispatch), `save.ts`, `plan.ts`, `settings.ts`, `read.ts` and `db.ts` are pure and unit-tested.
   - `src/generated/readme-rows.json` generated; do not edit.
-- `scripts/` `gen-docs.ts` (COACH.md + README tab rows), `gas-create.mjs` (create a Sheet + bound script).
-- `tests/` vitest unit tests.
+- `scripts/` `gen-docs.ts` (COACH.md + README tab rows), `gas-create.mjs` (create a Sheet + bound script), `gas-deploy.mjs` (push + publish the web app).
+- `tests/` vitest unit tests; `fake-sheet.ts` is an in-memory Sheet that runs the real request path.
+- `tests-api/` integration tests against the TEST Sheet.
 - `web/` the PWA (Milestone 2 onward).
 - `COACH.md` generated. Edit `shared/coach-guide.md` or the schema, then `npm run docs`.
 
@@ -36,13 +40,16 @@ npm run build:gas        # docs + bundle apps-script/dist
 npm run gas:create -- test|prod   # create Sheet + bound script (Tyler's Google login)
 npm run gas:push:test    # build and push to the TEST Sheet's script
 npm run gas:push:prod    # build and push to the real Sheet's script
+npm run gas:deploy -- test|prod   # push, then publish the web app (the API URL never changes)
+npm run test:api         # integration tests, TEST Sheet only; needs .env.test.local
 ```
 
 ## Where things run
 
 - Work in a local Claude Code session on Tyler's Mac, in `~/Developer/training-log`. clasp is logged in there (`~/.clasprc.json`), so you can run `gas:push:*` and deploys yourself. Cloud sessions can't: they don't have his login and can't reach script.googleapis.com.
 - Before a push to the real Sheet's script, push to TEST and check it there.
-- One Google account owns both Sheets, the scripts and the coach folder. `npx clasp show-authorized-user` shows it. Never write account emails, Sheet ids or script ids into a committed file; the ids are in `apps-script/.sheets.local.json`.
+- One Google account owns both Sheets, the scripts and the coach folder. `npx clasp show-authorized-user` shows it. Never write account emails, Sheet ids or script ids into a committed file; the ids and API URLs are in `apps-script/.sheets.local.json`.
+- A push alone does not change the live API; `gas:deploy` does. The TEST token goes in `.env.test.local` (git-ignored) as `TEST_API_TOKEN=...`; Tyler copies it from the TEST Sheet's menu.
 - To inspect a Sheet, use the Google Sheets connector if the session has it. Both Sheets are open to it.
 - Never set a repo-local git identity; Tyler's global identity should author his commits.
 
@@ -54,6 +61,8 @@ npm run gas:push:prod    # build and push to the real Sheet's script
 - All text-like columns (id, ref, text, date, time, timestamp, enum, grade) are formatted as plain text in the Sheet. Numbers and booleans are not.
 - Vancouver is UTC-07:00 all year: B.C.'s last clock change was March 8, 2026. Devices and Node builds with older time zone data still say -08:00 in winter, so the server makes every timestamp; never compute an offset in the app.
 - Timestamps: ISO 8601 with Vancouver offset and milliseconds (`nowIso()`); milliseconds keep `updated_at` conflict checks reliable.
+- Writes from a script skip the Sheet's dropdowns and range checks, so the API's own validation is the only guard. Text starting with `=` or `'` must go through `escapeCell`, or Sheets runs it as a formula or trims it.
+- Each SpreadsheetApp call takes 0.1 to 0.4 s. Read a tab once per request, and split big reads into parallel API calls.
 - Writing style for anything Tyler or the coach reads: short, plain words, active voice, no em dashes.
 
 ## Safety rules
@@ -74,15 +83,20 @@ npm run gas:push:prod    # build and push to the real Sheet's script
 - M0: Booleans use a custom-formula validation (blank, TRUE or FALSE), not checkboxes, because a blank checkbox looks like FALSE and blank means "not recorded".
 - M0: Data tabs keep 1,000 spare pre-formatted rows so rows the coach appends land in plain-text cells.
 - M0: The token comes from four `Utilities.getUuid()` values hashed with SHA-256 (Apps Script has no crypto RNG API).
+- M1: The app saves through one generic `save` action (row + child rows) and `setDeleted`, not one action per tab. Rules are in the header of `shared/api.ts`.
+- M1: Child rows are matched by id. Rows left out of a save are soft-deleted, so no log row is ever erased. Child rows are written before their parent, so a save that fails halfway can be sent again.
+- M1: A repeat of a save the Sheet already holds answers ok, not conflict, so the app can retry when an answer gets lost.
+- M1: Restoring a session brings back only the child rows deleted with it (same `updated_at`), not sets Tyler had removed earlier.
+- M1: The script keeps the narrow `spreadsheets.currentonly` permission. The advanced Sheets service would read all tabs in one fast call but needs access to every spreadsheet Tyler owns.
 
 ## Status
 
 - [x] M0. Both Sheets are set up and checked against the schema (Dec 23, 2026): tabs, headers, text formats, dropdowns, 73 exercises, README rows. A coach-style append through the Sheets connector passed on TEST.
 - [ ] Before M1: Tyler creates a public GitHub repo (or approves you creating it with `gh`) and turns on Pages with GitHub Actions as the source.
-- [ ] M1 API
+- [ ] M1 API. Code, unit tests and integration tests done (TEST Sheet, Dec 23, 2026). Left: repeat the browser check from GitHub Pages, deploy to the real Sheet.
 - [ ] M2 App shell
 - [ ] M3 Loggers (stop for iPhone test)
-- [ ] M4 Plan (stop for iPhone test)
-- [ ] M5 Library
+- [ ] M4 Plan (stop for iPhone test). Decide what happens to a plan row's status when its logged session is deleted; the API leaves it alone.
+- [ ] M5 Library. Offer archive, not delete, for exercises and locations that logs or plans use.
 - [ ] M6 Progress, export, import (stop for iPhone test)
 - [ ] M7 Handoff

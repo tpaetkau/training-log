@@ -17,6 +17,8 @@
     "gas:create": "node scripts/gas-create.mjs",
     "gas:push:test": "npm run build:gas && cd apps-script && clasp --project .clasp.test.json push --force",
     "gas:push:prod": "npm run build:gas && cd apps-script && clasp --project .clasp.prod.json push --force",
+    "gas:deploy": "node scripts/gas-deploy.mjs",
+    "test:api": "vitest run --config vitest.api.config.ts",
     "gas:status:test": "npm run build:gas && cd apps-script && clasp --project .clasp.test.json show-file-status"
   },
   "devDependencies": {

@@ -10,7 +10,7 @@ const dist = join(here, 'dist');
 
 // Functions Apps Script must see at top level: triggers and menu callbacks.
 // Keep in step with the exports of src/main.ts.
-export const GLOBALS = ['onOpen', 'setupSheet', 'showApiToken', 'rotateApiToken'];
+export const GLOBALS = ['doPost', 'onOpen', 'setupSheet', 'showApiToken', 'rotateApiToken'];
 
 const footer = GLOBALS.map((name) => `function ${name}() { return TL.${name}.apply(this, arguments); }`).join('\n');
 

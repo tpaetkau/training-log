@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["shared", "apps-script/src", "scripts", "tests"]
+  "include": ["shared", "apps-script/src", "scripts", "tests", "tests-api"]
 }

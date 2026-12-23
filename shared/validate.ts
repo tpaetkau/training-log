@@ -9,6 +9,9 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 /** ISO 8601 with a numeric offset, optional milliseconds: 2026-12-14T07:30:00.000-07:00 */
 const TIMESTAMP_RE = /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d{1,3})?[+-]\d{2}:\d{2}$/;
 
+/** Sheets refuses more than 50,000 characters in one cell. */
+const MAX_TEXT = 49000;
+
 export function isDate(s: string): boolean {
   const m = DATE_RE.exec(s);
   if (!m) return false;
@@ -48,6 +51,7 @@ export function validateValue(tabName: string, col: ColumnDef, v: unknown): stri
       return typeof v === 'boolean' ? [] : [`${where} must be TRUE or FALSE`];
     default: {
       if (typeof v !== 'string') return [`${where} must be text`];
+      if (v.length > MAX_TEXT) return [`${where} is too long (${v.length} characters; the limit is ${MAX_TEXT})`];
       if (col.type === 'enum' && !col.values!.includes(v)) {
         return [`${where} must be one of ${col.values!.join(', ')} (got "${v}")`];
       }

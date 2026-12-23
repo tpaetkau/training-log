@@ -16,6 +16,14 @@ export function rowToCells(tabName: string, row: Record<string, unknown>): Cell[
 }
 
 /**
+ * Text that starts with = runs as a formula when a script writes it, even in a plain-text cell, and
+ * a leading apostrophe disappears. One extra apostrophe in front makes Sheets keep the text as is.
+ */
+export function escapeCell(v: Cell): Cell {
+  return typeof v === 'string' && /^[=']/.test(v) ? `'${v}` : v;
+}
+
+/**
  * Cell array -> row object. Tolerates what a human or the coach might leave in the Sheet:
  * "TRUE"/"FALSE" text in bool columns, numbers typed as text, and Date objects
  * (formatted with formatDate, which the caller supplies for the right time zone).

@@ -1,0 +1,39 @@
+// Pushes the backend and publishes it as the web app, for the test or prod environment.
+//   npm run gas:deploy -- test|prod
+// The first run creates the deployment. Later runs update it, so the API URL never changes.
+// The URL is kept in apps-script/.sheets.local.json (git-ignored).
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const env = process.argv[2];
+if (env !== 'test' && env !== 'prod') {
+  console.error('Usage: npm run gas:deploy -- test|prod');
+  process.exit(1);
+}
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const appsScript = join(root, 'apps-script');
+const infoFile = join(appsScript, '.sheets.local.json');
+const clasp = join(root, 'node_modules', '.bin', 'clasp');
+const info = existsSync(infoFile) ? JSON.parse(readFileSync(infoFile, 'utf8')) : {};
+if (!info[env]) {
+  console.error(`There is no ${env} Sheet yet. Run: npm run gas:create -- ${env}`);
+  process.exit(1);
+}
+
+execFileSync('npm', ['run', '--silent', `gas:push:${env}`], { cwd: root, stdio: 'inherit' });
+
+const known = info[env].deploymentId;
+const args = known ? ['update-deployment', known] : ['create-deployment'];
+const out = execFileSync(clasp, ['--project', `.clasp.${env}.json`, ...args, '--description', 'API'], { cwd: appsScript, encoding: 'utf8' });
+const [, id, version] = /(AKfy[\w-]+) @(\d+)/.exec(out) ?? [];
+if (!id) {
+  console.error(`Could not read the deployment id from clasp:\n${out}`);
+  process.exit(1);
+}
+info[env].deploymentId = id;
+info[env].apiUrl = `https://script.google.com/macros/s/${id}/exec`;
+writeFileSync(infoFile, JSON.stringify(info, null, 2) + '\n');
+console.log(`Deployed ${info[env].title} version ${version}.\nAPI URL: ${info[env].apiUrl}`);

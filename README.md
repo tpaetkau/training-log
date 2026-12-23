@@ -48,6 +48,16 @@ Sheet and script links are saved in `apps-script/.sheets.local.json` (not commit
 ```
 npm run check           # typecheck + unit tests
 npm run gas:push:prod   # rebuild and push backend code to the real Sheet
+npm run gas:deploy -- test   # push and publish the API for the TEST Sheet (or: prod)
+npm run test:api        # check the TEST API end to end
 ```
 
-Deploying the API, the app, rotating the token, and restoring from version history are covered as those parts are built.
+`npm run test:api` needs the TEST token once: in `training-log-db-TEST` choose **Training Log → Show API token**, click **Copy**, then run
+
+```
+printf 'TEST_API_TOKEN=%s\n' "$(pbpaste)" > .env.test.local
+```
+
+That file is not committed.
+
+Deploying the app, rotating the token, and restoring from version history are covered as those parts are built.
