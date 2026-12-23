@@ -6,7 +6,7 @@ import { SETTINGS, type Row, type SettingKey } from '../../shared/schema';
 import type { LoadUnit } from '../../shared/units';
 import { today } from './core/clock';
 import { makeCall, NoAnswer, Refused, restoreRow, saveDraft, type Call } from './core/api';
-import { forgetConnection, loadConnection, sheetStorage, storeConnection, type Connection } from './core/connection';
+import { forgetEverything, loadConnection, sheetStorage, storeConnection, type Connection } from './core/connection';
 import { Drafts, type Draft, type DraftTab } from './core/drafts';
 import { earned, itemTabs, NOT_DONE, onlyCoachChanged, type PlanChange, type PlanItem, type PlanSession } from './core/plan';
 import { firstLegs, isEndurance, sumOf, syncLegs, type Leg } from './core/legs';
@@ -136,11 +136,27 @@ function connect(c: Connection): void {
   void refresh();
 }
 
-/** Forget the URL and token. Unsaved drafts stay on the phone for when the same Sheet is connected again. */
+/** Wipe this phone: address, token, cached data and drafts. Unsaved entries are gone for good, so ask first. */
 export function disconnect(): void {
-  forgetConnection();
-  connection.value = null;
+  era++;
+  for (const d of drafts.all()) drafts.discard(d.id);
+  clearTimeout(detailTimer);
+  forgetEverything();
+  batch(() => {
+    connection.value = null;
+    fetched.value = [];
+    fetchedCheckins.value = [];
+    details.value = {};
+    fetchedPlan.value = [];
+    fetchedNotes.value = [];
+    planItems.value = [];
+    library.value = NO_LIBRARY;
+    settings.value = [];
+  });
 }
+
+/** Entries the Sheet doesn't have yet. */
+export const unsavedCount = (): number => (connection.value ? drafts.unsaved().length : 0);
 
 export async function refresh(): Promise<void> {
   if (refreshing.value) return;
@@ -761,9 +777,6 @@ export interface Toast {
   inForm?: boolean;
 }
 export const toast = signal<Toast | null>(null);
-
-/** When the last set was logged and in which session, for the rest clock. */
-export const restFrom = signal<{ session: string; at: number; rest: number | null } | null>(null);
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
 export function say(text: string, action?: Toast['action'], inForm = false): void {

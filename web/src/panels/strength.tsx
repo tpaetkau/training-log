@@ -1,14 +1,33 @@
 import { useRef, useState } from 'preact/hooks';
 import type { AnyRow } from '../../../shared/api';
-import { describeSet, describeSets, groupSets, nextSet, SET_TYPE_LABEL, ungroup, type Group, type StrengthSet } from '../core/sets';
+import { describeSet, describeSets, groupSets, nextSet, SET_TYPE_LABEL, ungroup, type Exercise, type Group, type StrengthSet } from '../core/sets';
 import { describeItem, plannedSet } from '../core/plan';
-import { drafts, exercises, lastTime, loadUnit, restFrom, say, targetsOf, type Session } from '../state';
+import { drafts, exercises, lastTime, loadUnit, say, setting, targetsOf, type Session } from '../state';
 import { Select, Stepper } from '../ui/fields';
 import { LoadStepper } from '../ui/load';
 import { RowLog } from '../ui/row-log';
+import { running, startHold, startRest } from '../timers';
 import { ExercisePicker } from './exercise-picker';
 
 const RIR: Record<string, string> = Object.fromEntries([0, 1, 2, 3, 4, 5].map((n) => [n, String(n)]));
+
+const RIR_HELP =
+  'RIR means reps in reserve: how many more good reps you could have done when you stopped. 0 means none left. 2 means you stopped about two short. An honest guess is fine.';
+
+/** Run a timed set, then log what was held. "Each side" runs left, then right, and rests after both. */
+function timeSet(session: string, exercise: Exercise, next: StrengthSet, add: (rows: StrengthSet[]) => void): void {
+  const sides = next.side === 'both' ? ['left', 'right'] : next.side ? [next.side] : [];
+  startHold({
+    session,
+    title: exercise.name!,
+    seconds: next.duration_s!,
+    sides,
+    done(held) {
+      const both = sides.length === 2 && held.length === 2 && held[0] === held[1];
+      add(both || sides.length < 2 ? [{ ...next, duration_s: held[0]! }] : held.map((seconds, i) => ({ ...next, side: sides[i] as 'left', duration_s: seconds })));
+    },
+  });
+}
 
 export function StrengthPanel({ session, rows, picked }: { session: Session; rows: StrengthSet[]; picked: string[] }) {
   const [picking, setPicking] = useState(false);
@@ -19,6 +38,8 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
   const items = targetsOf(session).filter((i) => i.item_type === 'exercise');
   const goal = session.plan_session_id ? 'Plan' : 'Workout';
   const targetOf = (i: number) => items.filter((t) => t.exercise_id === cards[i]!.exerciseId)[Number(keys[i]!.split('/').pop())];
+  // The card being timed has to stay open: its set is logged when the time is up.
+  const holding = running.value?.kind === 'hold';
   // Undo runs later, so it must see the cards as they are then.
   const latest = useRef(cards);
   latest.current = cards;
@@ -55,7 +76,7 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
         const isLast = !cards[i + 1]?.sets.length;
         return (
           <article class="card" key={keys[i]}>
-            <button type="button" class="card-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : keys[i]!)}>
+            <button type="button" class="card-head" aria-expanded={isOpen} disabled={holding} onClick={() => setOpen(isOpen ? null : keys[i]!)}>
               <strong>{exercise?.name ?? 'Unknown exercise'}</strong>
               {!isOpen && <span class="facts">{card.sets.length ? describeSets(card.sets, exercise, loadUnit()) : target ? `${goal}: ${describeItem(target, exercise, loadUnit())}` : 'Not started'}</span>}
               {isOpen && target && <span class="target">{goal}: {describeItem(target, exercise, loadUnit())}{target.text ? `. ${target.text}` : ''}</span>}
@@ -78,7 +99,21 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
                     return s.reps === null ? 'Enter the reps first.' : null;
                   }}
                   onChange={(sets) => commit(cards.map((c, j) => (j === i ? { ...c, sets } : c)))}
-                  onLog={() => (restFrom.value = { session: session.id!, at: Date.now(), rest: target?.rest_s ?? null })}
+                  onLog={() => startRest(session.id!, target?.rest_s ?? Number(setting('default_rest_s')))}
+                  {...(exercise?.measure === 'time'
+                    ? {
+                        extra: (next: StrengthSet, add: (rows: StrengthSet[]) => void) => (
+                          <button
+                            type="button"
+                            class="start"
+                            disabled={!next.duration_s || holding}
+                            onClick={() => timeSet(session.id!, exercise, next, add)}
+                          >
+                            {next.duration_s ? `Start ${next.duration_s} s timer` : 'Enter the seconds to use the timer'}
+                          </button>
+                        ),
+                      }
+                    : {})}
                   editor={(s, set) => (
                     <>
                       <div class={exercise?.bodyweight ? 'stack' : 'pair'}>
@@ -94,6 +129,7 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
                       <div class={exercise?.unilateral ? 'trio' : 'pair'}>
                         <Select
                           label="RIR"
+                          help={RIR_HELP}
                           blank="–"
                           options={RIR}
                           value={s.rir === null ? null : String(s.rir)}
@@ -117,7 +153,7 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
           </article>
         );
       })}
-      <button type="button" onClick={() => setPicking(true)}>Add exercise</button>
+      <button type="button" disabled={holding} onClick={() => setPicking(true)}>Add exercise</button>
       {picking && (
         <ExercisePicker
           onClose={() => setPicking(false)}

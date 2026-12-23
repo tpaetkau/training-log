@@ -1,0 +1,21 @@
+/** Choices that belong to this phone, not to the Sheet: sound and pictures. */
+import { signal } from '@preact/signals';
+import { browserStorage } from './storage';
+
+export type Volume = 'off' | 'low' | 'medium' | 'high';
+export interface Prefs {
+  volume: Volume;
+  demos: boolean;
+  /** The silent-mode hint has been shown. */
+  hinted: boolean;
+}
+
+const store = () => browserStorage('tl:');
+const DEFAULTS: Prefs = { volume: 'high', demos: true, hinted: false };
+
+export const prefs = signal<Prefs>({ ...DEFAULTS, ...store().get<Partial<Prefs>>('prefs') });
+
+export function setPref(change: Partial<Prefs>): void {
+  prefs.value = { ...prefs.value, ...change };
+  store().set('prefs', prefs.value);
+}

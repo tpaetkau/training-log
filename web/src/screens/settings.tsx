@@ -1,6 +1,8 @@
-import { useRef } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { SCHEMA_VERSION } from '../../../shared/schema';
-import { connection, go, saveSetting, setting } from '../state';
+import { prefs, setPref } from '../core/prefs';
+import { play, wakeSound } from '../core/sound';
+import { connection, disconnect, go, saveSetting, setting, unsavedCount } from '../state';
 import { Choice, NumberField } from '../ui/fields';
 import { Shell } from '../ui/shell';
 
@@ -29,9 +31,34 @@ export function Settings() {
       <SettingNumber label="Rest between sets (seconds)" name="default_rest_s" min={0} max={1800} whole />
       <SettingNumber label="Floor height for stairs (m)" name="default_floor_height_m" min={1} max={10} />
       <section>
+        <h2>Timers</h2>
+        <Choice
+          label="Beep volume"
+          hint="Turn silent mode off to hear the beeps. They play over your music."
+          options={[{ value: 'off', label: 'Off' }, { value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }]}
+          value={prefs.value.volume}
+          onChange={(v) => v && setPref({ volume: v })}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            wakeSound();
+            // The sound may need a moment to wake up the first time.
+            setTimeout(() => {
+              play({ sound: 'count', into: 'work' }, 0, prefs.value.volume);
+              play({ sound: 'count', into: 'work' }, 500, prefs.value.volume);
+              play({ sound: 'go', into: 'work' }, 1000, prefs.value.volume);
+            }, 150);
+          }}
+        >
+          Test beep
+        </button>
+      </section>
+      <section>
         <h2>Connection</h2>
         <p>Connected to <b>{c.sheet}</b>.</p>
         <button type="button" onClick={() => go('setup')}>Change address or token</button>
+        <Disconnect />
       </section>
       <p class="hint">App version {__BUILD__}, data version {SCHEMA_VERSION}.</p>
     </Shell>
@@ -51,6 +78,25 @@ function SettingNumber(props: { label: string; name: 'default_rest_s' | 'default
         {...(props.whole ? { whole: true } : {})}
         onChange={(v) => (next.current = v)}
       />
+    </div>
+  );
+}
+
+/** For a phone he sells or lends. A lost phone is locked out from the Sheet instead, with Rotate token. */
+function Disconnect() {
+  const [asking, setAsking] = useState(false);
+  if (!asking) return <button type="button" class="danger" onClick={() => setAsking(true)}>Disconnect this phone</button>;
+  const unsaved = unsavedCount();
+  return (
+    <div class="notice bad" role="alert">
+      <p>
+        {unsaved > 0 && <b>{unsaved === 1 ? '1 entry is' : `${unsaved} entries are`} not in the Sheet yet and would be lost. </b>}
+        This removes the address, the token and all data from this phone. Your Sheet stays as it is.
+      </p>
+      <div class="buttons">
+        <button type="button" onClick={() => setAsking(false)}>Cancel</button>
+        <button type="button" class="danger" onClick={() => { disconnect(); go('setup', true); }}>{unsaved > 0 ? 'Lose them and disconnect' : 'Disconnect'}</button>
+      </div>
     </div>
   );
 }

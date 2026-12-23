@@ -13,6 +13,12 @@
   --warn-tint: #fdeed8;
   --bad: #a8201a;
   --bad-tint: #fbe3e1;
+  --rest: #14507a;
+  --ready: #5b4a9c;
+  --work: #0a6455;
+  --soon: #f0b429;
+  --now: #ff8f3f;
+  --on-timer: #ffffff;
   --gap: 16px;
   --tap: 48px;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -95,6 +101,7 @@ button {
 }
 button:active { background: var(--tint); }
 button:disabled { color: var(--soft); cursor: default; }
+.card-head:disabled { color: inherit; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .primary { min-height: 56px; border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-size: 18px; }
 .primary:active { background: var(--accent); filter: brightness(0.9); }
@@ -206,9 +213,30 @@ summary::-webkit-details-marker { display: none; }
 .log { min-height: 56px; border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-size: 18px; }
 .log:active { background: var(--accent); filter: brightness(0.9); }
 .log:disabled { opacity: 0.5; color: var(--on-accent); }
-.rest { margin-left: auto; padding: 4px 10px; border-radius: 8px; background: var(--tint); font-weight: 700; font-variant-numeric: tabular-nums; }
-.rest.over { background: var(--accent); color: var(--on-accent); }
-.rest + .state { margin-left: 0; }
+.start { min-height: 56px; border-color: var(--accent); color: var(--accent); font-size: 18px; }
+.with-help { display: flex; align-items: center; gap: 2px; margin: -11px 0; }
+.help { width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 17px; }
+.help::before { content: ''; position: absolute; width: 26px; height: 26px; margin: -1px 0 0 -9px; border: 2px solid currentColor; border-radius: 50%; }
+/* Across the whole card, over what is below. */
+.editor { position: relative; }
+.help-text { position: absolute; left: 14px; right: 14px; z-index: 1; margin-top: 36px; padding: 12px 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--card); color: var(--ink); }
+
+/* The running timer */
+.top:has(.timer) { flex-wrap: wrap; padding-bottom: 10px; }
+.timer { display: flex; align-items: center; gap: 10px; flex-basis: 100%; min-height: 104px; padding: 8px 10px 8px 18px; border-radius: 16px; background: var(--rest); color: var(--on-timer); }
+.timer.ready { background: var(--ready); }
+.timer.work { background: var(--work); }
+.timer.over { background: var(--ink); color: var(--bg); }
+.timer.warn { background: var(--soon); color: #1c1200; }
+.timer.count { background: var(--now); color: #1c1200; }
+.timer-face { display: grid; flex: 1; min-width: 0; line-height: 1; }
+.timer-word { font-size: 18px; font-weight: 600; }
+.timer-digits { font-size: 60px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.timer.count .timer-digits { font-size: 84px; }
+.timer.count .timer-word { display: none; }
+.timer-warn { font-size: 16px; font-weight: 600; }
+.timer-buttons { display: grid; gap: 6px; }
+.timer-buttons button { min-width: 84px; min-height: 44px; border-color: currentColor; background: none; color: inherit; }
 
 .summary { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; }
 .summary div { display: grid; }

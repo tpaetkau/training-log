@@ -20,7 +20,7 @@ test('strength: last time, one tap per repeat, lb in and kg out, undo, reorder',
   await expect(app.getByRole('timer')).toHaveText(/Rest [12]:\d\d/);
   await app.getByRole('button', { name: 'More: Load (lb)' }).click();
   await app.getByLabel('Reps', { exact: true }).fill('3');
-  await app.getByLabel('RIR').selectOption('1');
+  await app.getByLabel('RIR', { exact: true }).selectOption('1');
   await app.getByRole('button', { name: 'Log set 3' }).click();
   await expect(app.getByRole('button', { name: 'Edit set 3: 3 @ 190 lb, RIR 1' })).toBeVisible();
 

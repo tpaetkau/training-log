@@ -54,11 +54,21 @@ export const YES_NO: Array<Option<boolean>> = [
   { value: true, label: 'Yes' },
 ];
 
-export function Field(props: { label: string; children: (id: string) => ComponentChildren; error?: string | null; hint?: string; hideLabel?: boolean }) {
+export function Field(props: { label: string; children: (id: string) => ComponentChildren; error?: string | null; hint?: string; hideLabel?: boolean; help?: string }) {
   const id = useId();
+  const [helping, setHelping] = useState(false);
+  const label = <label class={props.hideLabel ? 'unseen' : 'label'} for={id}>{props.label}</label>;
   return (
     <div class="field">
-      <label class={props.hideLabel ? 'unseen' : 'label'} for={id}>{props.label}</label>
+      {props.help ? (
+        <div class="with-help">
+          {label}
+          <button type="button" class="help" aria-label={`What is ${props.label}?`} aria-expanded={helping} onClick={() => setHelping(!helping)}>?</button>
+        </div>
+      ) : (
+        label
+      )}
+      {helping && <p class="hint help-text">{props.help}</p>}
       {props.hint && <span class="hint">{props.hint}</span>}
       {props.children(id)}
       {props.error && <span class="error" role="alert">{props.error}</span>}
@@ -189,9 +199,11 @@ export function Select<T extends string>(props: {
   onChange: (value: T | null) => void;
   /** Words for "not recorded". Leave out when a value is required. */
   blank?: string;
+  /** Explains the label, behind a "?" button. */
+  help?: string;
 }) {
   return (
-    <Field label={props.label}>
+    <Field label={props.label} {...(props.help ? { help: props.help } : {})}>
       {(id) => (
         <select id={id} value={props.value ?? ''} onChange={(e) => props.onChange((e.currentTarget.value || null) as T | null)}>
           {(props.blank !== undefined || props.value === null) && <option value="">{props.blank ?? ''}</option>}

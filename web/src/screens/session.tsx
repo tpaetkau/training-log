@@ -16,6 +16,7 @@ import {
   addWorkout, changeType, childrenOf, deleteSession, drafts, editSession, exercises, fetchChildren, finishPlanned, goBack, itemsOf, leaveSession, loadChildren, loaded, locations, openDraft, plan,
   say, sessions, setting, useDraft, wantedTabs, type Session,
 } from '../state';
+import { running, stopTimer } from '../timers';
 import { Choice, Field, NumberField, scale, Select, TextField } from '../ui/fields';
 import { PlaceField } from '../ui/place';
 import { PlanFacts } from '../ui/plan-card';
@@ -30,7 +31,14 @@ export function SessionScreen({ id }: { id: string }) {
   const wasShort = useRef(false);
 
   const finished = useRef(false);
-  useEffect(() => () => leaveSession(id, finished.current), [id]);
+  useEffect(
+    () => () => {
+      // A rest may go on while he looks around. A hold can't: its form is gone.
+      if (running.value?.session === id && (finished.current || running.value.kind === 'hold')) stopTimer();
+      leaveSession(id, finished.current);
+    },
+    [id],
+  );
   useEffect(() => {
     if (!draft && known) openDraft(known);
   }, [draft, known]);

@@ -19,8 +19,9 @@ export function storeConnection(c: Connection): boolean {
   return device().set(KEY, c);
 }
 
-export function forgetConnection(): void {
-  device().remove(KEY);
+/** Everything the app ever stored on this phone, for every Sheet, except choices like the beep volume. */
+export function forgetEverything(): void {
+  for (const key of device().keys('')) if (key !== 'prefs') device().remove(key);
 }
 
 /** Storage for one Sheet's data. Drafts made against the TEST Sheet can never reach the real one. */

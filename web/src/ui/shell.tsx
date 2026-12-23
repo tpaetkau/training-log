@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
 import type { SaveState } from '../core/drafts';
-import { connection, go, goBack, refresh, refreshError, refreshing, restFrom, route, setting, toast, updateReady } from '../state';
+import { connection, go, goBack, refresh, refreshError, refreshing, route, toast, updateReady } from '../state';
+import { TimerBar } from './timer-bar';
 
 const TABS = [
   { path: 'today', label: 'Today', icon: 'M4 7h16v13H4zM4 11h16M8 4v4M16 4v4' },
@@ -85,28 +85,10 @@ export function FormTop(props: { state: SaveState; isNew: boolean; session?: str
     <header class="top">
       <button type="button" class="quiet" onClick={goBack}>Back</button>
       <SheetBadge />
-      {props.session && <RestClock session={props.session} />}
-      <span class={`state ${state}`} role="status">
+            <span class={`state ${state}`} role="status">
         {state === 'saving' ? 'Saving…' : state === 'unsaved' ? 'Not saved yet' : state === 'problem' ? 'Not saved' : props.isNew ? '' : 'Saved'}
       </span>
+      {props.session && <TimerBar session={props.session} />}
     </header>
   );
-}
-
-/** Counts down the default rest after each set, then counts up. Goes away after ten minutes. */
-function RestClock({ session }: { session: string }) {
-  const [now, setNow] = useState(Date.now());
-  const mine = restFrom.value?.session === session ? restFrom.value : null;
-  const from = mine?.at ?? null;
-  useEffect(() => {
-    if (from === null) return;
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(timer);
-  }, [from]);
-  if (from === null) return null;
-  const left = (mine!.rest ?? Number(setting('default_rest_s'))) - Math.max(0, Math.floor((now - from) / 1000));
-  if (left < -600) return null;
-  const clock = `${Math.floor(Math.abs(left) / 60)}:${String(Math.abs(left) % 60).padStart(2, '0')}`;
-  return <span class={`rest ${left <= 0 ? 'over' : ''}`} role="timer">{left > 0 ? `Rest ${clock}` : `Go, +${clock}`}</span>;
 }

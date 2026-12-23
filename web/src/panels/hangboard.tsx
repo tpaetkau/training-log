@@ -1,7 +1,7 @@
 import type { AnyRow } from '../../../shared/api';
 import { describeHang, GRIP_LABEL, HANDS_LABEL, presetHang, PROTOCOL_LABEL, type Hang } from '../core/hangs';
 import { plannedHang } from '../core/plan';
-import { drafts, history, itemsOf, loadUnit, restFrom, type Session } from '../state';
+import { drafts, history, itemsOf, loadUnit, type Session } from '../state';
 import { Select, Stepper, TextField } from '../ui/fields';
 import { LoadStepper } from '../ui/load';
 import { RowLog } from '../ui/row-log';
@@ -36,7 +36,6 @@ export function HangboardPanel({ session, rows }: { session: Session; rows: Hang
           suggest={() => (target ? plannedHang(target) : presetHang(protocol, last(protocol)))}
           describe={(h) => [describeHang(h, loadUnit()), h.rpe === null ? null : `effort ${h.rpe}`].filter(Boolean).join(', ')}
           missing={(h) => (h.hang_s === null ? 'Enter the hang time first.' : null)}
-          onLog={(h) => (restFrom.value = { session: session.id!, at: Date.now(), rest: h.rest_s })}
           onChange={(next) => drafts.edit(session.id!, {}, { HangSets: next.map((h, i) => ({ ...h, order: i + 1 })) as AnyRow[] })}
           editor={(h, set) => (
             <>

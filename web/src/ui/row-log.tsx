@@ -23,6 +23,8 @@ export function RowLog<R extends { id: string | null }>(props: {
   missing?: (row: R) => string | null;
   onChange: (rows: R[]) => void;
   onLog?: (row: R) => void;
+  /** Another way to log, such as a timer. It hands over finished rows. */
+  extra?: (next: R, add: (rows: R[]) => void) => ComponentChildren;
   /** How many rows the plan asks for. */
   total?: number;
   /** A one-tap change on a logged row, e.g. "+1 lap". */
@@ -47,6 +49,14 @@ export function RowLog<R extends { id: string | null }>(props: {
     onChange([...rows, row]);
     setEdits({});
     props.onLog?.(row);
+  }
+
+  /** From a timer, maybe minutes later, so go by the rows as they are then. */
+  function add(more: R[]) {
+    const p = latest.current;
+    p.onChange([...p.rows, ...more.map((r) => ({ ...r, id: ulid() }))]);
+    setEdits({});
+    p.onLog?.(more[more.length - 1]!);
   }
 
   function remove(row: R, i: number) {
@@ -103,6 +113,7 @@ export function RowLog<R extends { id: string | null }>(props: {
             setEdits({ ...edits, ...c });
             setWarning(null);
           })}
+          {props.extra?.(next, add)}
           {warning && <p class="error" role="alert">{warning}</p>}
           <button type="button" class="log" onClick={log}>Log {noun} {rows.length + 1}{props.total && rows.length < props.total ? ` of ${props.total}` : ''}</button>
         </div>
