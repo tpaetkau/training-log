@@ -36,7 +36,9 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     if (hadWorker) updateReady.value = true;
     hadWorker = true;
   });
-  void sw.register('./sw.js').then((reg) => {
-    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void reg.update().catch(() => {}));
-  });
+  sw.register('./sw.js')
+    .then((reg) => {
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void reg.update().catch(() => {}));
+    })
+    .catch(() => {}); // no worker here: everything works, except opening without signal
 }
