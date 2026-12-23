@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Notes for future Claude sessions on this repo. Read SPEC.md (in the Claude project "Workout App Builder") first; it is the source of requirements.
+Notes for future Claude sessions on this repo. Read `SPEC.md` first; it is the source of requirements. It is git-ignored (this repo is public), so it exists only in the local folder and in the claude.ai project "Workout App Builder".
 
 ## What this is
 
@@ -40,9 +40,10 @@ npm run gas:push:prod    # build and push to the real Sheet's script
 
 ## Where things run
 
-- The repo lives on Tyler's Mac. Anything that talks to Google (clasp login, create, push, deploy) runs in Tyler's own Terminal: the cloud container and the desktop VM cannot reach script.googleapis.com, and clasp credentials (`~/.clasprc.json`) live in his real home folder.
-- Tests, builds and git can run anywhere. If you work through the desktop VM on the mounted folder, don't `npm install` into it: node_modules there would hold Linux binaries (esbuild) that break on his Mac. Copy the repo to VM scratch, install and test there.
-- git in a mounted folder needs delete permission (git removes lock files). Ask for it once if needed.
+- Work in a local Claude Code session on Tyler's Mac, in `~/Developer/training-log`. clasp is logged in there (`~/.clasprc.json`), so you can run `gas:push:*` and deploys yourself. Cloud sessions can't: they don't have his login and can't reach script.googleapis.com.
+- Before a push to the real Sheet's script, push to TEST and check it there.
+- One Google account owns both Sheets, the scripts and the coach folder. `npx clasp show-authorized-user` shows it. Never write account emails, Sheet ids or script ids into a committed file; the ids are in `apps-script/.sheets.local.json`.
+- To inspect a Sheet, use the Google Sheets connector if the session has it. Both Sheets are open to it.
 - Never set a repo-local git identity; Tyler's global identity should author his commits.
 
 ## Conventions
@@ -57,7 +58,7 @@ npm run gas:push:prod    # build and push to the real Sheet's script
 
 ## Safety rules
 
-- Never commit: `.clasprc.json`, `apps-script/.clasp.*.json`, `apps-script/.sheets.local.json`, `.env*`, `private/` (import sources), exports, Tyler's Word doc. See `.gitignore`.
+- Never commit: `.clasprc.json`, `apps-script/.clasp.*.json`, `apps-script/.sheets.local.json`, `.env*`, `SPEC.md`, `private/` (import sources), exports, Tyler's Word doc. See `.gitignore`.
 - Integration tests run against `training-log-db-TEST` only. Never point a test at the real Sheet.
 - Don't do the steps in SPEC.md section 8 for Tyler; walk him through them.
 
@@ -77,7 +78,8 @@ npm run gas:push:prod    # build and push to the real Sheet's script
 ## Status
 
 - [x] M0 code. TEST Sheet created, set up, and checked against the schema (Dec 23, 2026); coach-style append through the Sheets connector passed.
-- [ ] M0 remaining (Tyler): push and re-run setup on TEST, then create and set up the real Sheet and move it into the coach folder.
+- [ ] M0 remaining: Tyler runs Training Log -> Set up or repair sheet on the real Sheet (created and in the coach folder, code pushed); then compare it with the schema: 16 tabs, headers, text formats, dropdowns, 73 exercises, README rows.
+- [ ] Before M1: Tyler creates a public GitHub repo (or approves you creating it with `gh`) and turns on Pages with GitHub Actions as the source.
 - [ ] M1 API
 - [ ] M2 App shell
 - [ ] M3 Loggers (stop for iPhone test)

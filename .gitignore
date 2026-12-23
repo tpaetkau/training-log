@@ -25,6 +25,9 @@ data/
 *.xlsx
 *.xlsm
 
+# Build spec: personal, and this repo is public
+SPEC.md
+
 # OS and editor
 .DS_Store
 .vscode/

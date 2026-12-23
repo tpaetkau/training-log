@@ -32,10 +32,17 @@ if (existsSync(projectFile)) {
 // so create in a scratch folder and move the result into place.
 const scratch = mkdtempSync(join(tmpdir(), 'tl-clasp-'));
 try {
-  execFileSync(clasp, ['create-script', '--type', 'sheets', '--title', TITLES[env], '--rootDir', 'dist'], {
-    cwd: scratch,
-    stdio: 'inherit',
-  });
+  try {
+    execFileSync(clasp, ['create-script', '--type', 'sheets', '--title', TITLES[env], '--rootDir', 'dist'], {
+      cwd: scratch,
+      stdio: 'inherit',
+    });
+  } catch {
+    // clasp makes the Sheet first and the script second, so a failure here can leave a blank Sheet in Drive.
+    console.error(`\nclasp could not finish. Check Google Drive for a blank "${TITLES[env]}" and delete it before you retry.`);
+    rmSync(scratch, { recursive: true, force: true });
+    process.exit(1);
+  }
   const created = JSON.parse(readFileSync(join(scratch, '.clasp.json'), 'utf8'));
   const parent = Array.isArray(created.parentId) ? created.parentId[0] : created.parentId;
   const project = { scriptId: created.scriptId, rootDir: 'dist', ...(created.parentId ? { parentId: created.parentId } : {}) };
