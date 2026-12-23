@@ -1,5 +1,5 @@
 /** An in-memory Sheet and a client for it, so API tests run the real request path without Google. */
-import README_ROWS from '../apps-script/src/generated/readme-rows.json';
+import README_ROWS from '../apps-script/src/generated/readme-rows.json' with { type: 'json' };
 import type { Store } from '../apps-script/src/api/db';
 import { handleRequest, type Deps } from '../apps-script/src/api/handle';
 import { buildSetupPlan } from '../apps-script/src/setup-plan';

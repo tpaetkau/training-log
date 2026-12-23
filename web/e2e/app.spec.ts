@@ -1,0 +1,137 @@
+import { API_URL, connect, expect, startSession, test, TOKEN } from './fixtures';
+
+const live = (rows: Array<Record<string, any>>) => rows.filter((r) => !r.deleted);
+
+test('setup explains a bad address and a bad token, then connects and remembers', async ({ app, line }) => {
+  await app.goto('/');
+  await app.getByLabel('API address').fill('https://example.com/exec');
+  await app.getByLabel('Token').fill('wrong');
+  await app.getByRole('button', { name: 'Connect' }).click();
+  await expect(app.getByRole('alert')).toHaveText(/must start with https:\/\/script.google.com/);
+  await app.getByLabel('API address').fill(API_URL);
+  await app.getByRole('button', { name: 'Connect' }).click();
+  await expect(app.getByRole('alert')).toHaveText(/refused this token/);
+  await app.getByLabel('Token').fill(TOKEN);
+  await app.getByRole('button', { name: 'Connect' }).click();
+  await expect(app.getByRole('button', { name: 'Log a session' })).toBeVisible();
+  line.mode = 'down';
+  await app.reload();
+  await expect(app.getByRole('button', { name: 'Log a session' })).toBeVisible();
+});
+
+test('logs a session, autosaves it, and shows it in Today and History', async ({ app, api }) => {
+  await connect(app);
+  await startSession(app, 'Mobility');
+  await app.getByLabel('Duration (min)').fill('20');
+  await app.getByRole('group', { name: 'Effort (RPE)' }).getByRole('button', { name: '3', exact: true }).click();
+  await app.getByLabel('Notes').fill('Hips, =1+1');
+  await expect(app.getByText('Not saved yet')).toBeVisible();
+  await expect(app.getByText('Saved', { exact: true })).toBeVisible(); // by itself, after the pause
+  await app.getByRole('button', { name: 'Finish' }).click();
+  await expect(app.getByRole('button', { name: /Mobility.*20 min · Effort 3/ })).toBeVisible();
+  const rows = api.sheet.rows('Sessions');
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ session_type: 'mobility', duration_min: 20, rpe: 3, feel: null, notes: 'Hips, =1+1', source: 'app' });
+
+  await app.getByRole('button', { name: 'History' }).click();
+  await expect(app.getByRole('button', { name: /Mobility/ })).toBeVisible();
+  await app.getByRole('button', { name: 'Calendar' }).click();
+  await expect(app.getByRole('button', { name: /, 1 session$/ })).toBeVisible();
+});
+
+test('a reload in the middle of a session loses nothing', async ({ app, api, line }) => {
+  await connect(app);
+  line.mode = 'down';
+  await startSession(app, 'Strength');
+  await app.getByLabel('Notes').fill('Heavy');
+  await app.reload();
+  await expect(app.getByLabel('Notes')).toHaveValue('Heavy');
+  await app.getByRole('button', { name: 'Finish' }).click();
+  await expect(app.getByText(/saved on this phone but not in the Sheet yet/)).toBeVisible();
+  line.mode = 'ok';
+  await app.reload();
+  await expect(app.getByText(/not in the Sheet yet/)).toBeHidden();
+  expect(api.sheet.rows('Sessions')).toHaveLength(1);
+});
+
+test('a lost answer is settled without asking', async ({ app, api, line }) => {
+  await connect(app);
+  await startSession(app, 'Bike');
+  line.mode = 'answer lost';
+  await app.getByLabel('Duration (min)').fill('60');
+  await expect(app.getByRole('alert')).toContainText('safe on this phone');
+  line.mode = 'ok';
+  await app.getByLabel('Duration (min)').fill('65');
+  await expect(app.getByText('Saved', { exact: true })).toBeVisible();
+  expect(api.sheet.rows('Sessions').map((r) => r.duration_min)).toEqual([65]);
+});
+
+test('a change made elsewhere is shown, not overwritten', async ({ app, api }) => {
+  api.ok('save', { tab: 'Sessions', row: { id: 's1', date: '2026-12-14', session_type: 'run', rpe: 5, updated_at: null } });
+  await connect(app);
+  await app.getByRole('button', { name: 'History' }).click();
+  await app.getByRole('button', { name: /Run/ }).click();
+  const { updated_at } = api.sheet.row('Sessions', 's1');
+  api.ok('save', { tab: 'Sessions', row: { id: 's1', rpe: 8, updated_at } });
+  await app.getByRole('group', { name: 'How you felt' }).getByRole('button', { name: '4' }).click();
+  await expect(app.getByRole('alert')).toContainText('Which version do you want to keep?');
+  await expect(app.getByRole('row', { name: /Effort/ })).toContainText('58');
+  expect(api.sheet.row('Sessions', 's1')).toMatchObject({ rpe: 8, feel: null });
+  await app.getByRole('button', { name: 'Keep mine' }).click();
+  await expect(app.getByText('Saved', { exact: true })).toBeVisible();
+  expect(api.sheet.row('Sessions', 's1')).toMatchObject({ rpe: 5, feel: 4 });
+});
+
+test('delete and undo, also right after an edit', async ({ app, api }) => {
+  api.ok('save', { tab: 'Sessions', row: { id: 's1', date: '2026-12-14', session_type: 'hike', updated_at: null } });
+  await connect(app);
+  await app.getByRole('button', { name: 'History' }).click();
+  await app.getByRole('button', { name: /Hike/ }).click();
+  await app.getByLabel('Title').fill('Ridge');
+  await app.getByRole('button', { name: 'Delete session' }).click();
+  await expect(app.getByRole('button', { name: /Ridge|Hike/ })).toBeHidden();
+  await expect.poll(() => live(api.sheet.rows('Sessions'))).toHaveLength(0);
+  await app.getByRole('button', { name: 'Undo' }).click();
+  await expect(app.getByRole('button', { name: /Ridge/ })).toBeVisible();
+  await expect.poll(() => live(api.sheet.rows('Sessions')).map((r) => r.title)).toEqual(['Ridge']);
+});
+
+test('an untouched new session leaves no trace', async ({ app, api, line }) => {
+  await connect(app);
+  await startSession(app, 'Ski');
+  await app.getByRole('button', { name: 'Back' }).click();
+  await expect(app.getByText('Nothing logged yet.')).toBeVisible();
+  expect(line.log).not.toContain('save');
+  expect(api.sheet.rows('Sessions')).toEqual([]);
+});
+
+test('settings save at once, and go back if the save fails', async ({ app, api, line }) => {
+  await connect(app);
+  await app.getByRole('button', { name: 'Settings' }).click();
+  const units = app.getByRole('group', { name: 'Show loads in' });
+  await units.getByRole('button', { name: 'kg' }).click();
+  await expect.poll(() => api.sheet.row('Settings', 'load_unit').value).toBe('kg');
+  await app.getByLabel('Rest between sets').fill('90');
+  await app.getByLabel('Rest between sets').blur();
+  await expect.poll(() => api.sheet.row('Settings', 'default_rest_s').value).toBe('90');
+  line.mode = 'down';
+  await units.getByRole('button', { name: 'lb' }).click();
+  await expect(app.getByText(/Setting not saved/)).toBeVisible();
+  await expect(units.getByRole('button', { name: 'kg' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('every button and field is big enough for a thumb, and nothing scrolls sideways', async ({ app, api }) => {
+  api.ok('save', { tab: 'Sessions', row: { id: 's1', date: '2026-12-14', session_type: 'hike', title: 'A'.repeat(60), pain: true, no_watch: true, updated_at: null } });
+  await connect(app);
+  for (const path of ['today', 'history', 'settings', 'new', 'setup', 'session/s1']) {
+    await app.goto(`/#/${path}`);
+    await expect(app.locator('button').first()).toBeVisible();
+    const report = await app.evaluate(() => ({
+      small: [...document.querySelectorAll<HTMLElement>('button, input, select, textarea')]
+        .filter((e) => e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().width < 44)
+        .map((e) => `${e.textContent || e.id} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`),
+      sideways: document.documentElement.scrollWidth - innerWidth,
+    }));
+    expect(report, path).toEqual({ small: [], sideways: 0 });
+  }
+});

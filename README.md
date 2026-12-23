@@ -47,6 +47,8 @@ Sheet and script links are saved in `apps-script/.sheets.local.json` (not commit
 
 ```
 npm run check           # typecheck + unit tests
+npm run dev             # the app at localhost:5173 with made-up data
+npm run test:e2e        # build the app and test it in an iPhone-size browser
 npm run gas:push:prod   # rebuild and push backend code to the real Sheet
 npm run gas:deploy -- test   # push and publish the API for the TEST Sheet (or: prod)
 npm run test:api        # check the TEST API end to end
@@ -60,4 +62,4 @@ printf 'TEST_API_TOKEN=%s\n' "$(pbpaste)" > .env.test.local
 
 That file is not committed.
 
-Deploying the app, rotating the token, and restoring from version history are covered as those parts are built.
+A push to `main` that passes its checks publishes the app to GitHub Pages. Rotating the token and restoring from version history are covered as those parts are built.

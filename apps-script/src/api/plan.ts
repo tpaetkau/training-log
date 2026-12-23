@@ -1,10 +1,10 @@
 /** Plan status: the only part of the plan the app may write (SPEC.md 5.3). */
 import type { Actions, AnyRow } from '../../../shared/api';
 import { getTab } from '../../../shared/schema';
-import { isBlank, validateValue } from '../../../shared/validate';
+import { isBlank, sameValue, validateValue } from '../../../shared/validate';
 import type { Db, StoredRow } from './db';
 import { ApiError, invalid } from './errors';
-import { assertUnchanged, checkRefs, isRecord, sameValue } from './save';
+import { assertUnchanged, checkRefs, isRecord } from './save';
 
 const TAB = 'PlanSessions';
 

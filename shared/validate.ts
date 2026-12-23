@@ -33,6 +33,12 @@ export function isBlank(v: unknown): boolean {
   return v === null || v === undefined || v === '';
 }
 
+/** Equal as the Sheet sees it: blanks are alike, and numbers may differ by a rounding error. */
+export function sameValue(a: unknown, b: unknown): boolean {
+  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+  return (isBlank(a) ? null : a) === (isBlank(b) ? null : b);
+}
+
 /** Returns a list of problems in plain words; empty means valid. */
 export function validateValue(tabName: string, col: ColumnDef, v: unknown): string[] {
   const where = `${tabName}.${col.name}`;

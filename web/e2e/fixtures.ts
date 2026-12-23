@@ -1,0 +1,49 @@
+/** The app against the real API code over an in-memory Sheet. Requests to Google never leave the page. */
+import { test as base, expect, type Page } from '@playwright/test';
+import { makeApi, TOKEN } from '../../tests/fake-sheet';
+
+export const API_URL = 'https://script.google.com/macros/s/FAKE_deployment/exec';
+
+export interface Line {
+  /** ok, no answer at all, or the work gets done but the answer is lost. */
+  mode: 'ok' | 'down' | 'answer lost';
+  /** Actions received, in order. */
+  log: string[];
+}
+
+export const test = base.extend<{ api: ReturnType<typeof makeApi>; line: Line; app: Page }>({
+  // Playwright can't intercept requests once a service worker is in charge. offline.spec.ts tests the worker.
+  serviceWorkers: 'block',
+  api: async ({}, use) => use(makeApi()),
+  line: async ({}, use) => use({ mode: 'ok', log: [] }),
+  app: async ({ page, api, line }, use) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.route('https://script.google.com/**', async (route) => {
+      const body = route.request().postData()!;
+      if (line.mode === 'down') return route.abort();
+      line.log.push(JSON.parse(body).action);
+      const answer = api.raw(body);
+      if (line.mode === 'answer lost') return route.abort();
+      return route.fulfill({ json: answer, headers: { 'Access-Control-Allow-Origin': '*' } });
+    });
+    await use(page);
+    expect(errors).toEqual([]);
+  },
+});
+
+export async function connect(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.getByLabel('API address').fill(API_URL);
+  await page.getByLabel('Token').fill(TOKEN);
+  await page.getByRole('button', { name: 'Connect' }).click();
+  await expect(page.getByRole('button', { name: 'Log a session' })).toBeVisible();
+}
+
+export async function startSession(page: Page, type: string): Promise<void> {
+  await page.getByRole('button', { name: 'Log a session' }).click();
+  await page.getByRole('button', { name: type, exact: true }).click();
+  await expect(page.getByRole('heading', { name: type })).toBeVisible();
+}
+
+export { expect, TOKEN };

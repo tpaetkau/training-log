@@ -16,7 +16,7 @@ import {
 } from '../../../shared/api';
 import { mondayOf } from '../../../shared/dates';
 import { getTab } from '../../../shared/schema';
-import { isBlank, isDate, validateRow } from '../../../shared/validate';
+import { isBlank, isDate, sameValue, validateRow } from '../../../shared/validate';
 import type { Db, StoredRow } from './db';
 import { ApiError, invalid } from './errors';
 
@@ -44,11 +44,6 @@ export function isRecord(v: unknown): v is Record<string, unknown> {
 function clean(v: unknown): AnyRow[string] {
   if (isBlank(v)) return null;
   return (typeof v === 'string' ? v.replace(/\r\n?/g, '\n') : v) as AnyRow[string];
-}
-
-export function sameValue(a: unknown, b: unknown): boolean {
-  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
-  return (isBlank(a) ? null : a) === (isBlank(b) ? null : b);
 }
 
 function requireId(tab: string, input: unknown): Record<string, unknown> {

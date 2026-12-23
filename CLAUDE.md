@@ -23,10 +23,15 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `src/token.ts`, `src/ui.ts` API token and the "Training Log" Sheet menu.
   - `src/api/` the JSON API. `gas.ts` is the only file that calls Google (`doPost`, the lock, the Sheet store); `handle.ts` (token, dispatch), `save.ts`, `plan.ts`, `settings.ts`, `read.ts` and `db.ts` are pure and unit-tested.
   - `src/generated/readme-rows.json` generated; do not edit.
-- `scripts/` `gen-docs.ts` (COACH.md + README tab rows), `gas-create.mjs` (create a Sheet + bound script), `gas-deploy.mjs` (push + publish the web app).
+- `scripts/` `gen-docs.ts` (COACH.md + README tab rows), `gas-create.mjs` (create a Sheet + bound script), `gas-deploy.mjs` (push + publish the web app), `gen-icons.mjs` (app icons).
 - `tests/` vitest unit tests; `fake-sheet.ts` is an in-memory Sheet that runs the real request path.
 - `tests-api/` integration tests against the TEST Sheet.
-- `web/` the PWA (Milestone 2 onward).
+- `web/` the PWA: Preact, signals, Vite. Hash routes, one bundle, no router library.
+  - `src/data/drafts.ts` drafts and autosave; read its header before touching saves. `api.ts` client, `connection.ts` URL and token, `rows.ts`, `storage.ts`, `clock.ts`.
+  - `src/state.ts` everything the screens show, and the actions they call. `src/screens/`, `src/ui/`, `src/style.css`.
+  - `sw.js` the service worker; `vite.config.ts` fills in its file list and adds the content security policy.
+  - `tests/` unit tests (part of `npm test`). `e2e/` Playwright in WebKit at iPhone size, over the real API code and an in-memory Sheet.
+  - `dev/fake-api.ts` made-up data for `npm run dev`; connect with the address and token in that file.
 - `COACH.md` generated. Edit `shared/coach-guide.md` or the schema, then `npm run docs`.
 
 ## Commands
@@ -41,6 +46,8 @@ npm run gas:create -- test|prod   # create Sheet + bound script (Tyler's Google 
 npm run gas:push:test    # build and push to the TEST Sheet's script
 npm run gas:push:prod    # build and push to the real Sheet's script
 npm run gas:deploy -- test|prod   # push, then publish the web app (the API URL never changes)
+npm run dev              # the app at localhost:5173 with made-up data
+npm run test:e2e         # build the app and run the browser tests
 npm run test:api         # integration tests, TEST Sheet only; needs .env.test.local
 ```
 
@@ -63,6 +70,9 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - Timestamps: ISO 8601 with Vancouver offset and milliseconds (`nowIso()`); milliseconds keep `updated_at` conflict checks reliable.
 - Writes from a script skip the Sheet's dropdowns and range checks, so the API's own validation is the only guard. Text starting with `=` or `'` must go through `escapeCell`, or Sheets runs it as a formula or trims it.
 - Each SpreadsheetApp call takes 0.1 to 0.4 s. Read a tab once per request, and split big reads into parallel API calls.
+- Tap targets are at least 44 px; an e2e test checks every screen. A new screen or control must pass it.
+- The page may only connect to Google Apps Script (content security policy in `web/vite.config.ts`). No inline scripts, fonts or images from elsewhere.
+- Dates and times in forms come from the phone's clock (`clock.ts`). Timestamps come from the server.
 - Writing style for anything Tyler or the coach reads: short, plain words, active voice, no em dashes.
 
 ## Safety rules
@@ -88,14 +98,19 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - M1: A repeat of a save the Sheet already holds answers ok, not conflict, so the app can retry when an answer gets lost.
 - M1: Restoring a session brings back only the child rows deleted with it (same `updated_at`), not sets Tyler had removed earlier.
 - M1: The script keeps the narrow `spreadsheets.currentonly` permission. The advanced Sheets service would read all tabs in one fast call but needs access to every spreadsheet Tyler owns.
+- M2: Each API URL gets its own storage on the phone, so drafts made against TEST can never reach the real Sheet.
+- M2: A draft keeps every payload sent without an answer. If a save then conflicts with exactly that content, it was our own save, and the draft carries on. Any other conflict goes to Tyler: keep mine, or use the Sheet's.
+- M2: A new session is not sent until Tyler changes something or taps Finish.
+- M2: Start time is left blank with a "Now" button. A wrong default would break the coach's matching to Garmin.
+- M2: The common session form is built (it is what autosave runs on). M3 adds the type panels to it.
 
 ## Status
 
 - [x] M0. Both Sheets are set up and checked against the schema (Dec 23, 2026): tabs, headers, text formats, dropdowns, 73 exercises, README rows. A coach-style append through the Sheets connector passed on TEST.
 - [x] Public GitHub repo, with Pages deploying from GitHub Actions (`.github/workflows/deploy.yml`): every push runs `npm run check`, and a push to `main` that passes publishes `web/`.
 - [x] M1 API. Unit tests, integration tests on TEST, and the browser check from GitHub Pages all pass (Dec 23, 2026). The real Sheet has no API yet: run `npm run gas:deploy -- prod` when the app is ready for Tyler's phone.
-- [ ] M2 App shell. `web/index.html` is only the M1 connection check; replace it.
-- [ ] M3 Loggers (stop for iPhone test)
+- [x] M2 App shell: setup, Today, session form, History (list and calendar), Settings, autosave, offline shell, Pages deploy.
+- [ ] M3 Loggers (stop for iPhone test). Before the stop, run `npm run gas:deploy -- prod` and walk Tyler through the phone setup. The Sheet's menu does not work in the iPhone Sheets app, so he copies the URL and token from the Mac.
 - [ ] M4 Plan (stop for iPhone test). Decide what happens to a plan row's status when its logged session is deleted; the API leaves it alone.
 - [ ] M5 Library. Offer archive, not delete, for exercises and locations that logs or plans use.
 - [ ] M6 Progress, export, import (stop for iPhone test)

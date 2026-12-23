@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { today, timeNow, showDate } from '../src/data/clock';
+import { checkUrl } from '../src/data/connection';
+import { mergeRows, newestFirst } from '../src/data/rows';
+import { ulid } from '../src/data/ulid';
+
+describe('checkUrl', () => {
+  const good = 'https://script.google.com/macros/s/AKfy_x-1/exec';
+  it('accepts the web app address, trimmed and without extras', () => {
+    expect(checkUrl(` ${good}?x=1 `, 'tpaetkau.github.io')).toEqual({ url: good });
+  });
+  it('never sends the token anywhere else', () => {
+    for (const bad of [
+      'nonsense',
+      'http://script.google.com/macros/s/a/exec',
+      'https://script.google.com.evil.com/macros/s/a/exec',
+      'https://evil.com/macros/s/a/exec',
+      'https://script.google.com/macros/s/a/dev',
+      'https://script.google.com/home',
+      'http://localhost:5173/fake-api',
+    ]) {
+      expect(checkUrl(bad, 'tpaetkau.github.io'), bad).toHaveProperty('error');
+    }
+    expect(checkUrl('http://localhost:5173/fake-api', 'localhost')).toHaveProperty('url');
+  });
+});
+
+describe('rows', () => {
+  const row = (id: string, updated_at: string) => ({ id, updated_at });
+  it('a slow read does not undo a save that finished meanwhile', () => {
+    const known = [row('a', '05'), row('new', '06'), row('gone', '01'), row('b', '01')];
+    const merged = mergeRows(known, [row('a', '02'), row('b', '03')], '04');
+    expect(merged.map((r) => [r.id, r.updated_at])).toEqual([['a', '05'], ['b', '03'], ['new', '06']]);
+  });
+  it('sorts newest first, with unsaved rows on top of their time', () => {
+    const rows = [
+      { id: '1', date: '2026-12-13', start_time: '18:00', created_at: 'x' },
+      { id: '2', date: '2026-12-14', start_time: null, created_at: 'x' },
+      { id: '3', date: '2026-12-14', start_time: '07:00', created_at: 'x' },
+    ];
+    expect(rows.sort(newestFirst).map((r) => r.id)).toEqual(['3', '2', '1']);
+  });
+});
+
+describe('ids and dates', () => {
+  it('makes unique ids that sort by time', () => {
+    expect(ulid()).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/);
+    expect(ulid(1000) < ulid(2000)).toBe(true);
+    expect(new Set(Array.from({ length: 1000 }, () => ulid(5))).size).toBe(1000);
+  });
+  it("uses the phone's own date, even late at night", () => {
+    const night = new Date(2026, 11, 31, 23, 59);
+    expect([today(night), timeNow(night)]).toEqual(['2026-12-31', '23:59']);
+    expect(showDate('2026-12-31', { weekday: 'short', day: 'numeric' })).toMatch(/Thu.*31|31.*Thu/);
+  });
+});

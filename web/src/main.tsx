@@ -1,0 +1,42 @@
+import { render } from 'preact';
+import './style.css';
+import { connection, route, start, updateReady } from './state';
+import { History } from './screens/history';
+import { NewSession } from './screens/new';
+import { SessionScreen } from './screens/session';
+import { Settings } from './screens/settings';
+import { Setup } from './screens/setup';
+import { Today } from './screens/today';
+import { ToastBar } from './ui/shell';
+
+function Screen() {
+  const [name, id] = route.value.split('/');
+  if (!connection.value || name === 'setup') return <Setup />;
+  if (name === 'session' && id) return <SessionScreen key={id} id={id} />;
+  if (name === 'new') return <NewSession />;
+  if (name === 'history') return <History />;
+  if (name === 'settings') return <Settings />;
+  return <Today />;
+}
+
+start();
+render(
+  <>
+    <Screen />
+    <ToastBar />
+  </>,
+  document.getElementById('app')!,
+);
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker;
+  // The first worker takes over a page that already runs the newest code. Later ones bring an update.
+  let hadWorker = !!sw.controller;
+  sw.addEventListener('controllerchange', () => {
+    if (hadWorker) updateReady.value = true;
+    hadWorker = true;
+  });
+  void sw.register('./sw.js').then((reg) => {
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void reg.update().catch(() => {}));
+  });
+}
