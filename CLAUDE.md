@@ -92,9 +92,9 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 ## Status
 
 - [x] M0. Both Sheets are set up and checked against the schema (Dec 23, 2026): tabs, headers, text formats, dropdowns, 73 exercises, README rows. A coach-style append through the Sheets connector passed on TEST.
-- [ ] Before M1: Tyler creates a public GitHub repo (or approves you creating it with `gh`) and turns on Pages with GitHub Actions as the source.
-- [ ] M1 API. Code, unit tests and integration tests done (TEST Sheet, Dec 23, 2026). Left: repeat the browser check from GitHub Pages, deploy to the real Sheet.
-- [ ] M2 App shell
+- [x] Public GitHub repo, with Pages deploying from GitHub Actions (`.github/workflows/deploy.yml`): every push runs `npm run check`, and a push to `main` that passes publishes `web/`.
+- [x] M1 API. Unit tests, integration tests on TEST, and the browser check from GitHub Pages all pass (Dec 23, 2026). The real Sheet has no API yet: run `npm run gas:deploy -- prod` when the app is ready for Tyler's phone.
+- [ ] M2 App shell. `web/index.html` is only the M1 connection check; replace it.
 - [ ] M3 Loggers (stop for iPhone test)
 - [ ] M4 Plan (stop for iPhone test). Decide what happens to a plan row's status when its logged session is deleted; the API leaves it alone.
 - [ ] M5 Library. Offer archive, not delete, for exercises and locations that logs or plans use.
