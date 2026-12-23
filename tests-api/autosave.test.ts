@@ -1,9 +1,9 @@
 /** The app's own client and autosave engine against the real TEST API. */
 import { expect, it } from 'vitest';
 import type { AnyRow, SavedUnit } from '../shared/api';
-import { makeCall, NoAnswer } from '../web/src/data/api';
-import { Drafts } from '../web/src/data/drafts';
-import type { KeyValue } from '../web/src/data/storage';
+import { makeCall, NoAnswer } from '../web/src/core/api';
+import { Drafts } from '../web/src/core/drafts';
+import type { KeyValue } from '../web/src/core/storage';
 import { config } from './client';
 
 it('autosave survives a lost answer on the real Sheet', async () => {

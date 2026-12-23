@@ -1,7 +1,7 @@
 /** Data for `npm run dev`. Connect with http://localhost:5173/fake-api and the token below. */
 import { FakeSheet, makeApi, TOKEN } from '../../tests/fake-sheet';
 import { addDays } from '../../shared/dates';
-import { today } from '../src/data/clock';
+import { today } from '../src/core/clock';
 
 export { TOKEN };
 

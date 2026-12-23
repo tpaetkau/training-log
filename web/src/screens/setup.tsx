@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
-import { checkUrl } from '../data/connection';
-import { Refused } from '../data/api';
+import { checkUrl } from '../core/connection';
+import { Refused } from '../core/api';
 import { connection, go, tryConnect } from '../state';
 import { Field } from '../ui/fields';
 

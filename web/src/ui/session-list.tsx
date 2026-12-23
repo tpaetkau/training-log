@@ -1,5 +1,5 @@
 import { drafts, go, type Session, useDraft } from '../state';
-import { showDate } from '../data/clock';
+import { showDate } from '../core/clock';
 import { TYPE_LABEL } from '../labels';
 
 export function openSession(row: Session): void {

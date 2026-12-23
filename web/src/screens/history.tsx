@@ -1,7 +1,7 @@
 import { signal } from '@preact/signals';
 import { addDays, mondayOf } from '../../../shared/dates';
 import { SESSION_TYPES } from '../../../shared/schema';
-import { showDate, today } from '../data/clock';
+import { showDate, today } from '../core/clock';
 import { TYPE_LABEL, type SessionType } from '../labels';
 import { loaded, refreshing, sessions, type Session } from '../state';
 import { Choice, Field } from '../ui/fields';

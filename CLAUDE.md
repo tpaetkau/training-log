@@ -27,7 +27,7 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
 - `tests/` vitest unit tests; `fake-sheet.ts` is an in-memory Sheet that runs the real request path.
 - `tests-api/` integration tests against the TEST Sheet.
 - `web/` the PWA: Preact, signals, Vite. Hash routes, one bundle, no router library.
-  - `src/data/drafts.ts` drafts and autosave; read its header before touching saves. `api.ts` client, `connection.ts` URL and token, `rows.ts`, `storage.ts`, `clock.ts`.
+  - `src/core/drafts.ts` drafts and autosave; read its header before touching saves. `api.ts` client, `connection.ts` URL and token, `rows.ts`, `storage.ts`, `clock.ts`.
   - `src/state.ts` everything the screens show, and the actions they call. `src/screens/`, `src/ui/`, `src/style.css`.
   - `sw.js` the service worker; `vite.config.ts` fills in its file list and adds the content security policy.
   - `tests/` unit tests (part of `npm test`). `e2e/` Playwright in WebKit at iPhone size, over the real API code and an in-memory Sheet.
@@ -77,6 +77,7 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 
 ## Safety rules
 
+- `.gitignore` ignores every folder named `data`, `private` or `exports`. Never give a source folder one of those names: git skips it without a word.
 - Never commit: `.clasprc.json`, `apps-script/.clasp.*.json`, `apps-script/.sheets.local.json`, `.env*`, `SPEC.md`, `private/` (import sources), exports, Tyler's Word doc. See `.gitignore`.
 - Integration tests run against `training-log-db-TEST` only. Never point a test at the real Sheet.
 - Don't do the steps in SPEC.md section 8 for Tyler; walk him through them.

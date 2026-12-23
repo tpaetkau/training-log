@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { today, timeNow, showDate } from '../src/data/clock';
-import { checkUrl } from '../src/data/connection';
-import { mergeRows, newestFirst } from '../src/data/rows';
-import { ulid } from '../src/data/ulid';
+import { today, timeNow, showDate } from '../src/core/clock';
+import { checkUrl } from '../src/core/connection';
+import { mergeRows, newestFirst } from '../src/core/rows';
+import { ulid } from '../src/core/ulid';
 
 describe('checkUrl', () => {
   const good = 'https://script.google.com/macros/s/AKfy_x-1/exec';

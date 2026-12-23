@@ -1,5 +1,5 @@
 import { addDays } from '../../../shared/dates';
-import { showDate, today } from '../data/clock';
+import { showDate, today } from '../core/clock';
 import { go, loaded, refreshing, sessions, unsavedSessions } from '../state';
 import { SessionList } from '../ui/session-list';
 import { Shell } from '../ui/shell';

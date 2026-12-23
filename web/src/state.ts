@@ -2,13 +2,13 @@
 import { batch, computed, signal } from '@preact/signals';
 import type { SavedUnit, SaveTab } from '../../shared/api';
 import { headersOf, SETTINGS, type Row, type SettingKey } from '../../shared/schema';
-import { today } from './data/clock';
-import { makeCall, NoAnswer, Refused, type Call } from './data/api';
-import { forgetConnection, loadConnection, sheetStorage, storeConnection, type Connection } from './data/connection';
-import { Drafts, type Draft } from './data/drafts';
-import { mergeRows, newestFirst, upsertRow } from './data/rows';
-import type { KeyValue } from './data/storage';
-import { ulid } from './data/ulid';
+import { today } from './core/clock';
+import { makeCall, NoAnswer, Refused, type Call } from './core/api';
+import { forgetConnection, loadConnection, sheetStorage, storeConnection, type Connection } from './core/connection';
+import { Drafts, type Draft } from './core/drafts';
+import { mergeRows, newestFirst, upsertRow } from './core/rows';
+import type { KeyValue } from './core/storage';
+import { ulid } from './core/ulid';
 
 export type Session = Row<'Sessions'>;
 type Library = { [N in 'Exercises' | 'Locations' | 'Templates' | 'TemplateItems']: Array<Row<N>> };

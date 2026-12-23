@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeApi } from '../../tests/fake-sheet';
 import type { AnyRow, SavedUnit } from '../../shared/api';
-import { NoAnswer, Refused } from '../src/data/api';
-import { DEBOUNCE_MS, Drafts, type SavePayload } from '../src/data/drafts';
-import type { KeyValue } from '../src/data/storage';
+import { NoAnswer, Refused } from '../src/core/api';
+import { DEBOUNCE_MS, Drafts, type SavePayload } from '../src/core/drafts';
+import type { KeyValue } from '../src/core/storage';
 
 type Trouble = 'none' | 'never arrives' | 'answer lost';
 
