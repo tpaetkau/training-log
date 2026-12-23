@@ -7,11 +7,10 @@ import { byPlanOrder, linked, targets, type PlanSession } from '../core/plan';
 import { blankRow } from '../core/rows';
 import { ulid } from '../core/ulid';
 import { TYPE_LABEL } from '../labels';
-import { checkinFor, drafts, go, noteFor, plan, PLAN_WEEKS, sessions, useDraft, type Session, type WeekNote } from '../state';
+import { checkinFor, drafts, go, noteFor, openLogged, plan, PLAN_WEEKS, sessions, useDraft, type Session, type WeekNote } from '../state';
 import { Field } from '../ui/fields';
 import { PlanProblems, StatusChip } from '../ui/plan-card';
 import { ProblemCard } from '../ui/problem';
-import { openSession } from '../ui/session-list';
 import { Shell } from '../ui/shell';
 
 // Kept outside the component, so coming back from a session shows the same week. null is this week.
@@ -66,7 +65,7 @@ function Day({ day, planned, logged, all }: { day: string; planned: PlanSession[
           </button>
         ))}
         {extra.map((s) => (
-          <button type="button" class="week-row" key={s.id} onClick={() => openSession(s)}>
+          <button type="button" class="week-row" key={s.id} onClick={() => openLogged(s)}>
             <span class="what">
               <strong>{s.title ?? TYPE_LABEL[s.session_type!]}</strong>
               <span class="facts">{[TYPE_LABEL[s.session_type!], s.duration_min === null ? null : `${s.duration_min} min`].filter(Boolean).join(' · ')}</span>

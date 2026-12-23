@@ -4,7 +4,7 @@ import { SESSION_TYPES } from '../../../shared/schema';
 import { timeNow } from '../core/clock';
 import type { Climb } from '../core/climbs';
 import type { Hang } from '../core/hangs';
-import { isEndurance, stairVert, type Leg } from '../core/legs';
+import { isEndurance, type Leg } from '../core/legs';
 import { unfinished } from '../core/plan';
 import type { StrengthSet } from '../core/sets';
 import { TYPE_LABEL } from '../labels';
@@ -13,8 +13,8 @@ import { HangboardPanel } from '../panels/hangboard';
 import { LegsPanel, StairsPanel } from '../panels/legs';
 import { StrengthPanel } from '../panels/strength';
 import {
-  addWorkout, changeType, childrenOf, deleteSession, drafts, editSession, exercises, fetchChildren, finishPlanned, goBack, itemsOf, leaveSession, loadChildren, loaded, locations, openDraft, plan,
-  say, sessions, setting, useDraft, wantedTabs, type Session,
+  addWorkout, changePlace, changeType, childrenOf, deleteSession, drafts, editSession, exercises, fetchChildren, finishPlanned, goBack, itemsOf, leaveSession, loadChildren, loaded, openDraft, plan,
+  say, sessions, useDraft, wantedTabs, type Session,
 } from '../state';
 import { running, stopTimer } from '../timers';
 import { Choice, Field, NumberField, scale, Select, TextField } from '../ui/fields';
@@ -173,30 +173,8 @@ export function SessionScreen({ id }: { id: string }) {
   );
 }
 
-/** A new place brings its wall or floor height with it. */
-function changePlace(id: string, place: string | null): void {
-  const d = drafts.get(id)!;
-  const find = (l: string | null) => locations.value.find((x) => x.id === l);
-  const before = find(d.row.location_id as string | null);
-  const after = find(place);
-  const climbs = d.children?.ClimbEntries as Climb[] | undefined;
-  if (climbs?.length) {
-    // Only heights that came from a place. One Tyler typed himself stays.
-    const next = climbs.map((c) =>
-      c.discipline !== 'boulder' && (c.height_m === null || c.height_m === before?.wall_height_m) ? { ...c, height_m: after?.wall_height_m ?? null } : c,
-    );
-    return drafts.edit(id, { location_id: place }, { ClimbEntries: next as AnyRow[] });
-  }
-  if (d.row.session_type === 'stairs' && d.children?.EnduranceLegs) {
-    const height = after?.floor_height_m ?? Number(setting('default_floor_height_m'));
-    const legs = (d.children.EnduranceLegs as Leg[]).map((l) => ({ ...l, vert_m: stairVert(l, height) }));
-    return editSession(id, { location_id: place }, legs);
-  }
-  drafts.edit(id, { location_id: place });
-}
-
 /** Sets of an older session, fetched when it is opened. */
-function LoadDetails({ row }: { row: Session }) {
+export function LoadDetails({ row }: { row: Session }) {
   const [error, setError] = useState<string | null>(null);
   const ready = childrenOf(row) !== null;
   const load = () => {

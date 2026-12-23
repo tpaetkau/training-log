@@ -3,13 +3,15 @@ import { batch, computed, signal } from '@preact/signals';
 import { CHILD_TABS, type AnyRow, type Children, type SavedUnit } from '../../shared/api';
 import { addDays, mondayOf } from '../../shared/dates';
 import { SETTINGS, type Row, type SettingKey } from '../../shared/schema';
+import type { GradeSystem } from '../../shared/grades';
 import type { LoadUnit } from '../../shared/units';
 import { today } from './core/clock';
 import { makeCall, NoAnswer, Refused, restoreRow, saveDraft, type Call } from './core/api';
 import { forgetEverything, loadConnection, sheetStorage, storeConnection, type Connection } from './core/connection';
 import { Drafts, type Draft, type DraftTab } from './core/drafts';
 import { earned, itemTabs, NOT_DONE, onlyCoachChanged, type PlanChange, type PlanItem, type PlanSession } from './core/plan';
-import { firstLegs, isEndurance, sumOf, syncLegs, type Leg } from './core/legs';
+import type { Climb } from './core/climbs';
+import { firstLegs, isEndurance, stairVert, sumOf, syncLegs, type Leg } from './core/legs';
 import { blankRow, fillRow, mergeRows, newestFirst, savedAround, slimRow, upsertRow } from './core/rows';
 import { groupSets, type StrengthSet } from './core/sets';
 import { asTargets, byOrder, type Workout, type WorkoutLine } from './core/workouts';
@@ -123,6 +125,8 @@ function connect(c: Connection): void {
     fetchedPlan.value = store.get('plan') ?? [];
     fetchedNotes.value = store.get('notes') ?? [];
     planItems.value = store.get('planItems') ?? [];
+    live.value = store.get('live');
+    dismissed.value = store.get('dismissed') ?? [];
     planProblems.value = [];
     loaded.value = store.get('sessions') !== null;
     hidden.value = new Set();
@@ -603,8 +607,65 @@ export function setPlan(id: string, change: PlanChange): void {
 /** Open the session for a plan row: the one already started, or a new one filled in from the plan. */
 export function logPlanned(p: PlanSession): void {
   const started = sessionFor(p);
-  if (started) openDraft(started);
-  go(`session/${started?.id ?? newSession(p.session_type!, p)}`);
+  // A gym session planned for today is most likely about to start.
+  if (!started && p.session_type === 'climb_indoor' && p.date === today()) return startGym(p);
+  if (started) return openLogged(started);
+  go(`session/${newSession(p.session_type!, p)}`);
+}
+
+// ---------------------------------------------------------------------------
+// At the gym, live
+// ---------------------------------------------------------------------------
+
+export interface Live {
+  /** The session that is going on. */
+  id: string;
+  /** When he tapped Start, on the phone's clock. */
+  startedAt: number | null;
+}
+/** Survives closing the app, so the session is still open when he comes back. */
+export const live = signal<Live | null>(null);
+
+export function setLive(next: Live | null): void {
+  live.value = next;
+  store.set('live', next);
+}
+
+/** The gym he climbed at last. */
+const lastGym = (): string | null => sessions.value.find((s) => s.session_type === 'climb_indoor' && s.location_id)?.location_id ?? null;
+
+export function startGym(p?: PlanSession): void {
+  const gym = lastGym();
+  const id = newSession('climb_indoor', p);
+  if (gym) drafts.get(id)!.row.location_id = gym; // a suggestion, not an edit yet
+  setLive({ id, startedAt: null });
+  go(`gym/${id}`);
+}
+
+/** Open a session where it belongs: the live one at the gym, any other in its form. */
+export function openLogged(row: Session): void {
+  openDraft(row);
+  go(`${live.value?.id === row.id ? 'gym' : 'session'}/${row.id}`);
+}
+
+/** Projects he has put away. Kept on this phone. */
+export const dismissed = signal<string[]>([]);
+export function dismissProject(root: string): void {
+  dismissed.value = [...dismissed.value.slice(-199), root];
+  store.set('dismissed', dismissed.value);
+}
+
+/** How a place grades boulders. Blank means Settings. */
+export function bouldersAt(place: string | null): GradeSystem {
+  return (locations.value.find((l) => l.id === place)?.boulder_grades as GradeSystem | null | undefined) ?? (setting('boulder_grade_system') as GradeSystem);
+}
+
+export function setBoulders(place: string, system: 'v' | 'font' | 'hex'): void {
+  const row = locations.value.find((l) => l.id === place);
+  if (!row || row.boulder_grades === system) return;
+  drafts.open('Locations', row as AnyRow);
+  drafts.edit(place, { boulder_grades: system });
+  drafts.close(place);
 }
 
 /** Tell the plan its session is finished. */
@@ -632,6 +693,28 @@ export function editSession(id: string, change: Partial<Session>, legs?: Leg[]):
   } else if (all && session.session_type === 'stairs') {
     drafts.edit(id, { ...change, vert_m: session.no_watch ? sumOf(all, 'vert_m') : null }, { EnduranceLegs: all.map((l, i) => ({ ...l, order: i + 1 })) });
   } else drafts.edit(id, change);
+}
+
+/** A new place brings its wall or floor height with it. */
+export function changePlace(id: string, place: string | null): void {
+  const d = drafts.get(id)!;
+  const find = (l: string | null) => locations.value.find((x) => x.id === l);
+  const before = find(d.row.location_id as string | null);
+  const after = find(place);
+  const climbs = d.children?.ClimbEntries as Climb[] | undefined;
+  if (climbs?.length) {
+    // Only heights that came from a place. One Tyler typed himself stays.
+    const next = climbs.map((c) =>
+      c.discipline !== 'boulder' && (c.height_m === null || c.height_m === before?.wall_height_m) ? { ...c, height_m: after?.wall_height_m ?? null } : c,
+    );
+    return drafts.edit(id, { location_id: place }, { ClimbEntries: next as AnyRow[] });
+  }
+  if (d.row.session_type === 'stairs' && d.children?.EnduranceLegs) {
+    const height = after?.floor_height_m ?? Number(setting('default_floor_height_m'));
+    const legs = (d.children.EnduranceLegs as Leg[]).map((l) => ({ ...l, vert_m: stairVert(l, height) }));
+    return editSession(id, { location_id: place }, legs);
+  }
+  drafts.edit(id, { location_id: place });
 }
 
 /** Add an exercise or a place. It is on screen at once and saved in the background. Returns its id. */
@@ -724,7 +807,10 @@ export function deleteSession(id: string): void {
   const planned = plan.value.find((p) => p.session_id === id);
   const was: PlanChange | null = planned ? { status: planned.status, session_id: id, status_note: planned.status_note } : null;
   deleteRow('Sessions', id, 'Session', {
-    deleted: () => planned && setPlan(planned.id!, NOT_DONE),
+    deleted: () => {
+      if (planned) setPlan(planned.id!, NOT_DONE);
+      if (live.value?.id === id) setLive(null);
+    },
     restored: () => was && setPlan(planned!.id!, was),
   });
 }
@@ -789,6 +875,8 @@ const readRoute = () => location.hash.replace(/^#\/?/, '') || 'today';
 export const route = signal(readRoute());
 /** Where Back goes from a session. */
 let lastTab = 'today';
+/** Set when one form opens another, so Back returns to the first. */
+let returnTo: string | null = null;
 
 export function go(path: string, replace = false): void {
   if (replace) location.replace(`#/${path}`);
@@ -796,12 +884,23 @@ export function go(path: string, replace = false): void {
 }
 
 export function goBack(): void {
-  go(lastTab, true);
+  const to = returnTo ?? lastTab;
+  returnTo = null;
+  go(to, true);
+}
+
+/** Open another screen, and come back here afterwards. */
+export function visit(path: string): void {
+  returnTo = route.value;
+  go(path);
 }
 
 addEventListener('hashchange', () => {
   route.value = readRoute();
-  if (['today', 'week', 'history', 'library', 'settings'].includes(route.value)) lastTab = route.value;
+  if (['today', 'week', 'history', 'library', 'settings'].includes(route.value)) {
+    lastTab = route.value;
+    returnTo = null;
+  }
   // An Undo for a set can't work once its form is closed.
   if (toast.value?.inForm) toast.value = null;
   scrollTo(0, 0);

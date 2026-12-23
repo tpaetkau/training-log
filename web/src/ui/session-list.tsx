@@ -1,11 +1,6 @@
-import { go, openDraft, type Session, useDraft } from '../state';
+import { openLogged, type Session, useDraft } from '../state';
 import { showDate } from '../core/clock';
 import { TYPE_LABEL } from '../labels';
-
-export function openSession(row: Session): void {
-  openDraft(row);
-  go(`session/${row.id}`);
-}
 
 function facts(row: Session): string {
   return [
@@ -24,7 +19,7 @@ function SessionRow({ row }: { row: Session }) {
   const note = state === 'problem' ? (problem!.kind === 'conflict' ? 'Needs a decision' : 'Not saved') : state === 'saved' ? null : 'Saving…';
   return (
     <li>
-      <button type="button" class="session" onClick={() => openSession(row)}>
+      <button type="button" class="session" onClick={() => openLogged(row)}>
         <span class="day">
           <b>{showDate(row.date!, { day: 'numeric' })}</b>
           {showDate(row.date!, { weekday: 'short' })}

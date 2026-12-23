@@ -266,6 +266,20 @@ a { color: var(--accent); }
 .picks li + li { border-top: 1px solid var(--line); }
 .pick { display: grid; width: 100%; min-height: 56px; padding: 8px 14px; border: 0; border-radius: 0; background: none; text-align: left; font-weight: 400; }
 
+/* At the gym */
+.grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.grades button { min-height: 60px; padding: 4px; font-size: 20px; font-variant-numeric: tabular-nums; }
+.grades .quiet { font-size: 15px; }
+.undo { justify-self: start; min-height: 48px; border-style: dashed; }
+.climb .card-head { grid-template-columns: minmax(78px, auto) 1fr; align-items: center; gap: 12px; }
+.climb .card-head strong { font-size: 26px; font-variant-numeric: tabular-nums; color: var(--accent); }
+.climb .card-head > span { display: grid; min-width: 0; }
+.climb-body { display: grid; gap: 10px; padding: 0 12px 12px; }
+.big-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.big-buttons.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.big-buttons button { min-height: 60px; padding: 4px; font-size: 18px; background: var(--bg); }
+.big-buttons [aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+
 /* Plan */
 h3 { margin: 0; font-size: 20px; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
 .plan { align-content: start; }

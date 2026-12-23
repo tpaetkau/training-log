@@ -1,7 +1,7 @@
 import { addDays } from '../../../shared/dates';
 import { showDate, today } from '../core/clock';
 import { blocks, byPlanOrder, chosen, linked } from '../core/plan';
-import { checkinFor, go, loaded, plan, refreshing, sessions, useDraft, waiting } from '../state';
+import { checkinFor, go, live, loaded, openLogged, plan, refreshing, sessions, startGym, useDraft, waiting } from '../state';
 import { PlanDay, PlanProblems } from '../ui/plan-card';
 import { SessionList } from '../ui/session-list';
 import { Shell } from '../ui/shell';
@@ -23,10 +23,12 @@ export function Today() {
           <p>{count === 1 ? '1 entry is' : `${count} entries are`} saved on this phone but not in the Sheet yet.</p>
         </div>
       )}
+      <LiveNow />
       <PlanProblems />
       <CheckinCard day={day} />
       {planned.length > 0 ? <PlanDay rows={planned} /> : loaded.value && <p class="empty">No plan for today.</p>}
       <button type="button" class={planned.length ? 'big' : 'primary'} onClick={() => go('new')}>{planned.length ? 'Log something else' : 'Log a session'}</button>
+      <button type="button" class="big" onClick={() => startGym()}>Climb at the gym</button>
       {(extra.length > 0 || !planned.length) && (
         <section>
           <h2>{planned.length ? 'Also today' : 'Today'}</h2>
@@ -56,6 +58,18 @@ export function Today() {
         </section>
       )}
     </Shell>
+  );
+}
+
+/** A gym session that is still going on. */
+function LiveNow() {
+  const row = sessions.value.find((s) => s.id === live.value?.id);
+  if (!row) return null;
+  return (
+    <div class="notice">
+      <p><b>{row.title ?? 'Climbing at the gym'}</b>{row.start_time ? `, since ${row.start_time}` : ''}</p>
+      <button type="button" class="log" onClick={() => openLogged(row)}>Continue</button>
+    </div>
   );
 }
 

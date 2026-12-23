@@ -3,17 +3,18 @@ import { gradesOf, systemFor, type GradeSystem } from '../../../shared/grades';
 import { describeClimb, DISCIPLINE_LABEL, RESULT_LABEL, summarize, withGrade, type Climb } from '../core/climbs';
 import { blankRow } from '../core/rows';
 import { plannedClimb } from '../core/plan';
-import { drafts, history, itemsOf, locations, setting, type Session } from '../state';
+import { bouldersAt, drafts, history, itemsOf, locations, setting, type Session } from '../state';
 import { Field, Select, Stepper, TextField } from '../ui/fields';
 import { RowLog } from '../ui/row-log';
 
-const systemOf = (d: Climb['discipline']): GradeSystem =>
-  systemFor(d ?? 'lead', setting('route_grade_system') as GradeSystem, setting('boulder_grade_system') as GradeSystem);
+const systemAt = (place: string | null) => (d: Climb['discipline']): GradeSystem =>
+  systemFor(d ?? 'lead', setting('route_grade_system') as GradeSystem, bouldersAt(place));
 
 const ANGLES = { slab: 'Slab', vertical: 'Vertical', overhang: 'Overhang', roof: 'Roof' };
 
 export function ClimbingPanel({ session, rows }: { session: Session; rows: Climb[] }) {
   const wall = locations.value.find((l) => l.id === session.location_id)?.wall_height_m ?? null;
+  const systemOf = systemAt(session.location_id);
   const total = summarize(rows);
   const planned = itemsOf(session.plan_session_id).filter((i) => i.item_type === 'climb');
 
@@ -24,7 +25,7 @@ export function ClimbingPanel({ session, rows }: { session: Session; rows: Climb
     const grade = rows.length && last?.grade_system === system ? last.grade : null;
     const next: Climb = { ...blankRow('ClimbEntries'), discipline, ...withGrade(grade, system), result: 'send', attempts: 1, laps: 1, height_m: discipline === 'boulder' ? null : wall };
     const target = planned[rows.length];
-    return target ? plannedClimb(next, target, setting('route_grade_system') as GradeSystem, setting('boulder_grade_system') as GradeSystem) : next;
+    return target ? plannedClimb(next, target, setting('route_grade_system') as GradeSystem, bouldersAt(session.location_id)) : next;
   }
 
   return (
@@ -61,15 +62,19 @@ export function ClimbingPanel({ session, rows }: { session: Session; rows: Climb
                   set({ discipline: d, height_m: d === 'boulder' ? null : (c.height_m ?? wall), ...(c.grade_system === system ? {} : withGrade(null, system)) });
                 }}
               />
-              <GradeField climb={c} onChange={(g) => set(g)} />
+              <GradeField climb={c} system={systemOf(c.discipline)} onChange={(g) => set(g)} />
               <Select label="Result" blank="Not recorded" options={RESULT_LABEL} value={c.result} onChange={(r) => set({ result: r, ...(r === 'flash' || r === 'onsight' ? { attempts: 1 } : {}) })} />
               <div class="pair">
                 <Stepper label="Attempts" whole value={c.attempts} onChange={(v) => set({ attempts: v })} />
                 <Stepper label="Laps" whole value={c.laps} onChange={(v) => set({ laps: v })} />
               </div>
               <details>
-                <summary>Name, angle and height</summary>
+                <summary>Name, color, wall and height</summary>
                 <div class="stack">
+                <div class="pair">
+                  <TextField label="Hold color" value={c.hold_color} onChange={(v) => set({ hold_color: v })} />
+                  <TextField label="Wall" value={c.wall} onChange={(v) => set({ wall: v })} />
+                </div>
                 <TextField label="Route name" value={c.route_name} onChange={(v) => set({ route_name: v })} />
                 <div class="pair">
                   <Select label="Angle" blank="Not recorded" options={ANGLES} value={c.angle} onChange={(v) => set({ angle: v })} />
@@ -88,8 +93,7 @@ export function ClimbingPanel({ session, rows }: { session: Session; rows: Climb
 const OTHER = '…';
 
 /** A grade from the list, with one-step buttons on both sides. "Other" takes any text. */
-function GradeField({ climb, onChange }: { climb: Climb; onChange: (change: Partial<Climb>) => void }) {
-  const system = systemOf(climb.discipline);
+function GradeField({ climb, system, onChange }: { climb: Climb; system: GradeSystem; onChange: (change: Partial<Climb>) => void }) {
   // Climbs logged in another system keep it until the grade is changed.
   const used = climb.grade_system && climb.grade_system !== 'other' ? climb.grade_system : system;
   const list = gradesOf(used);

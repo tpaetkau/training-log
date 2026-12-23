@@ -166,10 +166,18 @@ test('climbs and hangs in a plan open their loggers, filled in', async ({ app, a
   item('p1-2', 'p1', { order: 2, item_type: 'hang', sets: 3, reps: 6, duration_s: 7, rest_s: 3, edge_mm: 20, grip: 'half_crimp' });
   await connect(app);
   await app.getByRole('button', { name: 'Log this' }).click();
-  await app.getByRole('button', { name: 'Log climb 1 of 1' }).click();
+  // A gym session for today opens in the gym screen, with the coach's climbs on top.
+  await app.getByRole('button', { name: '5.10a, 4 laps. Easy laps Tap to add' }).click();
+  await expect(app.getByRole('heading', { name: 'From the plan' })).toBeHidden();
+  await app.getByRole('button', { name: 'Send', exact: true }).click();
+  for (let i = 0; i < 3; i++) await app.getByRole('button', { name: '+1 lap', exact: true }).click();
+  await app.getByRole('button', { name: 'Finish' }).click();
+  await app.getByRole('button', { name: 'Save and finish' }).click();
+  await expect.poll(() => status(api.sheet, 'p1').status).toBe('partial'); // the hangs are still to do
+  await app.getByRole('button', { name: 'Open session' }).click();
   await app.getByRole('button', { name: 'Log block 1 of 1' }).click();
   await app.getByRole('button', { name: 'Finish' }).click();
   await expect.poll(() => status(api.sheet, 'p1').status).toBe('done');
-  expect(api.sheet.rows('ClimbEntries')).toMatchObject([{ grade: '5.10a', grade_index: 10, laps: 4 }]);
+  expect(api.sheet.rows('ClimbEntries')).toMatchObject([{ grade: '5.10a', grade_index: 10, laps: 4, result: 'send' }]);
   expect(api.sheet.rows('HangSets')).toMatchObject([{ protocol: 'repeaters', hang_s: 7, reps: 6, sets: 3, edge_mm: 20, grip: 'half_crimp' }]);
 });

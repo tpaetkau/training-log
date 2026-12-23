@@ -3,6 +3,7 @@ import './style.css';
 import { prefs } from './core/prefs';
 import { connection, route, start, updateReady } from './state';
 import { CheckinScreen } from './screens/checkin';
+import { GymScreen } from './screens/gym';
 import { History } from './screens/history';
 import { ExerciseScreen, PlaceScreen, WorkoutScreen } from './screens/library-edit';
 import { Library } from './screens/library';
@@ -19,6 +20,7 @@ function Screen() {
   const [name, id] = route.value.split('/');
   if (!connection.value || name === 'setup') return <Setup />;
   if (name === 'session' && id) return <SessionScreen key={id} id={id} />;
+  if (name === 'gym' && id) return <GymScreen key={id} id={id} />;
   if (name === 'checkin' && id) return <CheckinScreen key={id} date={id} />;
   if (name === 'plan' && id) return <PlanScreen id={id} />;
   if (name === 'library') return <Library />;
