@@ -146,7 +146,7 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - [x] M3 Loggers and check-in. Tyler tried them on his iPhone (Dec 23, 2026). The Sheet's menu does not work in the iPhone Sheets app, so he copies the address and token on the Mac.
 - [x] M4 Plan. Tyler logged a planned session from his iPhone against the sample week in the TEST Sheet (Dec 23, 2026); the rows arrived correctly.
 - [x] M5 Library: exercises, places and saved workouts, with archive, delete and undo; start a session from a workout, or save one as a workout.
-- [ ] Addendum 1, steps A to C: schema version 2, countdowns, exercise demos. Built and tested on TEST. Next: Tyler copies and updates the real Sheet, then deploy, merge, and stop for his iPhone test (addendum section 8).
+- [ ] Addendum 1, steps A to C: schema version 2, countdowns, exercise demos. Published, and the real Sheet is at version 2 (Dec 23, 2026). Waiting for Tyler's iPhone test (addendum section 8). He also checks `private/demo-review.html`: remove any drawing or video he rejects.
 - [ ] Addendum 1, steps D and E: gym climbing screen, hangboard timer. Then stop for his iPhone test.
 - [ ] M6 Progress, export, import (stop for iPhone test). Before the import, Tyler puts copies of his Word log and workbook in `private/`. The API has no import action yet; `save` accepts `source: import`.
 - [ ] M7 Handoff
