@@ -33,6 +33,8 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `src/core/drafts.ts` drafts and autosave; read its header before touching saves. `api.ts` client, `connection.ts` URL and token, `rows.ts`, `storage.ts`, `clock.ts`.
   - `src/state.ts` everything the screens show, and the actions they call. `src/screens/`, `src/panels/` (one logger per kind of session), `src/ui/`, `src/style.css`.
   - `src/core/timer.ts` the pure countdown behind every timer. `src/timers.ts` runs it, with `core/sound.ts` and `core/wake.ts`. Drive tests with a fake clock.
+  - `src/core/gym.ts` and `src/screens/gym.tsx` the live gym screen. The session form edits the same rows afterwards.
+  - `src/core/hang-run.ts` a hangboard workout while it runs, pure; `src/hang-timer.ts` drives it (beeps, screen lock, a save after every set); `src/screens/hang.tsx` list, preview, editor, timer and end screen; `src/ui/board.tsx` the board picture (our own drawing), `src/ui/blocks.tsx` the hangs editor.
   - `src/core/demos.ts`, `videos.ts`, `src/ui/demo.tsx` exercise pictures and video links. Pictures have their own cache in `sw.js`, outside the app shell.
   - `src/ui/row-log.tsx` the control every logger shares: rows logged so far, and the next one filled in from the last.
   - `src/core/sets.ts`, `climbs.ts`, `hangs.ts`, `legs.ts`, `plan.ts`, `workouts.ts` the rules behind the loggers, the plan and saved workouts, without any screen.
@@ -137,6 +139,14 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - A1: `attempts` means total tries, including the successful one.
 - A1: Pallof press, deadlift, trap bar deadlift and farmer carry skip a Workout Guide frame that is much fainter or bolder than the others.
 
+- A1: A planned `climb_indoor` for today opens the gym screen, and a planned hangboard session with hang items opens the timer's preview. Both keep a way to the plain form.
+- A1: The hangboard timer runs on its own `Countdown`, not on `timers.ts`; starting one stops the other timer.
+- A1: Hidden during a hang: the clock stops and the app asks if he finished it. Hidden during a rest: the rest goes on, and if it ran out, a new 10 s "get ready" comes before the next hang.
+- A1: Changes in a workout's preview are for that day only, unless he saves them as his own workout (`source: tyler`). Only his own workouts can be deleted; the others can be archived.
+- A1: "Last time" loads skip sets with feet on, because their load is unknown.
+- A1: The last hang can be corrected on the end screen too, because no rest follows it.
+- A1: A planned hang without `hold_no` gets the edge closest to `edge_mm` (pockets are left out), and one without `set_rest_s` gets 180 s. The preview says so.
+
 ## Status
 
 - [x] M0. Both Sheets are set up and checked against the schema (Dec 23, 2026): tabs, headers, text formats, dropdowns, 73 exercises, README rows. A coach-style append through the Sheets connector passed on TEST.
@@ -146,7 +156,7 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - [x] M3 Loggers and check-in. Tyler tried them on his iPhone (Dec 23, 2026). The Sheet's menu does not work in the iPhone Sheets app, so he copies the address and token on the Mac.
 - [x] M4 Plan. Tyler logged a planned session from his iPhone against the sample week in the TEST Sheet (Dec 23, 2026); the rows arrived correctly.
 - [x] M5 Library: exercises, places and saved workouts, with archive, delete and undo; start a session from a workout, or save one as a workout.
-- [ ] Addendum 1, steps A to C: schema version 2, countdowns, exercise demos. Published, and the real Sheet is at version 2 (Dec 23, 2026). Waiting for Tyler's iPhone test (addendum section 8). He also checks `private/demo-review.html`: remove any drawing or video he rejects.
-- [ ] Addendum 1, steps D and E: gym climbing screen, hangboard timer. Then stop for his iPhone test.
+- [x] Addendum 1, steps A to C: schema version 2, countdowns, exercise demos. Published, the real Sheet is at version 2, and Tyler's iPhone test passed (Dec 23, 2026). He can still check `private/demo-review.html`; remove any drawing or video he rejects.
+- [ ] Addendum 1, steps D and E: gym climbing screen, hangboard timer. Built and published (Dec 23, 2026). Waiting for Tyler's iPhone test (addendum section 8).
 - [ ] M6 Progress, export, import (stop for iPhone test). Before the import, Tyler puts copies of his Word log and workbook in `private/`. The API has no import action yet; `save` accepts `source: import`.
 - [ ] M7 Handoff

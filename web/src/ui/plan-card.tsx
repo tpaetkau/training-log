@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { blocks, choose, chosen, describeItem, STATUS_LABEL, targets, watchLine, type PlanSession } from '../core/plan';
 import { TYPE_LABEL } from '../labels';
-import { exercises, itemsOf, loadUnit, logPlanned, planProblems, sessionFor, setPlan, useDraft } from '../state';
+import { exercises, hangWorkouts, itemsOf, loadUnit, logPlanned, planProblems, sessionFor, setPlan, useDraft } from '../state';
 import { TextField } from './fields';
 import { ProblemCard } from './problem';
 
@@ -19,7 +19,7 @@ export function PlanFacts({ plan, within = false }: { plan: PlanSession; within?
           {items.map((i) => {
             const exercise = exercises.value.find((e) => e.id === i.exercise_id);
             const words = describeItem(i, exercise, loadUnit());
-            const name = i.item_type === 'exercise' ? (exercise?.name ?? i.exercise_id) : null;
+            const name = i.item_type === 'exercise' ? (exercise?.name ?? i.exercise_id) : i.hang_workout_id ? (hangWorkouts.value.find((w) => w.id === i.hang_workout_id)?.name ?? i.hang_workout_id) : null;
             return (
               <li>
                 {name && <b>{name} </b>}

@@ -4,6 +4,7 @@ import { prefs } from './core/prefs';
 import { connection, route, start, updateReady } from './state';
 import { CheckinScreen } from './screens/checkin';
 import { GymScreen } from './screens/gym';
+import { HangEdit, HangList, HangPlanPreview, HangPreview, HangRunScreen } from './screens/hang';
 import { History } from './screens/history';
 import { ExerciseScreen, PlaceScreen, WorkoutScreen } from './screens/library-edit';
 import { Library } from './screens/library';
@@ -20,6 +21,10 @@ function Screen() {
   const [name, id] = route.value.split('/');
   if (!connection.value || name === 'setup') return <Setup />;
   if (name === 'session' && id) return <SessionScreen key={id} id={id} />;
+  if (name === 'hang') return id ? <HangPreview key={id} id={id} /> : <HangList />;
+  if (name === 'hang-plan' && id) return <HangPlanPreview key={id} id={id} />;
+  if (name === 'hang-edit' && id) return <HangEdit key={id} id={id} />;
+  if (name === 'hang-run' && id) return <HangRunScreen key={id} id={id} />;
   if (name === 'gym' && id) return <GymScreen key={id} id={id} />;
   if (name === 'checkin' && id) return <CheckinScreen key={id} date={id} />;
   if (name === 'plan' && id) return <PlanScreen id={id} />;

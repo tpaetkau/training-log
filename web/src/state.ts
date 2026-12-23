@@ -22,6 +22,8 @@ import type { SessionType } from './labels';
 export type Session = Row<'Sessions'>;
 export type Checkin = Row<'Checkins'>;
 export type WeekNote = Row<'WeekNotes'>;
+export type HangWorkout = Row<'HangWorkouts'>;
+export type HangItem = Row<'HangWorkoutItems'>;
 export type SessionChildTab = (typeof CHILD_TABS.Sessions)[number];
 type Library = { [N in 'Exercises' | 'Locations' | 'Templates' | 'TemplateItems' | 'HangWorkouts' | 'HangWorkoutItems']: Array<Row<N>> };
 
@@ -257,18 +259,19 @@ function writeDetails(): void {
 /** Fresh library rows, keeping anything this phone saved while the read was running. */
 function mergeLibrary(fresh: Library, readAt: string): Library {
   const known = library.value;
-  const Templates = mergeRows(known.Templates, fresh.Templates, readAt);
-  // A workout's lines come from the same version as the workout itself.
-  const mine = new Set(Templates.filter((t) => known.Templates.includes(t)).map((t) => t.id));
+  /** Parents and children together: a workout's lines come from the same version as the workout itself. */
+  const pair = <P extends 'Templates' | 'HangWorkouts', C extends 'TemplateItems' | 'HangWorkoutItems'>(p: P, c: C, link: string) => {
+    const parents = mergeRows(known[p] as AnyRow[], fresh[p] as AnyRow[], readAt);
+    const mine = new Set(parents.filter((t) => (known[p] as AnyRow[]).includes(t)).map((t) => t.id));
+    const from = (rows: AnyRow[], own: boolean) => rows.filter((l) => mine.has(l[link]!) === own);
+    return { [p]: parents, [c]: [...from(fresh[c] as AnyRow[], false), ...from(known[c] as AnyRow[], true)] };
+  };
   return {
     Exercises: mergeRows(known.Exercises, fresh.Exercises, readAt),
     Locations: mergeRows(known.Locations, fresh.Locations, readAt),
-    Templates,
-    // The hangboard timer will edit these; until then the Sheet is always right.
-    HangWorkouts: fresh.HangWorkouts ?? [],
-    HangWorkoutItems: fresh.HangWorkoutItems ?? [],
-    TemplateItems: [...fresh.TemplateItems.filter((l) => !mine.has(l.template_id)), ...known.TemplateItems.filter((l) => mine.has(l.template_id))],
-  };
+    ...pair('Templates', 'TemplateItems', 'template_id'),
+    ...pair('HangWorkouts', 'HangWorkoutItems', 'workout_id'),
+  } as Library;
 }
 
 function keepLibrary(next: Partial<Library>): void {
@@ -291,11 +294,12 @@ function rowSaved(tab: DraftTab, unit: SavedUnit): void {
     store.set('checkins', fetchedCheckins.value);
   } else if (tab === 'Exercises' || tab === 'Locations') {
     keepLibrary({ [tab]: upsertRow(library.value[tab] as AnyRow[], row) });
-  } else if (tab === 'Templates') {
-    const lines = unit.children?.TemplateItems as WorkoutLine[] | undefined;
+  } else if (tab === 'Templates' || tab === 'HangWorkouts') {
+    const [items, link] = tab === 'Templates' ? (['TemplateItems', 'template_id'] as const) : (['HangWorkoutItems', 'workout_id'] as const);
+    const lines = unit.children?.[items];
     keepLibrary({
-      Templates: upsertRow(library.value.Templates as AnyRow[], row) as Workout[],
-      ...(lines ? { TemplateItems: [...library.value.TemplateItems.filter((l) => l.template_id !== row.id), ...lines] } : {}),
+      [tab]: upsertRow(library.value[tab] as AnyRow[], row),
+      ...(lines ? { [items]: [...(library.value[items] as AnyRow[]).filter((l) => l[link] !== row.id), ...lines] } : {}),
     });
   } else if (tab === 'Sessions') {
     const id = row.id as string;
@@ -446,7 +450,7 @@ export function useDraft(id: string) {
 }
 
 /** Library rows with new ones on top that are still on their way to the Sheet. */
-function withDrafts<N extends 'Exercises' | 'Locations' | 'Templates'>(tab: N): Array<Row<N>> {
+function withDrafts<N extends 'Exercises' | 'Locations' | 'Templates' | 'HangWorkouts'>(tab: N): Array<Row<N>> {
   draftsChanged.value;
   let rows = library.value[tab] as Array<Row<N>>;
   if (connection.value) for (const d of drafts.all()) if (d.tab === tab && d.rev > 0) rows = upsertRow(rows as AnyRow[], d.row) as Array<Row<N>>;
@@ -455,6 +459,14 @@ function withDrafts<N extends 'Exercises' | 'Locations' | 'Templates'>(tab: N): 
 export const exercises = computed(() => withDrafts('Exercises'));
 export const locations = computed(() => withDrafts('Locations'));
 export const workouts = computed(() => withDrafts('Templates'));
+export const hangWorkouts = computed(() => withDrafts('HangWorkouts'));
+
+/** The blocks of a hangboard workout, this phone's draft first. */
+export function hangItemsOf(workoutId: string): HangItem[] {
+  draftsChanged.value;
+  const draft = connection.value ? (drafts.get(workoutId)?.children?.HangWorkoutItems as HangItem[] | undefined) : undefined;
+  return [...(draft ?? library.value.HangWorkoutItems.filter((l) => l.workout_id === workoutId))].sort(byOrder);
+}
 
 /** The lines of a saved workout, this phone's draft first. */
 export function linesOf(workoutId: string): WorkoutLine[] {
@@ -528,9 +540,19 @@ export function newWorkout(): string {
   return id;
 }
 
+/** Save a hangboard workout as his own. Returns its id. */
+export function addHangWorkout(values: Partial<HangWorkout>, items: HangItem[]): string {
+  const id = ulid();
+  drafts.open('HangWorkouts', { ...blankRow('HangWorkouts'), coach_status: 'ok', archived: false, ...values, id, source: 'tyler' } as AnyRow, { HangWorkoutItems: items as AnyRow[] });
+  drafts.edit(id, {});
+  drafts.close(id);
+  return id;
+}
+
 /** Open a library row for editing. */
-export function openLibrary(tab: 'Exercises' | 'Locations' | 'Templates', row: AnyRow): void {
-  drafts.open(tab, row, tab === 'Templates' ? { TemplateItems: linesOf(row.id as string) as AnyRow[] } : undefined);
+export function openLibrary(tab: 'Exercises' | 'Locations' | 'Templates' | 'HangWorkouts', row: AnyRow): void {
+  const id = row.id as string;
+  drafts.open(tab, row, tab === 'Templates' ? { TemplateItems: linesOf(id) as AnyRow[] } : tab === 'HangWorkouts' ? { HangWorkoutItems: hangItemsOf(id) as AnyRow[] } : undefined);
 }
 
 /** True when this phone knows of a use. The server checks the whole Sheet before it deletes. */
@@ -556,7 +578,7 @@ export function lastTime(exerciseId: string, now?: Session): StrengthSet[] {
 }
 
 /** Hide something from the pickers, or bring it back. Its history stays either way. */
-export function archive(tab: 'Exercises' | 'Locations' | 'Templates', row: { id: string | null; name: string | null }, archived: boolean): void {
+export function archive(tab: 'Exercises' | 'Locations' | 'Templates' | 'HangWorkouts', row: { id: string | null; name: string | null }, archived: boolean): void {
   const set = (on: boolean) => {
     const known = drafts.get(row.id!);
     const fresh = library.value[tab].find((r) => r.id === row.id);
@@ -610,6 +632,8 @@ export function logPlanned(p: PlanSession): void {
   // A gym session planned for today is most likely about to start.
   if (!started && p.session_type === 'climb_indoor' && p.date === today()) return startGym(p);
   if (started) return openLogged(started);
+  // A planned hangboard session runs on the timer; its preview offers the form too.
+  if (p.session_type === 'hangboard' && itemsOf(p.id).some((i) => i.item_type === 'hang')) return go(`hang-plan/${p.id}`);
   go(`session/${newSession(p.session_type!, p)}`);
 }
 
@@ -733,7 +757,7 @@ function reviveDraft(d: Draft, updated_at: string | null): void {
   drafts.close(d.id);
 }
 
-type Deletable = 'Sessions' | 'Exercises' | 'Locations' | 'Templates';
+type Deletable = 'Sessions' | 'Exercises' | 'Locations' | 'Templates' | 'HangWorkouts';
 
 const knownRow = (tab: Deletable, id: string): AnyRow | undefined =>
   (tab === 'Sessions' ? (fetched.value as AnyRow[]) : (library.value[tab] as AnyRow[])).find((r) => r.id === id);

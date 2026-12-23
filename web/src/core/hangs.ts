@@ -1,4 +1,5 @@
 /** Hangboard presets and wording. */
+import { BOARD } from '../../../shared/board';
 import type { Row } from '../../../shared/schema';
 import { showLoad, type LoadUnit } from '../../../shared/units';
 import { blankRow } from './rows';
@@ -24,6 +25,17 @@ export const GRIP_LABEL: Record<NonNullable<Hang['grip']>, string> = {
   sloper: 'Sloper',
   jug: 'Jug',
 };
+
+export const FINGERS_LABEL: Record<NonNullable<Hang['fingers']>, string> = {
+  four: 'Four fingers',
+  front_three: 'Front three',
+  back_three: 'Back three',
+  front_two: 'Front two',
+  middle_two: 'Middle two',
+  back_two: 'Back two',
+};
+
+export const HOLD_LABEL: Record<string, string> = Object.fromEntries(BOARD.holds.map((h) => [h.no, `${h.no}: ${h.name}`]));
 
 export const HANDS_LABEL: Record<NonNullable<Hang['hands']>, string> = { both: 'Both', left: 'Left', right: 'Right' };
 

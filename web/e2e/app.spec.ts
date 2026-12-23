@@ -141,7 +141,7 @@ test('every button and field is big enough for a thumb, and nothing scrolls side
   await app.getByRole('button', { name: '5.10', exact: true }).click();
   await app.getByRole('button', { name: '5.10a' }).click();
   const gym = new URL(app.url()).hash.slice(2);
-  for (const path of [gym, 'library', 'exercise/ex-pull-up', 'place/l1', 'workout/t1', 'today', 'week', 'plan/plan-A', 'plan/plan-C', 'history', 'settings', 'new', 'setup', 'checkin/2026-12-14', 'session/s1', 'session/s2', 'session/s3', 'session/s4', 'session/s5']) {
+  for (const path of [gym, 'hang', 'hang/hw-low-load-feet-on', 'hang-edit/hw-max-hangs', 'library', 'exercise/ex-pull-up', 'place/l1', 'workout/t1', 'today', 'week', 'plan/plan-A', 'plan/plan-C', 'history', 'settings', 'new', 'setup', 'checkin/2026-12-14', 'session/s1', 'session/s2', 'session/s3', 'session/s4', 'session/s5']) {
     await app.goto(`/#/${path}`);
     await expect(app.locator('button').first()).toBeVisible();
     // Open the first logged row and every folded part, so their controls are measured too.

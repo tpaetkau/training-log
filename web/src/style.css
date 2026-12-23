@@ -280,6 +280,49 @@ a { color: var(--accent); }
 .big-buttons button { min-height: 60px; padding: 4px; font-size: 18px; background: var(--bg); }
 .big-buttons [aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 
+/* Hangboard */
+.board { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
+.board rect { fill: none; stroke: var(--edge); stroke-width: 2; }
+.board text { fill: var(--soft); font-size: 14px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.board .lit rect { fill: var(--accent); stroke: var(--accent); }
+.board .lit text { fill: var(--on-accent); font-weight: 700; }
+.last-load { padding: 0 14px 10px; }
+.pick .chip { justify-self: start; margin-top: 4px; }
+.hang-sets { display: grid; gap: 8px; margin: 0; padding-left: 24px; }
+
+/* Full screen, one color for hanging and another for resting. Digits readable from 3 m. */
+.hang-run { position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; padding: var(--safe-top) 0 var(--safe-bottom); background: var(--rest); color: var(--on-timer); }
+.hang-run.ready { background: var(--ready); }
+.hang-run.work { background: var(--work); }
+.hang-run.warn { background: var(--soon); color: #1c1200; }
+.hang-run.count { background: var(--now); color: #1c1200; }
+.hang-face { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 4px; width: 100%; padding: 10px 16px; border: 0; border-radius: 0; background: none; color: inherit; text-align: center; }
+.hang-face:active { background: none; }
+.hang-where { font-size: 20px; font-variant-numeric: tabular-nums; }
+.hang-word { font-size: 40px; font-weight: 700; line-height: 1; }
+.hang-digits { font-size: min(58vw, 32vh); font-weight: 800; line-height: 0.95; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.hang-digits:not(:empty) { white-space: nowrap; }
+.hang-run .hang-digits.long { font-size: min(38vw, 28vh); }
+.hang-run.between .hang-digits { font-size: min(38vw, 20vh); }
+.hang-soon { font-size: 20px; font-weight: 700; }
+.hang-hold { display: grid; gap: 2px; font-size: 21px; font-weight: 700; }
+.hang-hold small { font-size: 16px; font-weight: 500; }
+.hang-run .board { flex: 0 1 140px; min-height: 84px; max-width: 330px; }
+.hang-run .board rect { stroke: currentColor; opacity: 0.75; }
+.hang-run .board text { fill: currentColor; opacity: 0.85; }
+.hang-run .board .lit rect { fill: currentColor; opacity: 1; }
+.hang-run .board .lit text { fill: var(--rest); opacity: 1; }
+.hang-run.warn .board .lit text, .hang-run.count .board .lit text { fill: #fff; }
+.hang-controls { display: grid; gap: 8px; width: 100%; max-width: 620px; margin: 0 auto; padding: 0 14px 12px; }
+.hang-controls button { border-color: currentColor; background: none; color: inherit; }
+.hang-controls button:disabled { opacity: 0.45; }
+.hang-controls .stepper input { background: none; border-color: currentColor; color: inherit; }
+.hang-controls .came-off { min-height: 96px; border-width: 3px; font-size: 28px; }
+.hang-last { display: flex; align-items: center; gap: 8px; }
+.hang-last span { flex: 1; }
+.hang-ask { display: grid; gap: 14px; margin: auto; padding: 20px; max-width: 420px; }
+.hang-ask button { min-height: 72px; border-color: currentColor; background: none; color: inherit; font-size: 20px; }
+
 /* Plan */
 h3 { margin: 0; font-size: 20px; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
 .plan { align-content: start; }

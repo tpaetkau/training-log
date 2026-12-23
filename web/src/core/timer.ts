@@ -96,6 +96,17 @@ export class Countdown {
     this.told = now;
   }
 
+  /** Change what comes after the running phase. */
+  replaceNext(now: number, count: number, phases: readonly Phase[] = []): void {
+    this.phases.splice(this.index + 1, count, ...phases.map((p) => ({ ...p })));
+    this.told = now;
+  }
+
+  /** True when the running phase should have ended by now, without stepping past it. */
+  overdue(now: number): boolean {
+    return this.pausedAt === null && !this.done && now >= this.end();
+  }
+
   pause(now: number): void {
     if (this.pausedAt === null && !this.done) this.pausedAt = now;
   }

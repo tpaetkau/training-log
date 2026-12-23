@@ -1,5 +1,6 @@
 import type { AnyRow } from '../../../shared/api';
-import { describeHang, GRIP_LABEL, HANDS_LABEL, presetHang, PROTOCOL_LABEL, type Hang } from '../core/hangs';
+import { holdNo } from '../../../shared/board';
+import { describeHang, GRIP_LABEL, HOLD_LABEL, HANDS_LABEL, presetHang, PROTOCOL_LABEL, type Hang } from '../core/hangs';
 import { plannedHang } from '../core/plan';
 import { drafts, history, itemsOf, loadUnit, type Session } from '../state';
 import { Select, Stepper, TextField } from '../ui/fields';
@@ -48,6 +49,13 @@ export function HangboardPanel({ session, rows }: { session: Session; rows: Hang
                   const { id: _id, order: _order, session_id: _session, ...numbers } = presetHang(p, last(p));
                   set(h.id ? { protocol: p } : numbers);
                 }}
+              />
+              <Select
+                label="Hold"
+                blank="Not on the list"
+                options={HOLD_LABEL}
+                value={h.hold_no === null ? null : String(h.hold_no)}
+                onChange={(v) => set(v === null ? { hold_no: null } : { hold_no: Number(v), edge_mm: holdNo(Number(v))!.edge_mm })}
               />
               <div class="pair">
                 <Stepper label="Edge (mm)" value={h.edge_mm} onChange={(v) => set({ edge_mm: v, hold_no: null })} />
