@@ -4,8 +4,8 @@ import type { SessionType } from '../labels';
 import { addToLibrary, locations } from '../state';
 import { Field, NumberField, Select, TextField } from './fields';
 
-type PlaceType = (typeof LOCATION_TYPES)[number];
-const PLACE_LABEL: Record<PlaceType, string> = {
+export type PlaceType = (typeof LOCATION_TYPES)[number];
+export const PLACE_LABEL: Record<PlaceType, string> = {
   gym: 'Gym',
   climbing_gym: 'Climbing gym',
   crag: 'Crag',
@@ -60,7 +60,7 @@ export function PlaceField(props: { type: SessionType; value: string | null; onC
   );
 }
 
-function NewPlace(props: { type: PlaceType; onDone: (id: string | null) => void }) {
+export function NewPlace(props: { type: PlaceType; onDone: (id: string | null) => void }) {
   const [name, setName] = useState<string | null>(null);
   const [type, setType] = useState<PlaceType>(props.type);
   const [wall, setWall] = useState<number | null>(null);

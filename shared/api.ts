@@ -106,7 +106,7 @@ export interface Actions {
    */
   save: { payload: { tab: SaveTab; row: AnyRow; children?: Children }; data: SavedUnit };
 
-  /** Soft-delete or restore a row together with its child rows. */
+  /** Soft-delete or restore a row with its child rows. Refused for exercises and places still in use: archive those. */
   setDeleted: { payload: { tab: SaveTab; id: string; updated_at: string | null; deleted: boolean }; data: SavedUnit };
 
   /** Update the app's columns on plan rows. Save the session before you link to it. All of them succeed, or none are written. */

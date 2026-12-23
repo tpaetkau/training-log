@@ -141,8 +141,8 @@ describe('validation', () => {
       api.fail('save', { tab: 'Sessions', row: session(), children: { StrengthSets: [set('a', 1, { exercise_id: 'ex-nope' })] } }).code,
     ).toBe('invalid');
     const { row } = newSession();
-    const ex = api.sheet.row('Exercises', 'ex-back-squat');
-    api.ok('setDeleted', { tab: 'Exercises', id: ex.id, updated_at: ex.updated_at, deleted: true });
+    const cells = api.sheet.tabs.get('Exercises')!;
+    cells.find((r) => r[0] === 'ex-back-squat')![cells[0]!.indexOf('deleted')] = true; // by hand, in the Sheet
     api.ok('save', { tab: 'Sessions', row, children: { StrengthSets: [set('a', 1, { reps: 4 }), set('b', 2)] } });
   });
 
@@ -208,6 +208,21 @@ describe('check-ins, week notes and the library', () => {
     const saved = api.ok('save', { tab: 'Exercises', row: { ...row, archived: true } });
     expect(saved.row).toMatchObject({ archived: true, source: 'coach', deleted: false });
     expect(saved.row.created_at).toBeTruthy();
+  });
+
+  it('deletes an unused exercise or place, and refuses one that is still in use', () => {
+    const remove = (tab: 'Exercises' | 'Locations' | 'Sessions', id: string) => ({ tab, id, updated_at: api.sheet.row(tab, id).updated_at, deleted: true });
+    api.ok('save', { tab: 'Locations', row: { id: 'gym', name: 'The Hive', type: 'climbing_gym', updated_at: null } });
+    api.ok('save', { tab: 'Sessions', row: session({ location_id: 'gym' }), children: { StrengthSets: [set('a', 1), set('b', 2)] } });
+    api.sheet.put('PlanItems', { id: 'p', plan_session_id: 'x', order: 1, item_type: 'exercise', exercise_id: 'ex-back-squat' });
+    expect(api.fail('setDeleted', remove('Exercises', 'ex-back-squat'))).toMatchObject({
+      code: 'invalid',
+      message: 'Back squat is used by 2 logged sets and 1 plan line. Archive it instead, so its history stays readable',
+    });
+    expect(api.fail('setDeleted', remove('Locations', 'gym')).message).toMatch(/^The Hive is used by 1 session\./);
+    api.ok('setDeleted', remove('Exercises', 'ex-front-squat'));
+    api.ok('setDeleted', remove('Sessions', 's1')); // deleted rows don't count as use
+    api.ok('setDeleted', remove('Locations', 'gym'));
   });
 
   it('saves a template with its items', () => {

@@ -12,6 +12,7 @@ import { earned, itemTabs, NOT_DONE, onlyCoachChanged, type PlanChange, type Pla
 import { firstLegs, isEndurance, sumOf, syncLegs, type Leg } from './core/legs';
 import { blankRow, fillRow, mergeRows, newestFirst, savedAround, slimRow, upsertRow } from './core/rows';
 import { groupSets, type StrengthSet } from './core/sets';
+import { asTargets, byOrder, type Workout, type WorkoutLine } from './core/workouts';
 import type { KeyValue } from './core/storage';
 import { ulid } from './core/ulid';
 import type { SessionType } from './labels';
@@ -130,7 +131,7 @@ function connect(c: Connection): void {
   });
   // Forms that were open when the app was closed count as left, except the one on screen again now.
   const onScreen = route.value.split('/')[1];
-  for (const d of drafts.all()) if (!d.closed && d.id !== onScreen) drafts.close(d.id);
+  for (const d of drafts.all()) if (!d.closed && d.id !== onScreen) leaveSession(d.id);
   drafts.flushAll();
   void refresh();
 }
@@ -157,7 +158,7 @@ export async function refresh(): Promise<void> {
     if (mine !== era) return;
     batch(() => {
       settings.value = boot.settings;
-      library.value = boot.tabs;
+      library.value = mergeLibrary(boot.tabs, boot.now);
       fetched.value = mergeRows(fetched.value, log.tabs.Sessions ?? [], log.now);
       fetchedCheckins.value = mergeRows(fetchedCheckins.value, log.tabs.Checkins ?? [], log.now);
       const newer = Object.entries(details.value).filter(([id, d]) => savedAround(d.at, deep.now) && d.at === fetched.value.find((r) => r.id === id)?.updated_at);
@@ -233,6 +234,25 @@ function writeDetails(): void {
   detailTimer = setTimeout(() => target.set('details', eachRow(details.value, (_tab, row) => slimRow(row))), 1500);
 }
 
+/** Fresh library rows, keeping anything this phone saved while the read was running. */
+function mergeLibrary(fresh: Library, readAt: string): Library {
+  const known = library.value;
+  const Templates = mergeRows(known.Templates, fresh.Templates, readAt);
+  // A workout's lines come from the same version as the workout itself.
+  const mine = new Set(Templates.filter((t) => known.Templates.includes(t)).map((t) => t.id));
+  return {
+    Exercises: mergeRows(known.Exercises, fresh.Exercises, readAt),
+    Locations: mergeRows(known.Locations, fresh.Locations, readAt),
+    Templates,
+    TemplateItems: [...fresh.TemplateItems.filter((l) => !mine.has(l.template_id)), ...known.TemplateItems.filter((l) => mine.has(l.template_id))],
+  };
+}
+
+function keepLibrary(next: Partial<Library>): void {
+  library.value = { ...library.value, ...next };
+  store.set('library', library.value);
+}
+
 function rowSaved(tab: DraftTab, unit: SavedUnit): void {
   const { row } = unit;
   if (tab === 'PlanSessions') {
@@ -247,8 +267,13 @@ function rowSaved(tab: DraftTab, unit: SavedUnit): void {
     fetchedCheckins.value = upsertRow(fetchedCheckins.value, row as Checkin);
     store.set('checkins', fetchedCheckins.value);
   } else if (tab === 'Exercises' || tab === 'Locations') {
-    library.value = { ...library.value, [tab]: upsertRow(library.value[tab] as AnyRow[], row) };
-    store.set('library', library.value);
+    keepLibrary({ [tab]: upsertRow(library.value[tab] as AnyRow[], row) });
+  } else if (tab === 'Templates') {
+    const lines = unit.children?.TemplateItems as WorkoutLine[] | undefined;
+    keepLibrary({
+      Templates: upsertRow(library.value.Templates as AnyRow[], row) as Workout[],
+      ...(lines ? { TemplateItems: [...library.value.TemplateItems.filter((l) => l.template_id !== row.id), ...lines] } : {}),
+    });
   } else if (tab === 'Sessions') {
     const id = row.id as string;
     const before = fetched.value.find((r) => r.id === id);
@@ -318,9 +343,40 @@ export function openDraft(row: Session): void {
   pickPlanned(row.id!);
 }
 
-/** Bring back the planned exercises Tyler hasn't started, when he returns to a planned session. */
+/** What a session still has to go when Tyler leaves it without finishing. Kept on the phone only. */
+interface Leftover {
+  picked: string[];
+  workout: string | null;
+}
+
+/** Leave the form. Without a Finish, exercises not started yet are waiting when he comes back. */
+export function leaveSession(id: string, finished = false): void {
+  const d = drafts.get(id);
+  // Planned sessions find what is left in the plan itself.
+  if (d?.tab === 'Sessions' && !d.row.plan_session_id) {
+    const all = { ...store.get<Record<string, Leftover>>('leftovers') };
+    const picked = (d.extra?.picked as string[] | undefined) ?? [];
+    const workout = (d.extra?.workout as string | undefined) ?? null;
+    delete all[id];
+    if (!finished && (picked.length || workout)) all[id] = { picked, workout };
+    // Only recent ones matter.
+    store.set('leftovers', Object.fromEntries(Object.entries(all).slice(-10)));
+  }
+  drafts.close(id);
+}
+
+/** What a session was meant to hold: the coach's items, or the lines of the workout it started from. */
+export function targetsOf(session: Session): PlanItem[] {
+  if (session.plan_session_id) return itemsOf(session.plan_session_id);
+  const workout = drafts.get(session.id!)?.extra?.workout as string | undefined;
+  return workout ? asTargets(linesOf(workout)) : [];
+}
+
+/** Bring back the exercises Tyler hasn't started, when he returns to a session he didn't finish. */
 function pickPlanned(id: string): void {
   const d = drafts.get(id);
+  const left = store.get<Record<string, Leftover>>('leftovers')?.[id];
+  if (d && left && !d.row.plan_session_id && !d.extra?.picked) return drafts.note(id, { ...left });
   const p = plan.value.find((x) => x.id === d?.row.plan_session_id);
   if (!d?.children || !p || (p.status !== 'planned' && p.status !== 'partial') || d.extra?.picked) return;
   const picked = itemsOf(p.id).filter((i) => i.item_type === 'exercise' && i.exercise_id).map((i) => i.exercise_id!);
@@ -367,14 +423,22 @@ export function useDraft(id: string) {
 }
 
 /** Library rows with new ones on top that are still on their way to the Sheet. */
-function withDrafts<N extends 'Exercises' | 'Locations'>(tab: N): Array<Row<N>> {
+function withDrafts<N extends 'Exercises' | 'Locations' | 'Templates'>(tab: N): Array<Row<N>> {
   draftsChanged.value;
   let rows = library.value[tab] as Array<Row<N>>;
-  if (connection.value) for (const d of drafts.all()) if (d.tab === tab) rows = upsertRow(rows as AnyRow[], d.row) as Array<Row<N>>;
-  return rows;
+  if (connection.value) for (const d of drafts.all()) if (d.tab === tab && d.rev > 0) rows = upsertRow(rows as AnyRow[], d.row) as Array<Row<N>>;
+  return rows.filter((r) => !hidden.value.has((r as AnyRow).id as string));
 }
 export const exercises = computed(() => withDrafts('Exercises'));
 export const locations = computed(() => withDrafts('Locations'));
+export const workouts = computed(() => withDrafts('Templates'));
+
+/** The lines of a saved workout, this phone's draft first. */
+export function linesOf(workoutId: string): WorkoutLine[] {
+  draftsChanged.value;
+  const draft = connection.value ? (drafts.get(workoutId)?.children?.TemplateItems as WorkoutLine[] | undefined) : undefined;
+  return [...(draft ?? library.value.TemplateItems.filter((l) => l.template_id === workoutId))].sort(byOrder);
+}
 
 /** The check-in for a date, this phone's draft first. */
 export function checkinFor(date: string): Checkin | undefined {
@@ -412,6 +476,75 @@ export function newSession(session_type: SessionType, p?: PlanSession): string {
   drafts.open('Sessions', row, editable(row, isEndurance(session_type) ? { EnduranceLegs: firstLegs(session_type) } : {}));
   pickPlanned(id);
   return id;
+}
+
+/** Start a session from a saved workout, with every exercise waiting and its numbers filled in. */
+export function startWorkout(w: Workout): void {
+  const id = ulid();
+  const lines = linesOf(w.id!).filter((l) => l.exercise_id);
+  const row: Session = { ...blankRow('Sessions'), id, date: today(), session_type: w.session_type, title: w.name, source: 'app' };
+  const legs = isEndurance(w.session_type!) ? { EnduranceLegs: firstLegs(w.session_type!) } : {};
+  drafts.open('Sessions', row, { ...editable(row, legs), StrengthSets: [] });
+  drafts.note(id, { picked: lines.map((l) => l.exercise_id!), workout: w.id });
+  go(`session/${id}`, true);
+}
+
+/** Save a workout with its lines. Returns its id. */
+export function addWorkout(name: string, session_type: SessionType, lines: WorkoutLine[]): string {
+  const id = ulid();
+  drafts.open('Templates', { ...blankRow('Templates'), id, name, session_type, archived: false } as AnyRow, { TemplateItems: lines as AnyRow[] });
+  drafts.edit(id, {});
+  drafts.close(id);
+  return id;
+}
+
+/** A workout that is only saved once Tyler changes something. Returns its id. */
+export function newWorkout(): string {
+  const id = ulid();
+  drafts.open('Templates', { ...blankRow('Templates'), id, name: 'New workout', session_type: 'strength', archived: false } as AnyRow, { TemplateItems: [] });
+  return id;
+}
+
+/** Open a library row for editing. */
+export function openLibrary(tab: 'Exercises' | 'Locations' | 'Templates', row: AnyRow): void {
+  drafts.open(tab, row, tab === 'Templates' ? { TemplateItems: linesOf(row.id as string) as AnyRow[] } : undefined);
+}
+
+/** True when this phone knows of a use. The server checks the whole Sheet before it deletes. */
+export function isUsed(tab: 'Exercises' | 'Locations', id: string): boolean {
+  if (tab === 'Locations') return sessions.value.some((s) => s.location_id === id);
+  const inSets = (c: Children | undefined) => ((c?.StrengthSets ?? []) as StrengthSet[]).some((s) => s.exercise_id === id);
+  return (
+    planItems.value.some((i) => i.exercise_id === id) ||
+    library.value.TemplateItems.some((l) => l.exercise_id === id) ||
+    history.value.some((h) => inSets(h.children)) ||
+    drafts.all().some((d) => inSets(d.children))
+  );
+}
+
+/** What Tyler did the last time he trained this exercise, before the given session. */
+export function lastTime(exerciseId: string, now?: Session): StrengthSet[] {
+  for (const { session, children } of history.value) {
+    if (now && (session.id === now.id || session.date! > now.date!)) continue;
+    const sets = groupSets((children.StrengthSets ?? []) as StrengthSet[]).filter((g) => g.exerciseId === exerciseId).flatMap((g) => g.sets);
+    if (sets.length) return sets;
+  }
+  return [];
+}
+
+/** Hide something from the pickers, or bring it back. Its history stays either way. */
+export function archive(tab: 'Exercises' | 'Locations' | 'Templates', row: { id: string | null; name: string | null }, archived: boolean): void {
+  const set = (on: boolean) => {
+    const known = drafts.get(row.id!);
+    const fresh = library.value[tab].find((r) => r.id === row.id);
+    if (!known && !fresh) return;
+    const wasOpen = !!known && !known.closed;
+    drafts.open(tab, (known?.row ?? fresh) as AnyRow);
+    drafts.edit(row.id!, { archived: on });
+    if (!wasOpen) drafts.close(row.id!);
+  };
+  set(archived);
+  say(archived ? `${row.name} archived.` : `${row.name} is back.`, { label: 'Undo', run: () => set(!archived) });
 }
 
 // ---------------------------------------------------------------------------
@@ -498,8 +631,18 @@ function reviveDraft(d: Draft, updated_at: string | null): void {
   drafts.close(d.id);
 }
 
+type Deletable = 'Sessions' | 'Exercises' | 'Locations' | 'Templates';
+
+const knownRow = (tab: Deletable, id: string): AnyRow | undefined =>
+  (tab === 'Sessions' ? (fetched.value as AnyRow[]) : (library.value[tab] as AnyRow[])).find((r) => r.id === id);
+
+function forget(tab: Deletable, id: string): void {
+  if (tab === 'Sessions') keepSessions(fetched.value.filter((r) => r.id !== id));
+  else keepLibrary({ [tab]: (library.value[tab] as AnyRow[]).filter((r) => r.id !== id) });
+}
+
 /** Delete at once on screen, then in the Sheet. Undo works at any point. */
-export function deleteSession(id: string): void {
+export function deleteRow(tab: Deletable, id: string, name: string, hooks: { deleted?: () => void; restored?: () => void } = {}): void {
   const take = (): Draft | undefined => {
     const d = drafts.get(id);
     if (d) drafts.discard(id);
@@ -511,9 +654,6 @@ export function deleteSession(id: string): void {
   const inDoubt = !!first && (first.unconfirmed.length > 0 || drafts.state(id) === 'saving');
   let draft = inDoubt ? undefined : take();
   const dirty = () => !!draft && draft.rev !== draft.savedRev;
-  // The plan row that says this session was done goes back to planned, and returns with an Undo.
-  const planned = plan.value.find((p) => p.session_id === id);
-  const wasPlan: PlanChange | null = planned ? { status: planned.status, session_id: id, status_note: planned.status_note } : null;
   hide(id, true);
 
   /** The deleted row, or null if the Sheet never had it. */
@@ -523,18 +663,18 @@ export function deleteSession(id: string): void {
       if (drafts.get(id)?.unconfirmed.length) throw new NoAnswer("Can't reach the training log.");
       draft = take();
     }
-    const base = (draft?.row ?? fetched.value.find((r) => r.id === id))?.updated_at as string | null | undefined;
+    const base = (draft?.row ?? knownRow(tab, id))?.updated_at as string | null | undefined;
     let unit: SavedUnit | null = null;
     if (base) {
       try {
-        unit = await call('setDeleted', { tab: 'Sessions', id, updated_at: base, deleted: true });
+        unit = await call('setDeleted', { tab, id, updated_at: base, deleted: true });
       } catch (e) {
         if (dirty()) reviveDraft(draft!, base);
         throw e;
       }
     }
-    keepSessions(fetched.value.filter((r) => r.id !== id));
-    if (planned) setPlan(planned.id!, NOT_DONE);
+    forget(tab, id);
+    hooks.deleted?.();
     return unit;
   })();
 
@@ -542,21 +682,31 @@ export function deleteSession(id: string): void {
     hide(id, false);
     say(`Not deleted. ${messageOf(e)}`);
   });
-  say('Session deleted.', {
+  say(`${name} deleted.`, {
     label: 'Undo',
     run: async () => {
       const unit = await work.catch(() => undefined);
       if (unit === undefined) return; // the delete failed, and the row is already back
       try {
-        const back = unit && (await call('setDeleted', { tab: 'Sessions', id, updated_at: unit.row.updated_at as string, deleted: false }));
-        if (back) rowSaved('Sessions', back);
+        const back = unit && (await call('setDeleted', { tab, id, updated_at: unit.row.updated_at as string, deleted: false }));
+        if (back) rowSaved(tab, back);
         if (draft && (dirty() || !back)) reviveDraft(draft, (back?.row.updated_at as string | undefined) ?? null);
         hide(id, false);
-        if (wasPlan) setPlan(planned!.id!, wasPlan);
+        hooks.restored?.();
       } catch (e) {
         say(`Not restored. ${messageOf(e)}`);
       }
     },
+  });
+}
+
+export function deleteSession(id: string): void {
+  // The plan row that says this session was done goes back to planned, and returns with an Undo.
+  const planned = plan.value.find((p) => p.session_id === id);
+  const was: PlanChange | null = planned ? { status: planned.status, session_id: id, status_note: planned.status_note } : null;
+  deleteRow('Sessions', id, 'Session', {
+    deleted: () => planned && setPlan(planned.id!, NOT_DONE),
+    restored: () => was && setPlan(planned!.id!, was),
   });
 }
 
@@ -635,7 +785,7 @@ export function goBack(): void {
 
 addEventListener('hashchange', () => {
   route.value = readRoute();
-  if (['today', 'week', 'history', 'settings'].includes(route.value)) lastTab = route.value;
+  if (['today', 'week', 'history', 'library', 'settings'].includes(route.value)) lastTab = route.value;
   // An Undo for a set can't work once its form is closed.
   if (toast.value?.inForm) toast.value = null;
   scrollTo(0, 0);

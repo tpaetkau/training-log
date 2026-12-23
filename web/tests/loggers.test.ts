@@ -6,6 +6,7 @@ import { summarize, withGrade, type Climb } from '../src/core/climbs';
 import { describeHang, presetHang } from '../src/core/hangs';
 import { firstLegs, newLeg, stairVert, syncLegs } from '../src/core/legs';
 import { blankRow, fillRow, slimRow } from '../src/core/rows';
+import { asTargets, linesFrom } from '../src/core/workouts';
 import { describeSet, describeSets, groupSets, nextSet, ungroup, type Exercise, type StrengthSet } from '../src/core/sets';
 
 describe('loads', () => {
@@ -86,6 +87,25 @@ describe('strength sets', () => {
     const lunge = exercise({ unilateral: true });
     expect(nextSet(lunge, 'ex', [], []).side).toBe('both');
     expect(nextSet(lunge, 'ex', [set({ side: 'left' })], []).side).toBe('right');
+  });
+});
+
+describe('saved workouts', () => {
+  it('turns a session into lines, and lines into targets', () => {
+    const sets = [
+      set({ set_type: 'warmup', reps: 10, load_kg: 40 }),
+      ...[1, 2, 3].map((n) => set({ set_no: n + 1, reps: 5, load_kg: 80 })),
+      ...(['left', 'right', 'left', 'right'] as const).map((side, i) => set({ exercise_id: 'plank', exercise_order: 2, set_no: i + 1, reps: null, duration_s: 45, side })),
+    ];
+    const lines = linesFrom(sets);
+    expect(lines).toMatchObject([
+      { exercise_id: 'ex', order: 1, sets: 3, reps: 5, load_kg: 80 },
+      { exercise_id: 'plank', order: 2, sets: 2, reps: null, duration_s: 45 },
+    ]);
+    expect(asTargets([...lines].reverse())).toMatchObject([
+      { item_type: 'exercise', exercise_id: 'ex', sets: 3, reps: 5, load_kg: 80, rir_target: null },
+      { exercise_id: 'plank', sets: 2, duration_s: 45 },
+    ]);
   });
 });
 

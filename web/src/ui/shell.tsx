@@ -7,6 +7,7 @@ const TABS = [
   { path: 'today', label: 'Today', icon: 'M4 7h16v13H4zM4 11h16M8 4v4M16 4v4' },
   { path: 'week', label: 'Week', icon: 'M4 6h16v12H4zM9.3 6v12M14.6 6v12' },
   { path: 'history', label: 'History', icon: 'M4 6h16M4 12h16M4 18h10' },
+  { path: 'library', label: 'Library', icon: 'M5 4v16M10 4v16M15 4l4 16' },
   { path: 'settings', label: 'Settings', icon: 'M4 8h9M19 8h1M4 16h1M11 16h9M16 5v6M8 13v6' },
 ];
 

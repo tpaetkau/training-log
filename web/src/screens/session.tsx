@@ -13,14 +13,15 @@ import { HangboardPanel } from '../panels/hangboard';
 import { LegsPanel, StairsPanel } from '../panels/legs';
 import { StrengthPanel } from '../panels/strength';
 import {
-  changeType, childrenOf, deleteSession, drafts, editSession, exercises, fetchChildren, finishPlanned, goBack, itemsOf, loadChildren, loaded, locations, openDraft, plan,
-  sessions, setting, useDraft, wantedTabs, type Session,
+  addWorkout, changeType, childrenOf, deleteSession, drafts, editSession, exercises, fetchChildren, finishPlanned, goBack, itemsOf, leaveSession, loadChildren, loaded, locations, openDraft, plan,
+  say, sessions, setting, useDraft, wantedTabs, type Session,
 } from '../state';
 import { Choice, Field, NumberField, scale, Select, TextField } from '../ui/fields';
 import { PlaceField } from '../ui/place';
 import { PlanFacts } from '../ui/plan-card';
 import { ProblemCard } from '../ui/problem';
 import { FormTop } from '../ui/shell';
+import { linesFrom } from '../core/workouts';
 import { PainFields } from './checkin';
 
 export function SessionScreen({ id }: { id: string }) {
@@ -28,7 +29,8 @@ export function SessionScreen({ id }: { id: string }) {
   const known = sessions.value.find((s) => s.id === id);
   const wasShort = useRef(false);
 
-  useEffect(() => () => drafts.close(id), [id]);
+  const finished = useRef(false);
+  useEffect(() => () => leaveSession(id, finished.current), [id]);
   useEffect(() => {
     if (!draft && known) openDraft(known);
   }, [draft, known]);
@@ -64,6 +66,7 @@ export function SessionScreen({ id }: { id: string }) {
     // Finishing an untouched new session still means it happened.
     if (isNew && draft.rev === 0) drafts.edit(id, {});
     finishPlanned(id, partly);
+    finished.current = true;
     goBack();
   };
 
@@ -98,6 +101,7 @@ export function SessionScreen({ id }: { id: string }) {
 
         {!children && wantedTabs(row).length > 0 && <LoadDetails row={row} />}
         {children?.StrengthSets && <StrengthPanel session={row} rows={children.StrengthSets as StrengthSet[]} picked={(draft.extra?.picked as string[] | undefined) ?? []} />}
+        {!!children?.StrengthSets?.length && <SaveAsWorkout session={row} sets={children.StrengthSets as StrengthSet[]} />}
         {children?.ClimbEntries && <ClimbingPanel session={row} rows={children.ClimbEntries as Climb[]} />}
         {children?.HangSets && <HangboardPanel session={row} rows={children.HangSets as Hang[]} />}
         {legs && type === 'stairs' && <StairsPanel session={row} rows={legs} />}
@@ -219,5 +223,31 @@ function FuelFields({ row, set }: { row: Session; set: (change: Partial<Session>
       <TextField label="Products and notes" value={row.fuel_notes} onChange={(v) => set({ fuel_notes: v })} />
       </div>
     </details>
+  );
+}
+
+/** Keep the exercises of this session, to start from them another time. */
+function SaveAsWorkout({ session, sets }: { session: Session; sets: StrengthSet[] }) {
+  const [name, setName] = useState<string | null>(null);
+  if (name === null) return <button type="button" class="quiet small" onClick={() => setName(session.title ?? '')}>Save as a workout</button>;
+  return (
+    <div class="nested">
+      <TextField label="Name of the workout" value={name} onChange={(v) => setName(v ?? '')} />
+      <div class="buttons">
+        <button type="button" onClick={() => setName(null)}>Cancel</button>
+        <button
+          type="button"
+          class="log"
+          disabled={!name.trim()}
+          onClick={() => {
+            addWorkout(name.trim(), session.session_type!, linesFrom(sets));
+            say(`${name.trim()} saved. Find it under Library, or when you log a session.`);
+            setName(null);
+          }}
+        >
+          Save workout
+        </button>
+      </div>
+    </div>
   );
 }

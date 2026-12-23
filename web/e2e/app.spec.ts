@@ -134,12 +134,15 @@ test('every button and field is big enough for a thumb, and nothing scrolls side
   api.sheet.put('PlanSessions', { ...day, id: 'plan-A', date: phoneToday(), option_group: 'sat', option_label: 'A' });
   api.sheet.put('PlanSessions', { ...day, id: 'plan-B', date: phoneToday(), option_group: 'sat', option_label: 'B' });
   api.sheet.put('PlanSessions', { ...day, id: 'plan-C', date: phoneToday(), order: 2 });
+  api.ok('save', { tab: 'Locations', row: { id: 'l1', name: 'A stairwell with a long name', type: 'stairwell', floors: 40, floor_height_m: 3, updated_at: null } });
+  api.ok('save', { tab: 'Templates', row: { id: 't1', name: 'Lower body', session_type: 'strength', updated_at: null }, children: { TemplateItems: [{ id: 'i1', order: 1, exercise_id: 'ex-pull-up', sets: 3, reps: 5, load_kg: 10 }] } });
   await connect(app);
-  for (const path of ['today', 'week', 'plan/plan-A', 'plan/plan-C', 'history', 'settings', 'new', 'setup', 'checkin/2026-12-14', 'session/s1', 'session/s2', 'session/s3', 'session/s4', 'session/s5']) {
+  for (const path of ['library', 'exercise/ex-pull-up', 'place/l1', 'workout/t1', 'today', 'week', 'plan/plan-A', 'plan/plan-C', 'history', 'settings', 'new', 'setup', 'checkin/2026-12-14', 'session/s1', 'session/s2', 'session/s3', 'session/s4', 'session/s5']) {
     await app.goto(`/#/${path}`);
     await expect(app.locator('button').first()).toBeVisible();
     // Open the first logged row and every folded part, so their controls are measured too.
     for (const row of await app.getByRole('button', { name: /^Edit / }).all()) await row.click();
+    for (const head of await app.locator('.card-head[aria-expanded=false]').all()) await head.click();
     await app.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
     const report = await app.evaluate(() => ({
       small: [...document.querySelectorAll<HTMLElement>('button, input, select, textarea, summary')]

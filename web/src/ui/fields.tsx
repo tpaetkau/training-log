@@ -66,11 +66,39 @@ export function Field(props: { label: string; children: (id: string) => Componen
   );
 }
 
-export function TextField(props: { label: string; value: string | null; onChange: (v: string | null) => void; placeholder?: string }) {
+/** Text that can't be blank or taken. Keeps the last good value until it is fine again. */
+export function NameField(props: { label: string; value: string; onChange: (v: string) => void; taken?: (name: string) => boolean }) {
+  const [text, setText] = useState<string | null>(null);
+  const problem = (t: string) => (!t.trim() ? 'It needs a name. The last one is kept.' : props.taken?.(t.trim()) ? 'That name exists already. The last one is kept.' : null);
+  const bad = text === null ? null : problem(text);
+  return (
+    <Field label={props.label} error={bad}>
+      {(id) => (
+        <input
+          id={id}
+          type="text"
+          value={text ?? props.value}
+          aria-invalid={!!bad}
+          onInput={(e) => {
+            const next = e.currentTarget.value;
+            setText(next);
+            if (!problem(next)) props.onChange(next.trim());
+          }}
+          onBlur={() => !bad && setText(null)}
+        />
+      )}
+    </Field>
+  );
+}
+
+export function TextField(props: { label: string; value: string | null; onChange: (v: string | null) => void; placeholder?: string; suggest?: string[] }) {
   return (
     <Field label={props.label}>
       {(id) => (
-        <input id={id} type="text" value={props.value ?? ''} placeholder={props.placeholder} onInput={(e) => props.onChange(e.currentTarget.value || null)} />
+        <>
+        <input id={id} type="text" value={props.value ?? ''} placeholder={props.placeholder} list={props.suggest ? `${id}-list` : undefined} onInput={(e) => props.onChange(e.currentTarget.value || null)} />
+        {props.suggest && <datalist id={`${id}-list`}>{props.suggest.map((v) => <option value={v} />)}</datalist>}
+        </>
       )}
     </Field>
   );

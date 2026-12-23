@@ -216,6 +216,7 @@ summary::-webkit-details-marker { display: none; }
 .summary dd { margin: 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .sheet { position: fixed; inset: 0; z-index: 5; overflow-y: auto; background: var(--bg); overscroll-behavior: contain; }
+.list-tools { display: flex; justify-content: space-between; margin: -10px 0; }
 .picks { list-style: none; border-radius: 14px; background: var(--card); overflow: hidden; }
 .picks li + li { border-top: 1px solid var(--line); }
 .pick { display: grid; width: 100%; min-height: 56px; padding: 8px 14px; border: 0; border-radius: 0; background: none; text-align: left; font-weight: 400; }

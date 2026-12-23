@@ -2,21 +2,11 @@ import { useRef, useState } from 'preact/hooks';
 import type { AnyRow } from '../../../shared/api';
 import { describeSet, describeSets, groupSets, nextSet, SET_TYPE_LABEL, ungroup, type Group, type StrengthSet } from '../core/sets';
 import { describeItem, plannedSet } from '../core/plan';
-import { drafts, exercises, history, itemsOf, loadUnit, restFrom, say, type Session } from '../state';
+import { drafts, exercises, lastTime, loadUnit, restFrom, say, targetsOf, type Session } from '../state';
 import { Select, Stepper } from '../ui/fields';
 import { LoadStepper } from '../ui/load';
 import { RowLog } from '../ui/row-log';
 import { ExercisePicker } from './exercise-picker';
-
-/** What Tyler did the last time he trained this exercise, before this session. */
-function lastTime(exerciseId: string, now: Session): { date: string; sets: StrengthSet[] } | null {
-  for (const { session, children } of history.value) {
-    if (session.id === now.id || session.date! > now.date!) continue;
-    const sets = groupSets((children.StrengthSets ?? []) as StrengthSet[]).filter((g) => g.exerciseId === exerciseId).flatMap((g) => g.sets);
-    if (sets.length) return { date: session.date!, sets };
-  }
-  return null;
-}
 
 const RIR: Record<string, string> = Object.fromEntries([0, 1, 2, 3, 4, 5].map((n) => [n, String(n)]));
 
@@ -25,8 +15,9 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
   // One card per exercise; the ones picked but not started yet come last.
   const cards: Group[] = [...groupSets(rows), ...picked.map((exerciseId) => ({ exerciseId, sets: [] }))];
   const keys = cards.map((c, i) => `${c.exerciseId}/${cards.slice(0, i).filter((o) => o.exerciseId === c.exerciseId).length}`);
-  /** The plan's item for a card: the first squat card gets the plan's first squat item, and so on. */
-  const items = itemsOf(session.plan_session_id).filter((i) => i.item_type === 'exercise');
+  /** The target for a card, from the plan or a saved workout: the first squat card gets the first squat line, and so on. */
+  const items = targetsOf(session).filter((i) => i.item_type === 'exercise');
+  const goal = session.plan_session_id ? 'Plan' : 'Workout';
   const targetOf = (i: number) => items.filter((t) => t.exercise_id === cards[i]!.exerciseId)[Number(keys[i]!.split('/').pop())];
   // Undo runs later, so it must see the cards as they are then.
   const latest = useRef(cards);
@@ -66,9 +57,9 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
           <article class="card" key={keys[i]}>
             <button type="button" class="card-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : keys[i]!)}>
               <strong>{exercise?.name ?? 'Unknown exercise'}</strong>
-              {!isOpen && <span class="facts">{card.sets.length ? describeSets(card.sets, exercise, loadUnit()) : target ? `Plan: ${describeItem(target, exercise, loadUnit())}` : 'Not started'}</span>}
-              {isOpen && target && <span class="target">Plan: {describeItem(target, exercise, loadUnit())}{target.text ? `. ${target.text}` : ''}</span>}
-              {isOpen && last && <span class="facts">Last: {describeSets(last.sets, exercise, loadUnit())}</span>}
+              {!isOpen && <span class="facts">{card.sets.length ? describeSets(card.sets, exercise, loadUnit()) : target ? `${goal}: ${describeItem(target, exercise, loadUnit())}` : 'Not started'}</span>}
+              {isOpen && target && <span class="target">{goal}: {describeItem(target, exercise, loadUnit())}{target.text ? `. ${target.text}` : ''}</span>}
+              {isOpen && last.length > 0 && <span class="facts">Last: {describeSets(last, exercise, loadUnit())}</span>}
             </button>
             {isOpen && (
               <>
@@ -77,7 +68,7 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
                   rows={card.sets}
                   {...(target?.sets ? { total: target.sets } : {})}
                   suggest={() => {
-                    const next = nextSet(exercise, card.exerciseId, card.sets, last?.sets ?? []);
+                    const next = nextSet(exercise, card.exerciseId, card.sets, last);
                     return target && !card.sets.length ? plannedSet(next, target) : next;
                   }}
                   describe={(s) => describeSet(s, exercise, loadUnit())}

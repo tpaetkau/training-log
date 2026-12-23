@@ -3,7 +3,7 @@ import type { Exercise, StrengthSet } from '../core/sets';
 import { addToLibrary, exercises, history } from '../state';
 import { Choice, TextField, YES_NO } from '../ui/fields';
 
-const words = (s: string | null) => (s ?? '').toLowerCase().replace(/_/g, ' ');
+export const words = (s: string | null) => (s ?? '').toLowerCase().replace(/_/g, ' ');
 
 /** Newest first, each exercise once. */
 function recentIds(limit: number): string[] {
@@ -60,7 +60,7 @@ export function ExercisePicker(props: { onPick: (id: string) => void; onClose: (
   );
 }
 
-function NewExercise(props: { name: string; onAdd: (id: string) => void }) {
+export function NewExercise(props: { name: string; onAdd: (id: string) => void }) {
   const [name, setName] = useState<string | null>(props.name.trim() || null);
   const [measure, setMeasure] = useState<'reps' | 'time' | 'distance'>('reps');
   const [unilateral, setUnilateral] = useState(false);

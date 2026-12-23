@@ -31,7 +31,7 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `src/core/drafts.ts` drafts and autosave; read its header before touching saves. `api.ts` client, `connection.ts` URL and token, `rows.ts`, `storage.ts`, `clock.ts`.
   - `src/state.ts` everything the screens show, and the actions they call. `src/screens/`, `src/panels/` (one logger per kind of session), `src/ui/`, `src/style.css`.
   - `src/ui/row-log.tsx` the control every logger shares: rows logged so far, and the next one filled in from the last.
-  - `src/core/sets.ts`, `climbs.ts`, `hangs.ts`, `legs.ts`, `plan.ts` the rules behind the loggers and the plan, without any screen.
+  - `src/core/sets.ts`, `climbs.ts`, `hangs.ts`, `legs.ts`, `plan.ts`, `workouts.ts` the rules behind the loggers, the plan and saved workouts, without any screen.
   - `sw.js` the service worker; `vite.config.ts` fills in its file list and adds the content security policy.
   - `tests/` unit tests (part of `npm test`). `e2e/` Playwright in WebKit at iPhone size, over the real API code and an in-memory Sheet.
   - `dev/fake-api.ts` made-up data for `npm run dev`; connect with the address and token in that file.
@@ -120,6 +120,9 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - M4: Deleting a logged session sets its plan row back to planned. Undo restores both.
 - M4: `PlanItems` has no protocol column, so the app guesses it for hangs: repeaters for short rests, density for hangs of 20 s or more, else max hangs. Tyler can change it.
 - M4: The app shows slips in the coach's rows (such as a mistyped date, which would hide a session) on Today and Week.
+- M5: The API refuses to delete an exercise or place that live logs, workouts or plans use. The phone only knows a year of sets, so the server decides. Archive those instead.
+- M5: A saved workout's lines are shown to the loggers as plan items (`asTargets`), so the plan and workouts share one path. The link from a session to its workout stays on the phone; `Sessions` has no column for it.
+- M5: Exercises picked but not started survive leaving an unfinished session (`leftovers` in the phone's storage, last 10 sessions). Finish clears them.
 
 ## Status
 
@@ -129,6 +132,6 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - [x] M2 App shell: setup, Today, session form, History (list and calendar), Settings, autosave, offline shell, Pages deploy.
 - [x] M3 Loggers and check-in. Tyler tried them on his iPhone (Dec 23, 2026). The Sheet's menu does not work in the iPhone Sheets app, so he copies the address and token on the Mac.
 - [x] M4 Plan. Tyler logged a planned session from his iPhone against the sample week in the TEST Sheet (Dec 23, 2026); the rows arrived correctly.
-- [ ] M5 Library. Starting a strength session from a template (SPEC 4.2) belongs here too. Offer archive, not delete, for exercises and locations that logs or plans use.
-- [ ] M6 Progress, export, import (stop for iPhone test)
+- [x] M5 Library: exercises, places and saved workouts, with archive, delete and undo; start a session from a workout, or save one as a workout.
+- [ ] M6 Progress, export, import (stop for iPhone test). Before the import, Tyler puts copies of his Word log and workbook in `private/`. The API has no import action yet; `save` accepts `source: import`.
 - [ ] M7 Handoff

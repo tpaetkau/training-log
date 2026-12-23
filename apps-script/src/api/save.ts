@@ -29,6 +29,16 @@ const UNIQUE: Partial<Record<SaveTab, { column: string; what: string }>> = {
   WeekNotes: { column: 'week_start', what: 'week note' },
 };
 
+/** Where rows of a library tab are used, and what to call those uses. */
+const USED_IN: Partial<Record<SaveTab, Array<{ tab: string; column: string; what: string }>>> = {
+  Exercises: [
+    { tab: 'StrengthSets', column: 'exercise_id', what: 'logged set' },
+    { tab: 'TemplateItems', column: 'exercise_id', what: 'saved workout line' },
+    { tab: 'PlanItems', column: 'exercise_id', what: 'plan line' },
+  ],
+  Locations: [{ tab: 'Sessions', column: 'location_id', what: 'session' }],
+};
+
 interface Change {
   tab: string;
   before: StoredRow | undefined;
@@ -162,6 +172,15 @@ function assertUnique(db: Db, tab: SaveTab, row: AnyRow): void {
   if (other) throw conflict(db, tab, other, `There is already a ${rule.what} for ${row[rule.column]}.`);
 }
 
+/** Deleting something that rows point to would leave the coach with ids that mean nothing. */
+function assertUnused(db: Db, tab: SaveTab, row: AnyRow): void {
+  const uses = (USED_IN[tab] ?? [])
+    .map(({ tab: t, column, what }) => ({ what, n: db.live(t).filter((r) => r[column] === row.id).length }))
+    .filter((u) => u.n > 0)
+    .map((u) => `${u.n} ${u.what}${u.n === 1 ? '' : 's'}`);
+  if (uses.length) throw invalid([`${row.name} is used by ${uses.join(' and ')}. Archive it instead, so its history stays readable`]);
+}
+
 function writeAll(db: Db, changes: Change[]): void {
   const added = new Map<string, AnyRow[]>();
   for (const c of changes) {
@@ -239,7 +258,8 @@ export function setDeleted(db: Db, now: string, payload: Actions['setDeleted']['
   if (!before) throw new ApiError('not_found', 'This is no longer in the Sheet.');
   if ((before.row.deleted === true) === payload.deleted) return currentUnit(db, tab, before.row);
   assertUnchanged(payload.updated_at, before.row, (m) => conflict(db, tab, before.row, m));
-  if (!payload.deleted) assertUnique(db, tab, before.row);
+  if (payload.deleted) assertUnused(db, tab, before.row);
+  else assertUnique(db, tab, before.row);
 
   // Deleting stamps the row and its live children with the same time. Restoring brings back the
   // children with that stamp, and leaves alone the ones Tyler had removed earlier.

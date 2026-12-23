@@ -38,5 +38,10 @@ planned('p5', addDays(day, 2), { session_type: 'run', title: 'Easy run', target_
 planned('p6', addDays(day, -1), { session_type: 'climb_indoor', title: 'Easy mileage', status: 'done', session_id: 'd2' });
 planned('p7', addDays(day, -2), { session_type: 'run', title: 'Strides', status: 'skipped', status_note: 'Travel day' });
 
+sheet.put('Templates', { id: 't1', name: 'Lower body A', session_type: 'strength', archived: false, ...stamp });
+sheet.put('TemplateItems', { id: 't1-1', template_id: 't1', order: 1, exercise_id: 'ex-back-squat', sets: 3, reps: 5, load_kg: 83.91, rest_s: 180, ...stamp });
+sheet.put('TemplateItems', { id: 't1-2', template_id: 't1', order: 2, exercise_id: 'ex-pull-up', sets: 3, reps: 8, notes: 'Full hang', ...stamp });
+sheet.put('Locations', { id: 'l2', name: 'City Hall', type: 'stairwell', floors: 12, floor_height_m: 3.4, archived: false, ...stamp });
+
 const api = makeApi(sheet);
 export const answer = (body: string): string => JSON.stringify(api.raw(body));

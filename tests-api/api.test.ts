@@ -35,7 +35,11 @@ afterAll(async () => {
     if (row) await ok('setDeleted', { tab, id, updated_at: row.updated_at as string | null, deleted: true });
   };
   // A few at a time: every write waits its turn for one lock.
-  while (left.length) await Promise.all(left.splice(0, 4).map(remove));
+  // Sessions and workouts go first: an exercise or place still in use can't be deleted.
+  const library = (m: (typeof left)[number]) => m.tab === 'Exercises' || m.tab === 'Locations';
+  for (const phase of [left.filter((m) => !library(m)), left.filter(library)]) {
+    while (phase.length) await Promise.all(phase.splice(0, 4).map(remove));
+  }
 });
 
 describe('transport', () => {
@@ -129,6 +133,14 @@ describe('sessions', () => {
 });
 
 describe('the rest', () => {
+  it('refuses to delete an exercise that a logged set uses', async () => {
+    const id = `${run}-ex`;
+    const { row } = await save('Exercises', { id, name: 'Test lift', measure: 'reps', updated_at: null });
+    await save('Sessions', { id: `${run}-s3`, date: day, session_type: 'strength', updated_at: null }, { StrengthSets: [{ id: `${run}-u`, exercise_id: id, exercise_order: 1, set_no: 1, reps: 1 }] });
+    const refused = await fail('setDeleted', { tab: 'Exercises', id, updated_at: row.updated_at as string, deleted: true });
+    expect(refused.message).toMatch(/^Test lift is used by 1 logged set\. Archive it instead/);
+  });
+
   it('keeps one check-in per date', async () => {
     await save('Checkins', { id: `${run}-k1`, date: day, energy: 4, illness: false, alcohol_drinks: 0, updated_at: null });
     expect((await fail('save', { tab: 'Checkins', row: { id: `${run}-k2`, date: day, energy: 2, updated_at: null } })).code).toBe('conflict');
