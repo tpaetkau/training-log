@@ -25,6 +25,7 @@ export interface ColumnPlan {
 export interface TabPlan {
   name: string;
   kind: TabDef['kind'];
+  writer: TabDef['writer'];
   headers: string[];
   columns: ColumnPlan[];
   /** Rows to write when the tab is empty (tables), or per missing key (key/value), or always (README). */
@@ -88,6 +89,7 @@ export function buildSetupPlan(now: string, readmeRows: string[][]): TabPlan[] {
     return {
       name: tab.name,
       kind: tab.kind,
+      writer: tab.writer,
       headers: tab.columns.map((c) => c.name),
       columns: tab.columns.map((col, i) => ({
         index: i + 1,

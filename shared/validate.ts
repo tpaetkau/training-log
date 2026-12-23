@@ -6,7 +6,7 @@ import { getTab, type ColumnDef } from './schema';
 
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
-/** ISO 8601 with a numeric offset, optional milliseconds: 2026-12-14T07:30:00.000-08:00 */
+/** ISO 8601 with a numeric offset, optional milliseconds: 2026-12-14T07:30:00.000-07:00 */
 const TIMESTAMP_RE = /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d{1,3})?[+-]\d{2}:\d{2}$/;
 
 export function isDate(s: string): boolean {

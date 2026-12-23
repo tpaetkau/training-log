@@ -51,6 +51,7 @@ npm run gas:push:prod    # build and push to the real Sheet's script
 - Apps Script runtime: esbuild targets es2019 syntax, but built-ins are not polyfilled. In `apps-script/src` and any `shared/` file it imports, avoid `replaceAll`, `Array.prototype.at`, `Object.hasOwn`, `structuredClone`, and similar post-2019 methods. `shared/docs.ts` runs only in Node, so it may use them.
 - New top-level Apps Script functions (triggers, menu callbacks, `doPost`) must be exported from `src/main.ts` and listed in `GLOBALS` in `build.mjs`.
 - All text-like columns (id, ref, text, date, time, timestamp, enum, grade) are formatted as plain text in the Sheet. Numbers and booleans are not.
+- Vancouver is UTC-07:00 all year: B.C.'s last clock change was March 8, 2026. Devices and Node builds with older time zone data still say -08:00 in winter, so the server makes every timestamp; never compute an offset in the app.
 - Timestamps: ISO 8601 with Vancouver offset and milliseconds (`nowIso()`); milliseconds keep `updated_at` conflict checks reliable.
 - Writing style for anything Tyler or the coach reads: short, plain words, active voice, no em dashes.
 
@@ -75,7 +76,8 @@ npm run gas:push:prod    # build and push to the real Sheet's script
 
 ## Status
 
-- [x] M0 setup (code). Waiting on Tyler: clasp login, create TEST and prod Sheets, run setup.
+- [x] M0 code. TEST Sheet created, set up, and checked against the schema (Dec 23, 2026); coach-style append through the Sheets connector passed.
+- [ ] M0 remaining (Tyler): push and re-run setup on TEST, then create and set up the real Sheet and move it into the coach folder.
 - [ ] M1 API
 - [ ] M2 App shell
 - [ ] M3 Loggers (stop for iPhone test)

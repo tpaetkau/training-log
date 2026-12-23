@@ -137,7 +137,7 @@ const CREATED_AT = {
   name: 'created_at',
   type: 'timestamp',
   required: true,
-  description: 'When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-08:00.',
+  description: 'When the row was created. ISO 8601 with offset, Vancouver time, e.g. 2026-12-14T07:30:00.000-07:00.',
 } as const;
 
 const UPDATED_AT = {

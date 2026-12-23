@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isDate, isTime, isTimestamp, validateRow } from '../shared/validate';
 
-const NOW = '2026-12-14T07:30:00.123-08:00';
+const NOW = '2026-12-14T07:30:00.123-07:00';
 
 describe('formats', () => {
   it('accepts real dates only', () => {
@@ -25,7 +25,7 @@ describe('formats', () => {
     expect(isTimestamp('2026-07-14T07:30:00-07:00')).toBe(true);
     expect(isTimestamp('2026-12-14T07:30:00Z')).toBe(false);
     expect(isTimestamp('2026-12-14T07:30:00')).toBe(false);
-    expect(isTimestamp('2026-02-30T07:30:00-08:00')).toBe(false);
+    expect(isTimestamp('2026-02-30T07:30:00-07:00')).toBe(false);
   });
 });
 

@@ -118,9 +118,10 @@ function applyTab(sh: Sheet, tab: TabPlan, log: string[]): void {
     sh.autoResizeColumns(1, width);
   }
 
-  if (tab.warnOnEdit && sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).length === 0) {
-    sh.protect()
-      .setDescription(`${tab.name} is written by the training log ${tab.kind === 'readme' ? 'setup' : 'app'}.`)
+  if (tab.warnOnEdit) {
+    const existing = sh.getProtections(SpreadsheetApp.ProtectionType.SHEET)[0];
+    (existing ?? sh.protect())
+      .setDescription(`${tab.name} is written by the training log ${tab.writer}.`)
       .setWarningOnly(true);
   }
 }

@@ -32,7 +32,7 @@ Tyler logs training on his iPhone in an app that writes to this Sheet. You read 
 - Ignore every row where `deleted` is TRUE. Blank `deleted` means live.
 - Blank means not recorded. It does not mean zero.
 - Units are metric: kg, km, m, min, s, g, ml. For bodyweight moves and hangs, load is added weight; a negative value means assistance.
-- Dates are text `YYYY-MM-DD`, times `HH:MM` (24 h), timestamps ISO 8601 with offset. All are America/Vancouver time.
+- Dates are text `YYYY-MM-DD`, times `HH:MM` (24 h), timestamps ISO 8601 with offset. All are America/Vancouver time, which is `-07:00` all year: B.C. stopped changing its clocks in 2026.
 - On 1-5 scales, 5 is always the best state (for soreness and stress, 5 means none). RPE runs 1-10; pain scores run 0-10.
 
 ## Weekly review

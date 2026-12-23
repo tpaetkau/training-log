@@ -6,7 +6,7 @@ import { headersOf } from '../shared/schema';
 import { SEED_EXERCISES } from '../shared/seed';
 import { validateRow } from '../shared/validate';
 
-const NOW = '2026-12-14T07:30:00.123-08:00';
+const NOW = '2026-12-14T07:30:00.123-07:00';
 const plan = buildSetupPlan(NOW, README_ROWS as string[][]);
 const byName = Object.fromEntries(plan.map((t) => [t.name, t]));
 
