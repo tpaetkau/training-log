@@ -323,6 +323,39 @@ a { color: var(--accent); }
 .hang-ask { display: grid; gap: 14px; margin: auto; padding: 20px; max-width: 420px; }
 .hang-ask button { min-height: 72px; border-color: currentColor; background: none; color: inherit; font-size: 20px; }
 
+/* Progress */
+.chart { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--card); }
+.chart h3 { margin: 0; font-size: 17px; line-height: 1.3; }
+.chart h3 small { display: block; color: var(--soft); font-size: 14px; font-weight: 400; }
+.readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-height: 26px; }
+.readout strong { font-size: 18px; }
+.readout span { color: var(--soft); font-size: 15px; }
+.plot { width: 100%; border-radius: 8px; touch-action: pan-y; cursor: pointer; }
+.plot:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.plot svg { display: block; width: 100%; }
+.plot text { fill: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; }
+.plot .grid { stroke: var(--line); stroke-width: 1; }
+.plot .cross { stroke: var(--edge); stroke-width: 1; }
+.plot .wash { fill: var(--tint); }
+.plot .bar { fill: var(--accent); }
+.plot .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.plot .dot { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+.plot .ring { fill: var(--card); stroke: var(--soft); stroke-width: 2; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--soft); font-size: 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.legend i.open { border: 2px solid var(--soft); background: none; }
+.strip { display: grid; gap: 2px; padding-top: 10px; border-top: 1px solid var(--line); }
+.strip-head { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.strip-head strong { font-variant-numeric: tabular-nums; }
+.pyramid { display: grid; grid-template-columns: max-content 1fr; align-items: center; gap: 6px 10px; margin: 6px 0; padding: 0; }
+.pyramid dt { font-variant-numeric: tabular-nums; }
+.pyramid dd { display: flex; align-items: center; gap: 8px; margin: 0; }
+.pyramid i { height: 18px; min-width: 4px; border-radius: 0 4px 4px 0; background: var(--accent); }
+.data-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.data-table th, .data-table td { padding: 6px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.data-table th { padding-right: 12px; color: var(--soft); font-weight: 400; white-space: nowrap; }
+
 /* Plan */
 h3 { margin: 0; font-size: 20px; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
 .plan { align-content: start; }

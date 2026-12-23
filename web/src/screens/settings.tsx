@@ -2,7 +2,8 @@ import { useRef, useState } from 'preact/hooks';
 import { SCHEMA_VERSION } from '../../../shared/schema';
 import { prefs, setPref } from '../core/prefs';
 import { play, wakeSound } from '../core/sound';
-import { connection, disconnect, go, saveSetting, setting, unsavedCount } from '../state';
+import { csvZip, jsonFile, type Export } from '../core/export';
+import { connection, disconnect, fetchExport, go, saveSetting, setting, unsavedCount } from '../state';
 import { Choice, NumberField } from '../ui/fields';
 import { Shell } from '../ui/shell';
 
@@ -69,6 +70,7 @@ export function Settings() {
           were made for this app. The videos are other people's; nobody has checked them for you.
         </p>
       </section>
+      <ExportData />
       <section>
         <h2>Connection</h2>
         <p>Connected to <b>{c.sheet}</b>.</p>
@@ -78,6 +80,58 @@ export function Settings() {
       <p class="hint">App version {__BUILD__}, data version {SCHEMA_VERSION}.</p>
     </Shell>
   );
+}
+
+/** Two taps: iOS only opens the share sheet right after a tap, and fetching everything takes a few seconds. */
+function ExportData() {
+  const [data, setData] = useState<Export | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const get = async () => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      setData(await fetchExport());
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : String(e));
+    }
+    setBusy(false);
+  };
+  const unsaved = unsavedCount();
+  return (
+    <section>
+      <h2>Export</h2>
+      {data ? (
+        <>
+          <p>Everything in the Sheet as of {data.exported_at.slice(11, 16)}, deleted rows included.</p>
+          <div class="buttons">
+            <button type="button" onClick={() => void saveFile(jsonFile(data))}>Save as JSON</button>
+            <button type="button" onClick={() => void saveFile(csvZip(data))}>Save as CSV (zip)</button>
+          </div>
+        </>
+      ) : (
+        <button type="button" disabled={busy} onClick={() => void get()}>{busy ? 'Getting your data…' : 'Export all data'}</button>
+      )}
+      {unsaved > 0 && <p class="hint">{unsaved === 1 ? '1 entry is' : `${unsaved} entries are`} not in the Sheet yet, so {unsaved === 1 ? 'it is' : 'they are'} missing from the export.</p>}
+      {problem && <p class="error" role="alert">{problem}</p>}
+    </section>
+  );
+}
+
+/** The share sheet on a phone (choose "Save to Files"), a normal download elsewhere. */
+async function saveFile(file: File): Promise<void> {
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      return await navigator.share({ files: [file] });
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return; // he closed the sheet
+    }
+  }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = file.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }
 
 /** Saves when Tyler leaves the field, not on every digit. */

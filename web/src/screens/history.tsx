@@ -7,9 +7,10 @@ import { loaded, refreshing, sessions, type Session } from '../state';
 import { Choice, Field } from '../ui/fields';
 import { SessionList } from '../ui/session-list';
 import { Shell } from '../ui/shell';
+import { Progress } from './progress';
 
 // Kept outside the component, so coming back from a session shows the same view.
-const view = signal<'list' | 'calendar'>('list');
+const view = signal<'list' | 'calendar' | 'progress'>('list');
 const type = signal<SessionType | ''>('');
 const month = signal(today().slice(0, 7));
 const picked = signal<string | null>(null);
@@ -21,20 +22,20 @@ export function History() {
   const rows = type.value ? all.filter((s) => s.session_type === type.value) : all;
   return (
     <Shell title="History">
-      <div class="filters">
-        <Choice hideLabel label="View" options={[{ value: 'list', label: 'List' }, { value: 'calendar', label: 'Calendar' }]} value={view.value} onChange={(v) => v && (view.value = v)} />
-        {used.length > 1 && (
-          <Field hideLabel label="Show">
-            {(id) => (
-              <select id={id} value={type.value} onChange={(e) => (type.value = e.currentTarget.value as SessionType | '')}>
-                <option value="">All types</option>
-                {used.map((t) => <option value={t}>{TYPE_LABEL[t]}</option>)}
-              </select>
-            )}
-          </Field>
-        )}
-      </div>
-      {!all.length ? (
+      <Choice hideLabel label="View" options={[{ value: 'list', label: 'List' }, { value: 'calendar', label: 'Calendar' }, { value: 'progress', label: 'Progress' }]} value={view.value} onChange={(v) => v && (view.value = v)} />
+      {view.value !== 'progress' && used.length > 1 && (
+        <Field hideLabel label="Show">
+          {(id) => (
+            <select id={id} value={type.value} onChange={(e) => (type.value = e.currentTarget.value as SessionType | '')}>
+              <option value="">All types</option>
+              {used.map((t) => <option value={t}>{TYPE_LABEL[t]}</option>)}
+            </select>
+          )}
+        </Field>
+      )}
+      {view.value === 'progress' ? (
+        <Progress />
+      ) : !all.length ? (
         <p class="empty">{loaded.value || !refreshing.value ? 'No sessions yet. Log one from Today.' : 'Loading…'}</p>
       ) : view.value === 'list' ? (
         <Months rows={rows} />

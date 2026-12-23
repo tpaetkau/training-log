@@ -852,6 +852,9 @@ export const loadUnit = (): LoadUnit => setting('load_unit') as LoadUnit;
 let settingsQueue: Promise<void> = Promise.resolve();
 
 /** Shows the new value at once. If the save fails, puts the old one back and says so. */
+/** Every row of every tab, deleted ones too. Throws with a message to show. */
+export const fetchExport = () => call('export', {});
+
 export function saveSetting(key: SettingKey, value: string): void {
   if (setting(key) === value) return;
   const put = (row: Row<'Settings'>) => {

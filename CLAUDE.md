@@ -35,6 +35,7 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `src/core/timer.ts` the pure countdown behind every timer. `src/timers.ts` runs it, with `core/sound.ts` and `core/wake.ts`. Drive tests with a fake clock.
   - `src/core/gym.ts` and `src/screens/gym.tsx` the live gym screen. The session form edits the same rows afterwards.
   - `src/core/hang-run.ts` a hangboard workout while it runs, pure; `src/hang-timer.ts` drives it (beeps, screen lock, a save after every set); `src/screens/hang.tsx` list, preview, editor, timer and end screen; `src/ui/board.tsx` the board picture (our own drawing), `src/ui/blocks.tsx` the hangs editor.
+  - `src/core/progress.ts` what the Progress charts show, pure; `src/screens/progress.tsx` (inside History) and `src/ui/plot.tsx`, the one chart component. `src/core/export.ts` CSV, and a zip without a library.
   - `src/core/demos.ts`, `videos.ts`, `src/ui/demo.tsx` exercise pictures and video links. Pictures have their own cache in `sw.js`, outside the app shell.
   - `src/ui/row-log.tsx` the control every logger shares: rows logged so far, and the next one filled in from the last.
   - `src/core/sets.ts`, `climbs.ts`, `hangs.ts`, `legs.ts`, `plan.ts`, `workouts.ts` the rules behind the loggers, the plan and saved workouts, without any screen.
@@ -147,6 +148,13 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - A1: The last hang can be corrected on the end screen too, because no rest follows it.
 - A1: A planned hang without `hold_no` gets the edge closest to `edge_mm` (pockets are left out), and one without `set_rest_s` gets 180 s. The preview says so.
 
+- M6: Progress lives in History, not in a sixth tab. It uses the year of details the phone keeps, so it opens at once and only counts what the Sheet has.
+- M6: One color in every chart. Session types get a small chart each on one shared scale, since 14 colors can't be told apart. Tap or slide to read a value; each chart also has a table.
+- M6: Warm-ups never count. Volume is reps times load; bodyweight moves count reps, because body weight isn't recorded. A set of "both sides" of a one-sided move counts twice.
+- M6: Grades are only compared within one discipline; auto belay counts as top rope. The pyramid counts a climb once, through `first_entry_id`.
+- M6: Hang loads are split by edge, grip, fingers, hands, protocol and hang time. Sets with feet on, or without one full hang, are left out.
+- M6: Export takes two taps, because iOS opens the share sheet only right after a tap. It holds every tab but README, deleted rows included.
+
 ## Status
 
 - [x] M0. Both Sheets are set up and checked against the schema (Dec 23, 2026): tabs, headers, text formats, dropdowns, 73 exercises, README rows. A coach-style append through the Sheets connector passed on TEST.
@@ -157,6 +165,6 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - [x] M4 Plan. Tyler logged a planned session from his iPhone against the sample week in the TEST Sheet (Dec 23, 2026); the rows arrived correctly.
 - [x] M5 Library: exercises, places and saved workouts, with archive, delete and undo; start a session from a workout, or save one as a workout.
 - [x] Addendum 1, steps A to C: schema version 2, countdowns, exercise demos. Published, the real Sheet is at version 2, and Tyler's iPhone test passed (Dec 23, 2026). He can still check `private/demo-review.html`; remove any drawing or video he rejects.
-- [ ] Addendum 1, steps D and E: gym climbing screen, hangboard timer. Built and published (Dec 23, 2026). Waiting for Tyler's iPhone test (addendum section 8).
-- [ ] M6 Progress, export, import (stop for iPhone test). Before the import, Tyler puts copies of his Word log and workbook in `private/`. The API has no import action yet; `save` accepts `source: import`.
+- [x] Addendum 1, steps D and E: gym climbing screen, hangboard timer. Tyler's iPhone test passed (Dec 23, 2026).
+- [ ] M6 Progress, export, import (stop for iPhone test). Progress and export are published (Dec 23, 2026); the import waits for Tyler's files. Before the import, Tyler puts copies of his Word log and workbook in `private/`. The API has no import action yet; `save` accepts `source: import`.
 - [ ] M7 Handoff
