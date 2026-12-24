@@ -27,7 +27,7 @@
   "",
   "",
   "",
-  "Schema version 2. This guide and the README tab come from the same source. If either disagrees with the Sheet's headers, trust the headers and tell Tyler."
+  "Schema version 3. If it disagrees with the Sheet's headers, trust the headers and tell Tyler."
  ],
  [
   "guide",
@@ -67,7 +67,7 @@
   "",
   "",
   "",
-  "Tyler logs training on his iPhone in an app that writes to this Sheet. You read his logs each week and write next week's plan into the same Sheet. The app shows each planned session, and Tyler logs against it. Garmin data is not here; you pull it separately and match it to these logs."
+  "Tyler logs training in an iPhone app that writes to this Sheet. You read his logs each week and write next week's plan here; the app shows it, and he logs against it. Garmin data is not here."
  ],
  [
   "guide",
@@ -137,7 +137,7 @@
   "",
   "",
   "",
-  "| `Exercises` | app or coach | Exercise library for strength sessions and plans. Both the app and the coach may add rows; only the app archives. |"
+  "| `Exercises` | app or coach | Library of exercises and stretches. |"
  ],
  [
   "guide",
@@ -177,7 +177,7 @@
   "",
   "",
   "",
-  "| `HangWorkouts` | app or coach | Saved hangboard workouts for the timer. The app and the coach may add and edit them; nobody deletes rows. |"
+  "| `HangWorkouts` | app or coach | Saved hangboard workouts for the timer. |"
  ],
  [
   "guide",
@@ -197,7 +197,7 @@
   "",
   "",
   "",
-  "| `PlanSessions` | coach | The plan: one row per planned session, written by the coach. The app changes only status, session_id, status_note and updated_at. |"
+  "| `PlanSessions` | coach | The plan: one row per planned session. |"
  ],
  [
   "guide",
@@ -207,7 +207,7 @@
   "",
   "",
   "",
-  "| `PlanItems` | coach | Prescribed sets, hangs, climbs, intervals and notes within a planned session. Coach writes only. |"
+  "| `PlanItems` | coach | Prescribed sets, hangs, climbs, intervals and notes within a planned session. |"
  ],
  [
   "guide",
@@ -227,7 +227,7 @@
   "",
   "",
   "",
-  "| `StrengthSets` | app | Every strength set. The authoritative record of sets, reps and load (Garmin rep counts are unreliable). |"
+  "| `StrengthSets` | app | Every strength set and stretch, in any session. The authoritative record of sets, reps and load. |"
  ],
  [
   "guide",
@@ -337,7 +337,7 @@
   "",
   "",
   "",
-  "- Units are metric: kg, km, m, min, s, g, ml. For bodyweight moves and hangs, load is added weight; a negative value means assistance."
+  "- Units are metric. For bodyweight moves and hangs, load is added weight; a negative value means assistance."
  ],
  [
   "guide",
@@ -547,7 +547,57 @@
   "",
   "",
   "",
-  "`StrengthSets` is the authoritative record of sets, reps and load. Garmin's rep counting is unreliable, so don't use it for strength work. Leave out `warmup` sets when you add up work. On a one-sided exercise, `side` `both` means those reps on each side."
+  "`StrengthSets` is the authoritative record of sets, reps and load. Don't use Garmin's rep counts. Leave out `warmup` sets when you add up work. On a one-sided exercise, `side` `both` means those reps on each side."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "### Stretches"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- They are in `StrengthSets` too, under whatever session they belong to. Tell them apart by `Exercises.stretch_type`, and leave them out of strength volume."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- A skipped warm-up or cool-down doesn't make a session `partial`. Compare the rows with your plan."
  ],
  [
   "guide",
@@ -977,6 +1027,66 @@
   "",
   "",
   "",
+  "### Stretches in any session"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- `Exercises` rows with a `stretch_type` are stretches: `dynamic` (moving) or `static` (held). `muscle_group` says what each is for."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- Add them to runs, climbs, strength, hangboard, anything: `exercise` items with `part` `warmup` or `cooldown`, `sets`, and `duration_s` or `reps` (per side). The app offers each part as one timed routine."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "- For stretching on its own, plan a `mobility` session."
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
   "### Hangboard workouts"
  ],
  [
@@ -1057,7 +1167,7 @@
   "",
   "",
   "",
-  "- Leave rows alone once their `status` is no longer `planned`: Tyler has acted on them."
+  "- Leave rows alone once their `status` is no longer `planned`."
  ],
  [
   "guide",
@@ -1127,6 +1237,16 @@
   "",
   "",
   "",
+  "- `PlanItems.part`: `warmup`, `main`, `cooldown`"
+ ],
+ [
+  "guide",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
   "- `PlanItems.grip`: `open_hand`, `half_crimp`, `full_crimp`, `three_finger_drag`, `pinch`, `sloper`, `jug`"
  ],
  [
@@ -1157,16 +1277,6 @@
   "",
   "",
   "",
-  "- `HangWorkouts.coach_status`: `preferred`, `ok`, `hold`"
- ],
- [
-  "guide",
-  "",
-  "",
-  "",
-  "",
-  "",
-  "",
   "- `Exercises.measure`: `reps`, `time`, `distance`"
  ],
  [
@@ -1177,7 +1287,7 @@
   "",
   "",
   "",
-  "- `Exercises.source`: `seed`, `tyler`, `coach`"
+  "- `Exercises.muscle_group`: `neck`, `shoulders`, `chest`, `upper_back`, `lats`, `lower_back`, `abs`, `arms`, `forearms`, `hip_flexors`, `glutes`, `adductors`, `quads`, `hamstrings`, `calves`, `shins`, `full_body`"
  ],
  [
   "guide",
@@ -1327,7 +1437,7 @@
   "",
   "",
   "",
-  "- `README` and `Meta`: written by setup. Don't edit them."
+  "- `README` and `Meta`: setup only."
  ],
  [
   "guide",
@@ -1477,7 +1587,7 @@
   "",
   "",
   "app or coach",
-  "Exercise library for strength sessions and plans. Both the app and the coach may add rows; only the app archives."
+  "Library of exercises and stretches."
  ],
  [
   "column",
@@ -1618,6 +1728,26 @@
   "",
   "app or coach",
   "A video that shows the exercise. Overrides the link built into the app."
+ ],
+ [
+  "column",
+  "Exercises",
+  "stretch_type",
+  "enum",
+  "",
+  "static | dynamic",
+  "app or coach",
+  "Marks a stretch: static is held still, dynamic is moving. Blank for every other exercise."
+ ],
+ [
+  "column",
+  "Exercises",
+  "muscle_group",
+  "enum",
+  "",
+  "neck | shoulders | chest | upper_back | lats | lower_back | abs | arms | forearms | hip_flexors | glutes | adductors | quads | hamstrings | calves | shins | full_body",
+  "app or coach",
+  "What a stretch is mainly for. Blank for other exercises."
  ],
  [
   "tab",
@@ -1987,7 +2117,7 @@
   "",
   "",
   "app or coach",
-  "Saved hangboard workouts for the timer. The app and the coach may add and edit them; nobody deletes rows."
+  "Saved hangboard workouts for the timer."
  ],
  [
   "column",
@@ -2317,7 +2447,7 @@
   "",
   "",
   "coach",
-  "The plan: one row per planned session, written by the coach. The app changes only status, session_id, status_note and updated_at."
+  "The plan: one row per planned session."
  ],
  [
   "column",
@@ -2567,7 +2697,7 @@
   "",
   "",
   "coach",
-  "Prescribed sets, hangs, climbs, intervals and notes within a planned session. Coach writes only."
+  "Prescribed sets, hangs, climbs, intervals and notes within a planned session."
  ],
  [
   "column",
@@ -2808,6 +2938,16 @@
   "HangWorkouts.id",
   "coach",
   "HangWorkouts.id, to prescribe a whole saved hangboard workout in one row."
+ ],
+ [
+  "column",
+  "PlanItems",
+  "part",
+  "enum",
+  "",
+  "warmup | main | cooldown",
+  "coach",
+  "When in the session: warmup, main or cooldown. Blank means main. The app offers the stretches of each part with a timer."
  ],
  [
   "tab",
@@ -3077,7 +3217,7 @@
   "",
   "",
   "app",
-  "Every strength set. The authoritative record of sets, reps and load (Garmin rep counts are unreliable)."
+  "Every strength set and stretch, in any session. The authoritative record of sets, reps and load."
  ],
  [
   "column",

@@ -7,6 +7,7 @@ import {
 } from '../core/progress';
 import { systemFor, type GradeSystem } from '../../../shared/grades';
 import { TYPE_LABEL } from '../labels';
+import { isStretch } from '../core/stretches';
 import { exercises, history, loaded, loadUnit, refreshing, sessions, setting } from '../state';
 import { Choice, Select } from '../ui/fields';
 import { ChartCard, MarkTable, Plot, shortDate } from '../ui/plot';
@@ -99,7 +100,7 @@ function Weeks({ weeks }: { weeks: string[] }) {
 
 function Strength({ weeks }: { weeks: string[] }) {
   const done = exercisesDone(history.value, weeks[0]!)
-    .map((id) => exercises.value.find((e) => e.id === id))
+    .map((id) => exercises.value.find((e) => e.id === id && !isStretch(e)))
     .filter((e) => e !== undefined);
   const exercise = done.find((e) => e.id === exerciseId.value) ?? done[0];
   if (!exercise) return <Nothing what="sets" />;

@@ -16,12 +16,12 @@ const GUIDE_ENUMS: Array<[tab: string, column: string]> = [
   ['PlanSessions', 'session_type'],
   ['PlanSessions', 'status'],
   ['PlanItems', 'item_type'],
+  ['PlanItems', 'part'],
   ['PlanItems', 'grip'],
   ['PlanItems', 'fingers'],
   ['HangWorkouts', 'protocol'],
-  ['HangWorkouts', 'coach_status'],
   ['Exercises', 'measure'],
-  ['Exercises', 'source'],
+  ['Exercises', 'muscle_group'],
 ];
 
 export function allowedText(col: ColumnDef): string {

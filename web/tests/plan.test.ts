@@ -3,7 +3,7 @@ import { makeApi, SEEDED_AT } from '../../tests/fake-sheet';
 import type { AnyRow } from '../../shared/api';
 import { NoAnswer, Refused, restoreRow, saveDraft, type Call } from '../src/core/api';
 import { Drafts, type Draft } from '../src/core/drafts';
-import { blocks, choose, chosen, describeItem, earned, itemTabs, onlyCoachChanged, plannedClimb, plannedHang, plannedSet, targets, unfinished, watchLine, type PlanItem, type PlanSession } from '../src/core/plan';
+import { blocks, choose, chosen, describeItem, earned, itemTabs, missingWork, onlyCoachChanged, plannedClimb, plannedHang, plannedSet, targets, unfinished, watchLine, type PlanItem, type PlanSession } from '../src/core/plan';
 import { blankRow } from '../src/core/rows';
 
 const plan = (over: Partial<PlanSession>): PlanSession => ({ ...blankRow('PlanSessions'), id: 'plan-20261214-1', date: '2026-12-14', order: 1, status: 'planned', title: 'Run', session_type: 'run', ...over });
@@ -29,6 +29,7 @@ describe('wording', () => {
     expect(say({ item_type: 'climb', grade_target: '5.10a', laps: 4 })).toBe('5.10a, 4 laps');
     expect(say({ item_type: 'interval', reps: 6, duration_s: 180, rest_s: 90 })).toBe('6 x 3 min, rest 90 s');
     expect(say({ item_type: 'note', text: 'Easy' })).toBe('');
+    expect(say({ sets: 2, duration_s: 30 }, { ...squat, measure: 'time', unilateral: true, stretch_type: 'static' } as never)).toBe('2 x 30 s each side');
   });
 });
 
@@ -46,6 +47,16 @@ describe('options', () => {
     expect(chosen(picked)!.id).toBe('a');
     expect(choose(picked, 'b').map((c) => [c.row.id, c.status])).toEqual([['a', 'not_chosen'], ['b', 'planned']]);
     expect(choose([{ ...a, status: 'done' }, b], 'b')).toEqual([]);
+  });
+});
+
+describe('stretches around a session', () => {
+  it('never make it partly done, but unfinished main work does', () => {
+    const items = [item({ id: 'w', part: 'warmup', exercise_id: 'leg-swings' }), item({ id: 'm', exercise_id: 'squat', sets: 2 }), item({ id: 'c', part: 'cooldown', exercise_id: 'couch' })];
+    const squat = { ...blankRow('StrengthSets'), exercise_id: 'squat', set_type: 'work' };
+    expect(missingWork(items, { StrengthSets: [squat, squat] })).toEqual([]);
+    expect(missingWork(items, { StrengthSets: [squat] }).map((i) => i.id)).toEqual(['m']);
+    expect(unfinished(items, { StrengthSets: [squat, squat] }).map((i) => i.id)).toEqual(['w', 'c']);
   });
 });
 

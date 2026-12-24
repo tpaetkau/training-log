@@ -29,11 +29,16 @@ const stamp = { created_at: '2026-12-01T00:00:00.000-07:00', updated_at: '2026-1
 const planned = (id: string, on: string, row: Record<string, unknown>) => sheet.put('PlanSessions', { id, week_start: week, date: on, order: 1, status: 'planned', ...stamp, ...row });
 const item = (id: string, plan_session_id: string, order: number, row: Record<string, unknown>) => sheet.put('PlanItems', { id, plan_session_id, order, ...stamp, ...row });
 planned('p1', day, { session_type: 'strength', title: 'Lower body strength', purpose: 'Heavy legs, low volume.', garmin_profile: 'STRENGTH', vo2max_rec: false, target_duration_min: 50, details: 'Warm up 10 min on the bike.', coach_notes: 'Stop if the knee talks.' });
-item('p1-1', 'p1', 1, { item_type: 'exercise', exercise_id: 'ex-back-squat', sets: 3, reps: 5, load_kg: 83.91, rir_target: 2, rest_s: 180, text: 'Slow down, fast up.' });
-item('p1-2', 'p1', 2, { item_type: 'exercise', exercise_id: 'ex-side-plank', sets: 2, duration_s: 45, rest_s: 60 });
+item('p1-0', 'p1', 1, { item_type: 'exercise', exercise_id: 'ex-worlds-greatest-stretch', part: 'warmup', sets: 1, reps: 5 });
+item('p1-1', 'p1', 2, { item_type: 'exercise', exercise_id: 'ex-back-squat', sets: 3, reps: 5, load_kg: 83.91, rir_target: 2, rest_s: 180, text: 'Slow down, fast up.' });
+item('p1-2', 'p1', 3, { item_type: 'exercise', exercise_id: 'ex-side-plank', sets: 2, duration_s: 45, rest_s: 60 });
+item('p1-3', 'p1', 4, { item_type: 'exercise', exercise_id: 'ex-couch-stretch', part: 'cooldown', sets: 2, duration_s: 45 });
+item('p1-4', 'p1', 5, { item_type: 'exercise', exercise_id: 'ex-figure-four', part: 'cooldown', sets: 1, duration_s: 45, text: 'Go easy on the left.' });
 planned('p2', day, { order: 2, session_type: 'trail_run', title: 'Long trail run', option_group: 'x', option_label: 'A', target_duration_min: 180, target_distance_km: 22, target_vert_m: 900, hr_ceiling_bpm: 145, intensity: 'Z2', garmin_profile: 'TRAIL-noVO2', vo2max_rec: false, purpose: 'Time on feet.' });
 planned('p3', day, { order: 3, session_type: 'alpine', title: 'Ski tour', option_group: 'x', option_label: 'B', target_duration_min: 240, target_vert_m: 1200, hr_ceiling_bpm: 150, purpose: 'Vert with a pack.' });
 planned('p4', addDays(day, 1), { session_type: 'mobility', title: 'Hips and ankles', target_duration_min: 20 });
+item('p4-1', 'p4', 1, { item_type: 'exercise', exercise_id: 'ex-knee-to-wall', sets: 2, reps: 10 });
+item('p4-2', 'p4', 2, { item_type: 'exercise', exercise_id: 'ex-lizard-stretch', sets: 2, duration_s: 40 });
 planned('p5', addDays(day, 2), { session_type: 'run', title: 'Easy run', target_duration_min: 45, hr_ceiling_bpm: 145 });
 planned('p6', addDays(day, -1), { session_type: 'climb_indoor', title: 'Easy mileage', status: 'done', session_id: 'd2' });
 planned('p7', addDays(day, -2), { session_type: 'run', title: 'Strides', status: 'skipped', status_note: 'Travel day' });

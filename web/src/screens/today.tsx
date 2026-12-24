@@ -28,9 +28,10 @@ export function Today() {
       <CheckinCard day={day} />
       {planned.length > 0 ? <PlanDay rows={planned} /> : loaded.value && <p class="empty">No plan for today.</p>}
       <button type="button" class={planned.length ? 'big' : 'primary'} onClick={() => go('new')}>{planned.length ? 'Log something else' : 'Log a session'}</button>
-      <div class="buttons">
+      <div class="buttons three">
         <button type="button" class="big" onClick={() => startGym()}>Climb at the gym</button>
         <button type="button" class="big" onClick={() => go('hang')}>Hangboard</button>
+        <button type="button" class="big" onClick={() => go('stretch')}>Stretch</button>
       </div>
       {(extra.length > 0 || !planned.length) && (
         <section>

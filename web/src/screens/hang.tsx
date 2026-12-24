@@ -5,14 +5,14 @@ import { HANG_PROTOCOLS } from '../../../shared/schema';
 import { today } from '../core/clock';
 import { blockFrom, blocksFromPlan, itemFrom, setsOf, workoutSeconds, type Block } from '../core/hang-run';
 import { PROTOCOL_LABEL, type Hang } from '../core/hangs';
-import { unfinished, type PlanSession } from '../core/plan';
+import { missingWork, type PlanSession } from '../core/plan';
 import { showClock } from '../core/timer';
 import {
   answerHang, beat, cameOff, closeWorkout, correctLast, endWorkout, setNextLoad, skipNextSet, startWorkout, togglePause, workout, type Workout,
 } from '../hang-timer';
 import {
   addHangWorkout, archive, deleteRow, deleteSession, drafts, finishPlanned, go, goBack, hangItemsOf, hangWorkouts, history, itemsOf, leaveSession, loaded,
-  newSession, openDraft, openLibrary, plan, say, sessions, useDraft, type HangWorkout, type Session,
+  newSession, openDraft, openLibrary, plan, say, sessions, startPlanned, useDraft, type HangWorkout, type Session,
 } from '../state';
 import { BoardPicture } from '../ui/board';
 import { Blocks, describeHold, holdName } from '../ui/blocks';
@@ -184,7 +184,7 @@ function Preview(props: { name: string; protocol: Hang['protocol']; blocks: Bloc
             Save as my own workout
           </button>
           {saved && <button type="button" onClick={() => go(`hang-edit/${saved.id}`)}>Edit this workout</button>}
-          {planned && <button type="button" class="quiet" onClick={() => go(`session/${newSession('hangboard', planned)}`, true)}>Log it without the timer</button>}
+          {planned && <button type="button" class="quiet" onClick={() => go(`session/${startPlanned(planned)}`, true)}>Log it without the timer</button>}
         </section>
         {saved?.source_note && <p class="hint">{saved.source_note}</p>}
       </main>
@@ -362,7 +362,7 @@ function End({ id, w, onFinish }: { id: string; w: Workout | null; onFinish: () 
     if (w && row.duration_min === null) set({ duration_min: Math.max(1, Math.round((Date.now() - w.startedAt) / 60000)) });
   }, []);
   const finish = () => {
-    const short = (w ? w.run.skipped > 0 : false) || unfinished(itemsOf(row.plan_session_id), draft!.children ?? {}).length > 0;
+    const short = (w ? w.run.skipped > 0 : false) || missingWork(itemsOf(row.plan_session_id), draft!.children ?? {}).length > 0;
     finishPlanned(id, short);
     onFinish();
     closeWorkout();

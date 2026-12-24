@@ -1,10 +1,10 @@
 # Coach guide: training-log-db
 
-Schema version {{schema_version}}. This guide and the README tab come from the same source. If either disagrees with the Sheet's headers, trust the headers and tell Tyler.
+Schema version {{schema_version}}. If it disagrees with the Sheet's headers, trust the headers and tell Tyler.
 
 ## What this Sheet is
 
-Tyler logs training on his iPhone in an app that writes to this Sheet. You read his logs each week and write next week's plan into the same Sheet. The app shows each planned session, and Tyler logs against it. Garmin data is not here; you pull it separately and match it to these logs.
+Tyler logs training in an iPhone app that writes to this Sheet. You read his logs each week and write next week's plan here; the app shows it, and he logs against it. Garmin data is not here.
 
 {{tabs}}
 
@@ -12,7 +12,7 @@ Tyler logs training on his iPhone in an app that writes to this Sheet. You read 
 
 - Ignore every row where `deleted` is TRUE. Blank `deleted` means live.
 - Blank means not recorded. It does not mean zero.
-- Units are metric: kg, km, m, min, s, g, ml. For bodyweight moves and hangs, load is added weight; a negative value means assistance.
+- Units are metric. For bodyweight moves and hangs, load is added weight; a negative value means assistance.
 - Dates are text `YYYY-MM-DD`, times `HH:MM` (24 h), timestamps ISO 8601 with offset. All are America/Vancouver time, which is `-07:00` all year: B.C. stopped changing its clocks in 2026.
 - On 1-5 scales, 5 is always the best state (for soreness and stress, 5 means none). RPE runs 1-10; pain scores run 0-10.
 
@@ -33,7 +33,12 @@ Joins:
 - `Sessions.location_id` → `Locations.id`.
 - `PlanItems.plan_session_id` → `PlanSessions.id`.
 
-`StrengthSets` is the authoritative record of sets, reps and load. Garmin's rep counting is unreliable, so don't use it for strength work. Leave out `warmup` sets when you add up work. On a one-sided exercise, `side` `both` means those reps on each side.
+`StrengthSets` is the authoritative record of sets, reps and load. Don't use Garmin's rep counts. Leave out `warmup` sets when you add up work. On a one-sided exercise, `side` `both` means those reps on each side.
+
+### Stretches
+
+- They are in `StrengthSets` too, under whatever session they belong to. Tell them apart by `Exercises.stretch_type`, and leave them out of strength volume.
+- A skipped warm-up or cool-down doesn't make a session `partial`. Compare the rows with your plan.
 
 ### Climbs
 
@@ -76,6 +81,12 @@ Write only to `PlanSessions`, `PlanItems`, `HangWorkouts` with `HangWorkoutItems
 - `item_type` `note`: `text` only.
 - Use existing `Exercises.id` values. To add an exercise, append an `Exercises` row with `source` `coach`, an unused id such as `ex-sled-push`, a `name` and a `measure`.
 
+### Stretches in any session
+
+- `Exercises` rows with a `stretch_type` are stretches: `dynamic` (moving) or `static` (held). `muscle_group` says what each is for.
+- Add them to runs, climbs, strength, hangboard, anything: `exercise` items with `part` `warmup` or `cooldown`, `sets`, and `duration_s` or `reps` (per side). The app offers each part as one timed routine.
+- For stretching on its own, plan a `mobility` session.
+
 ### Hangboard workouts
 
 - Set `coach_status` on each `HangWorkouts` row: `preferred`, `ok` or `hold`. With `hold`, the app shows `coach_note` and asks before it starts.
@@ -84,7 +95,7 @@ Write only to `PlanSessions`, `PlanItems`, `HangWorkouts` with `HangWorkoutItems
 ### Changing a plan
 
 - To change a planned session, edit its row and set `updated_at` to the current time. To drop it, set `deleted` TRUE. Never delete rows.
-- Leave rows alone once their `status` is no longer `planned`: Tyler has acted on them.
+- Leave rows alone once their `status` is no longer `planned`.
 
 ### Allowed values
 
@@ -103,6 +114,6 @@ Write only to `PlanSessions`, `PlanItems`, `HangWorkouts` with `HangWorkoutItems
 - `Exercises`: you and the app may both add rows; only the app archives.
 - `HangWorkouts` and `HangWorkoutItems`: you and the app may both add and edit rows.
 - `Settings`, `Locations`, `Templates`, `TemplateItems`: the app only.
-- `README` and `Meta`: written by setup. Don't edit them.
+- `README` and `Meta`: setup only.
 
 The README tab lists every column of every tab with its type, unit and allowed values.

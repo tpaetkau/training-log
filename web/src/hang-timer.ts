@@ -5,11 +5,12 @@ import { HangRun, type Block } from './core/hang-run';
 import type { Hang } from './core/hangs';
 import type { PlanSession } from './core/plan';
 import { timeNow } from './core/clock';
-import { prefs, setPref } from './core/prefs';
+import { prefs } from './core/prefs';
 import { hush, play, wakeSound } from './core/sound';
 import { ulid } from './core/ulid';
 import { stayAwake } from './core/wake';
-import { drafts, go, newSession, say } from './state';
+import { readyPhone } from './ready';
+import { drafts, go, newSession, startPlanned } from './state';
 import { stopTimer } from './timers';
 
 export interface Workout {
@@ -31,19 +32,14 @@ let ticker: ReturnType<typeof setInterval> | undefined;
 export function startWorkout(options: { name: string; protocol: Hang['protocol']; blocks: Block[]; plan?: PlanSession }): void {
   wakeSound(); // inside the tap on Start
   stopTimer();
-  const session = newSession('hangboard', options.plan);
+  const session = options.plan ? startPlanned(options.plan) : newSession('hangboard');
   drafts.edit(session, { title: options.name, start_time: timeNow() });
   const now = Date.now();
   batch(() => {
     beat.value = now;
     workout.value = { session, name: options.name, protocol: options.protocol, run: new HangRun(options.blocks, now), startedAt: now, rows: new Map() };
   });
-  const hinting = !prefs.value.hinted && prefs.value.volume !== 'off';
-  stayAwake(true, () => setTimeout(() => say('This phone may turn its screen off. In the iPhone’s Settings, set Auto-Lock to Never while you train.'), hinting ? 9000 : 0));
-  if (hinting) {
-    setPref({ hinted: true });
-    say('Turn silent mode off to hear the beeps. They play over your music.');
-  }
+  readyPhone();
   clearInterval(ticker);
   ticker = setInterval(tick, 100);
   go(`hang-run/${session}`, true);

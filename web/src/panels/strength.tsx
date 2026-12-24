@@ -2,6 +2,7 @@ import { useRef, useState } from 'preact/hooks';
 import type { AnyRow } from '../../../shared/api';
 import { describeSet, describeSets, groupSets, nextSet, SET_TYPE_LABEL, ungroup, type Exercise, type Group, type StrengthSet } from '../core/sets';
 import { describeItem, plannedSet } from '../core/plan';
+import { DEFAULT_SECONDS, isStretch } from '../core/stretches';
 import { drafts, exercises, lastTime, loadUnit, say, setting, targetsOf, type Session } from '../state';
 import { HelpText, Select, Stepper } from '../ui/fields';
 import { LoadStepper } from '../ui/load';
@@ -30,6 +31,10 @@ function timeSet(session: string, exercise: Exercise, next: StrengthSet, add: (r
   });
 }
 
+const SideSelect = ({ value, onChange }: { value: StrengthSet['side']; onChange: (v: StrengthSet['side']) => void }) => (
+  <Select label="Side" options={{ both: 'Each', left: 'Left', right: 'Right' }} value={value} onChange={onChange} />
+);
+
 export function StrengthPanel({ session, rows, picked }: { session: Session; rows: StrengthSet[]; picked: string[] }) {
   const [picking, setPicking] = useState(false);
   // One card per exercise; the ones picked but not started yet come last.
@@ -39,6 +44,7 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
   const items = targetsOf(session).filter((i) => i.item_type === 'exercise');
   const goal = session.plan_session_id ? 'Plan' : 'Workout';
   const targetOf = (i: number) => items.filter((t) => t.exercise_id === cards[i]!.exerciseId)[Number(keys[i]!.split('/').pop())];
+  const stretchesOnly = cards.length ? cards.every((c) => isStretch(exercises.value.find((e) => e.id === c.exerciseId))) : session.session_type === 'mobility';
   // The card being timed has to stay open: its set is logged when the time is up.
   const holding = running.value?.kind === 'hold';
   // Undo runs later, so it must see the cards as they are then.
@@ -68,12 +74,13 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
 
   return (
     <section>
-      <h2>Exercises</h2>
+      <h2>{stretchesOnly ? 'Stretches' : 'Exercises'}</h2>
       {cards.map((card, i) => {
         const exercise = exercises.value.find((e) => e.id === card.exerciseId);
         const last = lastTime(card.exerciseId, session);
         const target = targetOf(i);
         const isOpen = open === keys[i];
+        const stretch = isStretch(exercise);
         const isLast = !cards[i + 1]?.sets.length;
         return (
           <article class="card" key={keys[i]}>
@@ -92,6 +99,7 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
                   {...(target?.sets ? { total: target.sets } : {})}
                   suggest={() => {
                     const next = nextSet(exercise, card.exerciseId, card.sets, last);
+                    if (stretch && exercise!.measure === 'time') next.duration_s ??= DEFAULT_SECONDS;
                     return target && !card.sets.length ? plannedSet(next, target) : next;
                   }}
                   describe={(s) => describeSet(s, exercise, loadUnit())}
@@ -101,7 +109,7 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
                     return s.reps === null ? 'Enter the reps first.' : null;
                   }}
                   onChange={(sets) => commit(cards.map((c, j) => (j === i ? { ...c, sets } : c)))}
-                  onLog={() => startRest(session.id!, target?.rest_s ?? Number(setting('default_rest_s')))}
+                  onLog={() => startRest(session.id!, target?.rest_s ?? (stretch ? 0 : Number(setting('default_rest_s'))))}
                   {...(exercise?.measure === 'time'
                     ? {
                         extra: (next: StrengthSet, add: (rows: StrengthSet[]) => void) => (
@@ -118,7 +126,7 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
                     : {})}
                   editor={(s, set) => (
                     <>
-                      <div class={exercise?.bodyweight ? 'stack' : 'pair'}>
+                      <div class={exercise?.bodyweight || (stretch && !exercise!.unilateral && s.load_kg === null) ? 'stack' : 'pair'}>
                         {exercise?.measure === 'time' ? (
                           <Stepper label="Seconds" step={5} value={s.duration_s} onChange={(v) => set({ duration_s: v })} />
                         ) : exercise?.measure === 'distance' ? (
@@ -126,9 +134,12 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
                         ) : (
                           <Stepper label="Reps" whole value={s.reps} onChange={(v) => set({ reps: v })} />
                         )}
-                        <LoadStepper kg={s.load_kg} added={!!exercise?.bodyweight} onChange={(kg) => set({ load_kg: kg })} />
+                        {stretch && s.load_kg === null
+                          ? exercise!.unilateral && <SideSelect value={s.side} onChange={(side) => set({ side })} />
+                          : <LoadStepper kg={s.load_kg} added={!!exercise?.bodyweight} onChange={(kg) => set({ load_kg: kg })} />}
                       </div>
-                      <div class={exercise?.unilateral ? 'trio' : 'pair'}>
+                      {/* A stretch has no load, no reps in reserve and no kind. */}
+                      {!(stretch && s.load_kg === null) && <><div class={exercise?.unilateral ? 'trio' : 'pair'}>
                         <Select
                           label="RIR"
                           help={RIR_HELP}
@@ -139,10 +150,10 @@ export function StrengthPanel({ session, rows, picked }: { session: Session; row
                         />
                         <Select label="Kind" options={SET_TYPE_LABEL} value={s.set_type} onChange={(v) => v && set({ set_type: v })} />
                         {exercise?.unilateral && (
-                          <Select label="Side" options={{ both: 'Each', left: 'Left', right: 'Right' }} value={s.side} onChange={(v) => set({ side: v })} />
+                          <SideSelect value={s.side} onChange={(side) => set({ side })} />
                         )}
                       </div>
-                      <HelpText text={RIR_HELP} />
+                      <HelpText text={RIR_HELP} /></>}
                     </>
                   )}
                 />

@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { Exercise, StrengthSet } from '../core/sets';
+import { exerciseFacts, isStretch } from '../core/stretches';
 import { addToLibrary, exercises, history } from '../state';
 import { Choice, TextField, YES_NO } from '../ui/fields';
 
@@ -9,7 +10,8 @@ export const words = (s: string | null) => (s ?? '').toLowerCase().replace(/_/g,
 function recentIds(limit: number): string[] {
   const ids = new Set<string>();
   for (const { children } of history.value) {
-    for (const s of (children.StrengthSets ?? []) as StrengthSet[]) ids.add(s.exercise_id!);
+    // Stretches have a screen of their own. Here they would crowd out the lifts.
+    for (const s of (children.StrengthSets ?? []) as StrengthSet[]) if (!isStretch(exercises.value.find((e) => e.id === s.exercise_id))) ids.add(s.exercise_id!);
     if (ids.size >= limit) break;
   }
   return [...ids].slice(0, limit);
@@ -20,13 +22,13 @@ export function ExercisePicker(props: { onPick: (id: string) => void; onClose: (
   const [adding, setAdding] = useState(false);
   const live = exercises.value.filter((e) => !e.archived).sort((a, b) => a.name!.localeCompare(b.name!));
   const terms = words(query).split(/\s+/).filter(Boolean);
-  const found = live.filter((e) => terms.every((t) => `${words(e.name)} ${words(e.category)} ${words(e.equipment)}`.includes(t)));
+  const found = live.filter((e) => terms.every((t) => `${words(e.name)} ${words(e.category)} ${words(e.equipment)} ${words(exerciseFacts(e))}`.includes(t)));
   const recent = terms.length ? [] : recentIds(8).map((id) => live.find((e) => e.id === id)).filter((e): e is Exercise => !!e);
   const row = (e: Exercise) => (
     <li>
       <button type="button" class="pick" onClick={() => props.onPick(e.id!)}>
         <strong>{e.name}</strong>
-        <span class="facts">{[e.category, e.equipment].filter(Boolean).map((s) => words(s)).join(', ')}</span>
+        <span class="facts">{exerciseFacts(e)}</span>
       </button>
     </li>
   );

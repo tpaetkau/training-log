@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { headersOf, SCHEMA_VERSION, TABS } from '../shared/schema';
 import { ApiError } from '../apps-script/src/api/errors';
 import { FakeSheet, makeApi, SEEDED_AT, TOKEN } from './fake-sheet';
+import { SEED_EXERCISES } from '../shared/seed';
 
 let api: ReturnType<typeof makeApi>;
 beforeEach(() => (api = makeApi()));
@@ -64,7 +65,7 @@ describe('reading', () => {
   it('bootstrap returns settings and the live library', () => {
     api.sheet.put('Exercises', { id: 'ex-old', name: 'Old', measure: 'reps', source: 'coach', deleted: true });
     const data = api.ok('bootstrap', {});
-    expect(data.tabs.Exercises).toHaveLength(73);
+    expect(data.tabs.Exercises).toHaveLength(SEED_EXERCISES.length);
     expect(data.settings.find((s) => s.key === 'load_unit')!.value).toBe('lb');
     expect(data.problems).toEqual([]);
   });

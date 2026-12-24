@@ -8,10 +8,12 @@ export interface Prefs {
   demos: boolean;
   /** The silent-mode hint has been shown. */
   hinted: boolean;
+  /** How long and how often he last held the stretches he picked himself. */
+  stretch: { seconds: number; sets: number };
 }
 
 const store = () => browserStorage('tl:');
-const DEFAULTS: Prefs = { volume: 'high', demos: true, hinted: false };
+const DEFAULTS: Prefs = { volume: 'high', demos: true, hinted: false, stretch: { seconds: 30, sets: 1 } };
 
 export const prefs = signal<Prefs>({ ...DEFAULTS, ...store().get<Partial<Prefs>>('prefs') });
 

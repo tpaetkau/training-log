@@ -23,11 +23,22 @@ scap-pull-up:scapular-pull-ups inverted-row:rings-inverted-row one-arm-db-row:si
 calf-stretch:standing-calf-stretch hamstring-stretch:wall-hamstring-stretch overhead-press:ohp
 db-shoulder-press:dumbbell-shoulder-press dip:dips turkish-get-up:kettlebell-turkish-get-ups
 hollow-hold:hollow-body-hold ab-wheel:ab-wheel-rollout pinch-block:plate-pinch wrist-curl:dumbbell-wrist-curl
-reverse-wrist-curl:db-reverse-wrist-curl pigeon:pigeon-stretch hip-90-90:90-90-switch`;
-/** Ours:theirs:frames. Frames that are much fainter or bolder than their neighbours are left out: they flicker. */
+reverse-wrist-curl:db-reverse-wrist-curl pigeon:pigeon-stretch hip-90-90:90-90-switch
+neck-side-stretch puppy-pose thread-the-needle:thread-the-needle-flow knee-to-chest:knee-to-chest-stretch
+supine-twist:supine-spinal-twist cobra:cobra-stretch side-bend:standing-side-bend-flow
+triceps-stretch:overhead-triceps-stretch lizard-stretch figure-four:bench-figure-4-glute-stretch
+side-lunge-stretch:standing-adductor-stretch leg-swings:leg-swing-front-to-back side-leg-swings:lateral-leg-swing
+downward-dog-pedal shin-stretch:hero-pose`;
+/**
+ * Ours:theirs:frames, in the order shown. Frames that are much fainter or bolder than their neighbours are left
+ * out: they flicker. Stretches run from the start position into the stretch.
+ */
 const GUIDE = `deadlift:deadlift:13 trap-bar-deadlift:trap-bar-deadlift:13 single-leg-rdl:single-leg-romanian-deadlift:123
 eccentric-step-down:step-down:123 hanging-leg-raise:hanging-leg-raise:123 pallof-press:pallof-press:13
-farmer-carry:farmer-carry:13 cat-cow:cat-cow-stretch:123`;
+farmer-carry:farmer-carry:13 cat-cow:cat-cow-stretch:123 cross-body-shoulder-stretch:cross-body-shoulder-stretch:31
+arm-circles:arm-circles:213 doorway-chest-stretch:doorway-chest-stretch:31 childs-pose:childs-pose:31
+hip-flexor-stretch:kneeling-hip-flexor-stretch:13 butterfly-stretch:butterfly-stretch:12
+seated-forward-fold:seated-forward-fold-stretch:32 inchworm:inchworm:23 quad-stretch:standing-quad-stretch:31`;
 
 const frames = {};
 let bytes = 0;

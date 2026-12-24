@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
+import { exerciseFacts } from '../core/stretches';
 import { TYPE_LABEL } from '../labels';
 import { NewExercise, words } from '../panels/exercise-picker';
 import { archive, exercises, go, linesOf, loaded, locations, newWorkout, workouts } from '../state';
@@ -59,8 +60,8 @@ function Workouts() {
 function Exercises() {
   const terms = words(query.value).split(/\s+/).filter(Boolean);
   const items = exercises.value
-    .map((row) => ({ row, facts: [row.category, row.equipment].filter(Boolean).map((s) => words(s)).join(', ') }))
-    .filter(({ row, facts }) => terms.every((t) => `${words(row.name)} ${facts}`.includes(t)));
+    .map((row) => ({ row, facts: exerciseFacts(row) }))
+    .filter(({ row, facts }) => terms.every((t) => `${words(row.name)} ${words(row.category)} ${words(row.equipment)} ${words(facts)}`.includes(t)));
   if (adding.value) {
     return (
       <div class="nested">

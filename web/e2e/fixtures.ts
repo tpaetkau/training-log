@@ -10,13 +10,15 @@ export interface Line {
   mode: 'ok' | 'down' | 'answer lost';
   /** Actions received, in order. */
   log: string[];
+  /** Requests on their way. */
+  open: number;
 }
 
 export const test = base.extend<{ api: ReturnType<typeof makeApi>; line: Line; app: Page }>({
   // Playwright can't intercept requests once a service worker is in charge. offline.spec.ts tests the worker.
   serviceWorkers: 'block',
   api: async ({}, use) => use(makeApi()),
-  line: async ({}, use) => use({ mode: 'ok', log: [] }),
+  line: async ({}, use) => use({ mode: 'ok', log: [], open: 0 }),
   app: async ({ page, api, line }, use) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -26,7 +28,9 @@ export const test = base.extend<{ api: ReturnType<typeof makeApi>; line: Line; a
       line.log.push(JSON.parse(body).action);
       const answer = api.raw(body);
       if (line.mode === 'answer lost') return route.abort();
-      return route.fulfill({ json: answer, headers: { 'Access-Control-Allow-Origin': '*' } });
+      line.open++;
+      await route.fulfill({ json: answer, headers: { 'Access-Control-Allow-Origin': '*' } });
+      line.open--;
     });
     await use(page);
     expect(errors).toEqual([]);
@@ -35,6 +39,17 @@ export const test = base.extend<{ api: ReturnType<typeof makeApi>; line: Line; a
 
 /** The date on the test phone. It runs on this machine's clock. */
 export const phoneToday = () => today();
+
+/**
+ * Move the test's clock on, in steps that let every request finish. One big jump would run into the app's own
+ * 40 s limit while a save is on its way.
+ */
+export async function pass(page: Page, line: Line, ms: number): Promise<void> {
+  for (let left = ms; left > 0; left -= 15000) {
+    await page.clock.runFor(Math.min(left, 15000));
+    await expect.poll(() => line.open).toBe(0);
+  }
+}
 
 /** Its words depend on whether the day has a plan. */
 const logButton = (page: Page) => page.getByRole('button', { name: /^Log (a session|something else)$/ });

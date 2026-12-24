@@ -214,6 +214,68 @@ const DEMOS = {
     const pose = (hands, elbow) => `<g opacity="0.55">${wall}</g>` + floor(466) + front({ s: 0.92, at: [256, 158], hands, elbow });
     return [pose([[158, 146], [354, 146]], [-1, 1]), pose([[192, 38], [320, 38]], [-1, 1])];
   },
+  'hands-behind-back': () => {
+    // From the side: straight arms behind the body, then lifted, with the chest up.
+    const pose = (hand, shoulder, head) =>
+      floor() + side({ shoulder, hip: [262, 246], head, hands: [hand, add(hand, [5, 3])], ankles: [[258, 428], [270, 426]], feet: [0, 0], elbow: [-0.06, -0.06], knee: [-0.12, -0.12] });
+    return [pose([226, 250], [258, 128], 0), pose([176, 222], [264, 130], -8)];
+  },
+  'wrist-flexor-stretch': () => {
+    // A close-up from the side: straight arm, palm away, the other hand draws the fingers back.
+    const pose = (bend, helper) => {
+      const wrist = [300, 262];
+      const palm = add(wrist, polar(-bend, 74));
+      const tips = add(palm, polar(-bend - 6, 86));
+      const thumb = add(add(wrist, polar(-bend, 40)), polar(-bend + 58, 54));
+      const arm = shape([[[[24, 276], wrist], 70], [[wrist, palm], 62], [[palm, tips], 44], [[add(wrist, polar(-bend, 34)), thumb], 24]]);
+      if (!helper) return arm;
+      // The helping hand comes from below, behind the arm, and wraps over the fingers.
+      const grip = add(palm, polar(-bend - 4, 46));
+      const over = add(grip, polar(180 - bend, 46));
+      return shape([[[[214, 496], add(grip, [26, 74])], 52], [[add(grip, [26, 74]), add(grip, [30, 6])], 58]], FAR) + arm + shape([[[add(grip, [34, -8]), over], 26]], FAR) + shape([[[add(grip, [40, 22]), add(over, [8, 30])], 26]], FAR);
+    };
+    return [pose(4, false), pose(78, true)];
+  },
+  'wrist-extensor-stretch': () => {
+    // The same arm, palm down: the other hand presses the back of the hand towards the floor.
+    const pose = (bend, helper) => {
+      const wrist = [296, 214];
+      const palm = add(wrist, polar(bend, 74));
+      const tips = add(palm, polar(bend + 8, 84));
+      const thumb = add(add(wrist, polar(bend, 36)), polar(bend + 52, 52));
+      const arm = shape([[[[24, 228], wrist], 70], [[wrist, palm], 62], [[palm, tips], 44], [[add(wrist, polar(bend, 30)), thumb], 24]]);
+      if (!helper) return arm;
+      // The helping arm passes behind the hand, and its fingers wrap over the back of it.
+      const press = add(palm, [40, 10]);
+      return (
+        shape([[[[120, 500], [286, 420]], 52], [[[286, 420], add(press, [-8, 34])], 58]], FAR) + arm +
+        shape([[[press, add(press, [-34, 18])], 26]], FAR) + shape([[[add(press, [2, 34]), add(press, [-32, 52])], 26]], FAR)
+      );
+    };
+    return [pose(2, false), pose(80, true)];
+  },
+  'soleus-stretch': () => {
+    // Hands on a wall, one foot back with its heel down. Then both knees bend.
+    const wall = 408;
+    const pose = (shoulder, hip, knee) =>
+      floor() + line([[wall, 50], [wall, 440]], ROOM, 5) +
+      side({ shoulder, hip, hands: [[wall - 14, 190], [wall - 14, 178]], ankles: [[176, 426], [272, 426]], feet: [0, 0], elbow: [1, 1], knee: [knee, -1] });
+    return [pose([284, 146], [228, 250], -0.05), pose([288, 166], [228, 273], -1)];
+  },
+  'ankle-circles': () => {
+    // A close-up of one foot, lifted. The dashes show the circle the toes draw.
+    const ankle = [206, 296];
+    const pose = (turn) => {
+      const toes = add(ankle, polar(turn, 150));
+      const heel = add(ankle, polar(turn + 128, 46));
+      return (
+        `<ellipse cx="342" cy="314" rx="52" ry="88" stroke="${PROP}" stroke-width="6" stroke-dasharray="4 15" fill="none"/>` +
+        curve('M368 262L386 284L402 258', PROP, 6) +
+        shape([[[[178, 30], ankle], 78], [[ankle, heel], 58], [[heel, add(ankle, polar(turn, 52))], 60], [[add(ankle, polar(turn, 44)), toes], 48]])
+      );
+    };
+    return [pose(-24), pose(8), pose(40)];
+  },
 };
 
 mkdirSync(out, { recursive: true });

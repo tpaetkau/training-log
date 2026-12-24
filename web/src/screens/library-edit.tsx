@@ -2,10 +2,11 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { AnyRow } from '../../../shared/api';
-import { SESSION_TYPES, type Row } from '../../../shared/schema';
+import { MUSCLE_GROUPS, SESSION_TYPES, type Row } from '../../../shared/schema';
 import type { SaveState } from '../core/drafts';
 import { describeItem } from '../core/plan';
 import type { Exercise } from '../core/sets';
+import { GROUP_LABEL } from '../core/stretches';
 import { asTargets, linesFrom, newLine, renumber, type Workout, type WorkoutLine } from '../core/workouts';
 import { TYPE_LABEL } from '../labels';
 import { ExercisePicker, words } from '../panels/exercise-picker';
@@ -102,6 +103,14 @@ export function ExerciseScreen({ id }: { id: string }) {
         onChange={(v) => v && set({ measure: v })}
       />
       <Choice label="One side at a time?" options={YES_NO} value={row.unilateral ?? false} onChange={(v) => set({ unilateral: !!v })} />
+      <Choice
+        label="Is it a stretch?"
+        hint="Then it shows under Stretch"
+        options={[{ value: 'no', label: 'No' }, { value: 'static', label: 'Held' }, { value: 'dynamic', label: 'Moving' }]}
+        value={row.stretch_type ?? 'no'}
+        onChange={(v) => set(v === 'static' || v === 'dynamic' ? { stretch_type: v } : { stretch_type: null, muscle_group: null })}
+      />
+      {row.stretch_type && <Select label="Muscle group" blank="Not set" options={Object.fromEntries(MUSCLE_GROUPS.map((g) => [g, GROUP_LABEL[g]])) as typeof GROUP_LABEL} value={row.muscle_group ?? null} onChange={(muscle_group) => set({ muscle_group })} />}
       <Choice label="Is body weight the load?" hint="Then the load you enter is added weight, or assistance" options={YES_NO} value={row.bodyweight ?? false} onChange={(v) => set({ bodyweight: !!v })} />
       <Demo exercise={row} />
       <TextField label="Your own video link" value={row.video_url} placeholder="https://… replaces the built-in one" onChange={(v) => set({ video_url: v })} />

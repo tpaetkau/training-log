@@ -3,7 +3,11 @@
  * Tyler can archive anything he doesn't use.
  */
 
+import type { MUSCLE_GROUPS, STRETCH_TYPES } from './schema';
+
 type Measure = 'reps' | 'time' | 'distance';
+type StretchType = (typeof STRETCH_TYPES)[number];
+type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
 
 export interface SeedExercise {
   id: string;
@@ -14,6 +18,9 @@ export interface SeedExercise {
   unilateral: boolean;
   bodyweight: boolean;
   notes: string;
+  /** Both are blank for anything that isn't a stretch. */
+  stretch_type: StretchType | null;
+  muscle_group: MuscleGroup | null;
 }
 
 // [id suffix, name, category, equipment, measure, unilateral, bodyweight, notes]
@@ -89,24 +96,72 @@ const LIST: Tuple[] = [
   ['wrist-roller', 'Wrist roller', 'grip', 'wrist roller', 'reps', F, F],
   ['finger-extension', 'Finger extension (band)', 'grip', 'band', 'reps', F, F],
   ['rice-bucket', 'Rice bucket', 'grip', 'rice bucket', 'time', F, F],
-  // Mobility
-  ['couch-stretch', 'Couch stretch', 'mobility', 'bodyweight', 'time', T, F],
-  ['pigeon', 'Pigeon stretch', 'mobility', 'bodyweight', 'time', T, F],
-  ['hip-90-90', '90/90 hip switch', 'mobility', 'bodyweight', 'reps', F, F],
-  ['frog-stretch', 'Frog stretch', 'mobility', 'bodyweight', 'time', F, F],
-  ['deep-squat-hold', 'Deep squat hold', 'mobility', 'bodyweight', 'time', F, F],
-  ['knee-to-wall', 'Knee-to-wall ankle mobility', 'mobility', 'bodyweight', 'reps', T, F],
-  ['calf-stretch', 'Calf stretch', 'mobility', 'bodyweight', 'time', T, F],
-  ['hamstring-stretch', 'Hamstring stretch', 'mobility', 'bodyweight', 'time', T, F],
-  ['open-book', 'Thoracic open book', 'mobility', 'bodyweight', 'reps', T, F],
-  ['shoulder-dislocate', 'Band shoulder dislocate', 'mobility', 'band', 'reps', F, F],
-  ['cat-cow', 'Cat-cow', 'mobility', 'bodyweight', 'reps', F, F],
-  ['worlds-greatest-stretch', "World's greatest stretch", 'mobility', 'bodyweight', 'reps', T, F],
-  ['wall-slide', 'Wall slide', 'mobility', 'bodyweight', 'reps', F, F],
 ];
 
-export const SEED_EXERCISES: readonly SeedExercise[] = LIST.map(
-  ([slug, name, category, equipment, measure, unilateral, bodyweight, notes]) => ({
+// [id suffix, name, muscle group, type, one side at a time, measure, equipment]
+type StretchTuple = [string, string, MuscleGroup, StretchType, boolean, Measure?, string?];
+
+/** Stretches, from head to toe. Ids stay as they are: logs and plans point to them. */
+const STRETCHES: StretchTuple[] = [
+  ['neck-side-stretch', 'Neck side stretch', 'neck', 'static', T],
+  ['cross-body-shoulder-stretch', 'Cross-body shoulder stretch', 'shoulders', 'static', T],
+  ['arm-circles', 'Arm circles', 'shoulders', 'dynamic', F],
+  ['shoulder-dislocate', 'Band shoulder dislocate', 'shoulders', 'dynamic', F, 'reps', 'band'],
+  ['wall-slide', 'Wall slide', 'shoulders', 'dynamic', F, 'reps'],
+  ['doorway-chest-stretch', 'Doorway chest stretch', 'chest', 'static', F, 'time', 'doorway'],
+  ['thread-the-needle', 'Thread the needle', 'upper_back', 'static', T],
+  ['open-book', 'Thoracic open book', 'upper_back', 'dynamic', T, 'reps'],
+  ['puppy-pose', 'Puppy pose', 'lats', 'static', F],
+  ['childs-pose', "Child's pose", 'lower_back', 'static', F],
+  ['knee-to-chest', 'Knee to chest', 'lower_back', 'static', T],
+  ['supine-twist', 'Lying spinal twist', 'lower_back', 'static', T],
+  ['cat-cow', 'Cat-cow', 'lower_back', 'dynamic', F, 'reps'],
+  ['cobra', 'Cobra stretch', 'abs', 'static', F],
+  ['side-bend', 'Standing side bend', 'abs', 'static', T],
+  ['triceps-stretch', 'Overhead triceps stretch', 'arms', 'static', T],
+  ['hands-behind-back', 'Hands-behind-back stretch', 'arms', 'static', F],
+  ['wrist-flexor-stretch', 'Wrist flexor stretch', 'forearms', 'static', T],
+  ['wrist-extensor-stretch', 'Wrist extensor stretch', 'forearms', 'static', T],
+  ['hip-flexor-stretch', 'Half-kneeling hip flexor stretch', 'hip_flexors', 'static', T],
+  ['lizard-stretch', 'Lizard stretch', 'hip_flexors', 'static', T],
+  ['figure-four', 'Seated figure four', 'glutes', 'static', T, 'time', 'bench'],
+  ['pigeon', 'Pigeon stretch', 'glutes', 'static', T],
+  ['hip-90-90', '90/90 hip switch', 'glutes', 'dynamic', F, 'reps'],
+  ['butterfly-stretch', 'Butterfly stretch', 'adductors', 'static', F],
+  ['frog-stretch', 'Frog stretch', 'adductors', 'static', F],
+  ['deep-squat-hold', 'Deep squat hold', 'adductors', 'static', F],
+  ['side-lunge-stretch', 'Side lunge stretch', 'adductors', 'static', T],
+  ['side-leg-swings', 'Leg swings, side to side', 'adductors', 'dynamic', T],
+  ['quad-stretch', 'Standing quad stretch', 'quads', 'static', T],
+  ['couch-stretch', 'Couch stretch', 'quads', 'static', T],
+  ['hamstring-stretch', 'Hamstring stretch', 'hamstrings', 'static', T],
+  ['seated-forward-fold', 'Seated forward fold', 'hamstrings', 'static', F],
+  ['leg-swings', 'Leg swings, front to back', 'hamstrings', 'dynamic', T],
+  ['inchworm', 'Inchworm', 'hamstrings', 'dynamic', F],
+  ['calf-stretch', 'Calf stretch', 'calves', 'static', T],
+  ['soleus-stretch', 'Bent-knee calf stretch', 'calves', 'static', T],
+  ['knee-to-wall', 'Knee-to-wall ankle mobility', 'calves', 'dynamic', T, 'reps'],
+  ['downward-dog-pedal', 'Downward dog, pedalling', 'calves', 'dynamic', F],
+  ['shin-stretch', 'Kneeling shin stretch', 'shins', 'static', F],
+  ['ankle-circles', 'Ankle circles', 'shins', 'dynamic', T],
+  ['worlds-greatest-stretch', "World's greatest stretch", 'full_body', 'dynamic', T, 'reps'],
+];
+
+export const SEED_STRETCHES: readonly SeedExercise[] = STRETCHES.map(([slug, name, muscle_group, stretch_type, unilateral, measure, equipment]) => ({
+  id: `ex-${slug}`,
+  name,
+  category: 'mobility',
+  equipment: equipment ?? 'bodyweight',
+  measure: measure ?? 'time',
+  unilateral,
+  bodyweight: false,
+  notes: '',
+  stretch_type,
+  muscle_group,
+}));
+
+export const SEED_EXERCISES: readonly SeedExercise[] = [
+  ...LIST.map(([slug, name, category, equipment, measure, unilateral, bodyweight, notes]) => ({
     id: `ex-${slug}`,
     name,
     category,
@@ -115,5 +170,8 @@ export const SEED_EXERCISES: readonly SeedExercise[] = LIST.map(
     unilateral,
     bodyweight,
     notes: notes ?? '',
-  }),
-);
+    stretch_type: null,
+    muscle_group: null,
+  })),
+  ...SEED_STRETCHES,
+];

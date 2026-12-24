@@ -7,10 +7,11 @@ import { DISCIPLINE_LABEL, type Climb } from '../core/climbs';
 import {
   addLap, addTry, endingsFor, fromProject, gradeWindow, newClimb, projectsAt, resultsFor, setResult, summarizeGym, YDS_NUMBERS, type Project, type RopeOrBoulder,
 } from '../core/gym';
-import { describeItem, itemTabs, plannedClimb, unfinished } from '../core/plan';
+import { describeItem, itemTabs, missingWork, plannedClimb } from '../core/plan';
+import { isStretch } from '../core/stretches';
 import { ulid } from '../core/ulid';
 import {
-  bouldersAt, changePlace, deleteSession, dismissed, dismissProject, drafts, finishPlanned, go, goBack, history, itemsOf, leaveSession, live, loaded, locations,
+  bouldersAt, changePlace, deleteSession, dismissed, dismissProject, drafts, exercises, finishPlanned, go, goBack, history, itemsOf, leaveSession, live, loaded, locations,
   openDraft, plan, sessions, setBoulders, setLive, setting, useDraft, visit, type Session,
 } from '../state';
 import { Choice, Field, NumberField, scale, TextField } from '../ui/fields';
@@ -20,6 +21,7 @@ import { ProblemCard } from '../ui/problem';
 import { FormTop } from '../ui/shell';
 import { PainFields } from './checkin';
 import { LoadDetails } from './session';
+import { Stretching } from './stretch';
 
 const DISCIPLINES: Array<{ value: RopeOrBoulder; label: string }> = [
   { value: 'lead', label: 'Lead' },
@@ -89,11 +91,12 @@ export function GymScreen({ id }: { id: string }) {
   const here = past.map((h) => ({ date: h.session.date!, climbs: h.children.ClimbEntries as Climb[] }));
   const projects = row.location_id ? projectsAt(here, today(), dismissed.value, climbs) : [];
   const planned = plan.value.find((p) => p.id === row.plan_session_id);
-  const others = itemTabs(itemsOf(row.plan_session_id)).some((t) => t !== 'ClimbEntries');
+  // The stretches are right here, so they are no reason to come back.
+  const others = itemTabs(itemsOf(row.plan_session_id).filter((i) => !isStretch(exercises.value.find((e) => e.id === i.exercise_id)))).some((t) => t !== 'ClimbEntries');
 
   const finish = () => {
     if (drafts.get(id)!.rev === 0) drafts.edit(id, {});
-    finishPlanned(id, unfinished(itemsOf(row.plan_session_id), draft.children ?? {}).length > 0);
+    finishPlanned(id, missingWork(itemsOf(row.plan_session_id), draft.children ?? {}).length > 0);
     finished.current = true;
     setLive(null);
     goBack();
@@ -139,6 +142,7 @@ export function GymScreen({ id }: { id: string }) {
             <div class="stack"><PlanFacts plan={planned} /></div>
           </details>
         )}
+        <Stretching session={row} parts={['warmup', 'main']} />
         {!started && (
           <>
             <button type="button" class="primary" onClick={() => set(start())}>Start</button>
@@ -190,6 +194,7 @@ export function GymScreen({ id }: { id: string }) {
             )}
             {projects.length > 0 && <Projects list={projects} onAdd={(p) => add(fromProject(p, wall, climbs.length + 1))} />}
             {climbs.length > 0 && <Summary climbs={climbs} place={row.location_id} />}
+            <Stretching session={row} parts={['cooldown']} add />
             {others && <p class="hint">The plan also has other work. After you finish here, open this session again to log it.</p>}
           </>
         )}

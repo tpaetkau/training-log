@@ -11,7 +11,7 @@
  * New columns go at the right-hand end of a tab, after `deleted`, never in the middle.
  */
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 export const TIMEZONE = 'America/Vancouver';
 
 // ---------------------------------------------------------------------------
@@ -86,6 +86,29 @@ export const SESSION_TYPES = [
 
 export const PLAN_STATUSES = ['planned', 'done', 'partial', 'skipped', 'not_chosen', 'moved'] as const;
 export const PLAN_ITEM_TYPES = ['exercise', 'hang', 'climb', 'interval', 'note'] as const;
+export const PLAN_PARTS = ['warmup', 'main', 'cooldown'] as const;
+/** static: held still. dynamic: moving. */
+export const STRETCH_TYPES = ['static', 'dynamic'] as const;
+/** What a stretch is for, from head to toe. */
+export const MUSCLE_GROUPS = [
+  'neck',
+  'shoulders',
+  'chest',
+  'upper_back',
+  'lats',
+  'lower_back',
+  'abs',
+  'arms',
+  'forearms',
+  'hip_flexors',
+  'glutes',
+  'adductors',
+  'quads',
+  'hamstrings',
+  'calves',
+  'shins',
+  'full_body',
+] as const;
 export const EXERCISE_MEASURES = ['reps', 'time', 'distance'] as const;
 export const EXERCISE_SOURCES = ['seed', 'tyler', 'coach'] as const;
 export const LOCATION_TYPES = ['gym', 'climbing_gym', 'crag', 'trail', 'stairwell', 'home', 'other'] as const;
@@ -271,7 +294,7 @@ export const TABS = [
     name: 'Exercises',
     kind: 'table',
     writer: 'both',
-    description: 'Exercise library for strength sessions and plans. Both the app and the coach may add rows; only the app archives.',
+    description: 'Library of exercises and stretches.',
     columns: [
       idCol('Unique id. Seed and coach rows use readable ids such as ex-back-squat; the app uses ULIDs.'),
       { name: 'name', type: 'text', required: true, description: 'Exercise name as Tyler sees it.' },
@@ -302,6 +325,13 @@ export const TABS = [
       UPDATED_AT,
       DELETED,
       { name: 'video_url', type: 'text', description: 'A video that shows the exercise. Overrides the link built into the app.' },
+      {
+        name: 'stretch_type',
+        type: 'enum',
+        values: STRETCH_TYPES,
+        description: 'Marks a stretch: static is held still, dynamic is moving. Blank for every other exercise.',
+      },
+      { name: 'muscle_group', type: 'enum', values: MUSCLE_GROUPS, description: 'What a stretch is mainly for. Blank for other exercises.' },
     ],
   },
   {
@@ -365,7 +395,7 @@ export const TABS = [
     name: 'HangWorkouts',
     kind: 'table',
     writer: 'both',
-    description: 'Saved hangboard workouts for the timer. The app and the coach may add and edit them; nobody deletes rows.',
+    description: 'Saved hangboard workouts for the timer.',
     columns: [
       idCol('Unique id. Seed and coach rows use readable ids such as hw-max-hangs; the app uses ULIDs.'),
       { name: 'name', type: 'text', required: true, description: 'Workout name.' },
@@ -419,7 +449,7 @@ export const TABS = [
     writer: 'coach',
     appWritable: ['status', 'session_id', 'status_note', 'updated_at'],
     description:
-      'The plan: one row per planned session, written by the coach. The app changes only status, session_id, status_note and updated_at.',
+      'The plan: one row per planned session.',
     columns: [
       idCol('Unique id in the form plan-YYYYMMDD-N, where YYYYMMDD is week_start and N numbers the sessions in that week.'),
       { name: 'week_start', type: 'date', required: true, description: 'Monday of the plan week, YYYY-MM-DD.' },
@@ -466,7 +496,7 @@ export const TABS = [
     name: 'PlanItems',
     kind: 'table',
     writer: 'coach',
-    description: 'Prescribed sets, hangs, climbs, intervals and notes within a planned session. Coach writes only.',
+    description: 'Prescribed sets, hangs, climbs, intervals and notes within a planned session.',
     columns: [
       idCol('Unique id in the form <plan_session_id>-N, e.g. plan-20261214-1-3.'),
       { name: 'plan_session_id', type: 'ref', ref: 'PlanSessions', required: true, description: 'PlanSessions.id.' },
@@ -496,6 +526,12 @@ export const TABS = [
         type: 'ref',
         ref: 'HangWorkouts',
         description: 'HangWorkouts.id, to prescribe a whole saved hangboard workout in one row.',
+      },
+      {
+        name: 'part',
+        type: 'enum',
+        values: PLAN_PARTS,
+        description: 'When in the session: warmup, main or cooldown. Blank means main. The app offers the stretches of each part with a timer.',
       },
     ],
   },
@@ -540,7 +576,7 @@ export const TABS = [
     name: 'StrengthSets',
     kind: 'table',
     writer: 'app',
-    description: 'Every strength set. The authoritative record of sets, reps and load (Garmin rep counts are unreliable).',
+    description: 'Every strength set and stretch, in any session. The authoritative record of sets, reps and load.',
     columns: [
       APP_ID,
       SESSION_ID,

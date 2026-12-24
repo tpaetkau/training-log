@@ -16,7 +16,7 @@ export function videoFor(exercise: Pick<Exercise, 'id' | 'name' | 'video_url'>):
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-function Poses({ pictures, name, playing }: { pictures: Pictures; name: string; playing: boolean }) {
+export function Poses({ pictures, name, playing }: { pictures: Pictures; name: string; playing: boolean }) {
   const loop = loopOf(pictures.files.length);
   const [step, setStep] = useState(0);
   useEffect(() => {
@@ -58,19 +58,26 @@ export function Demo({ exercise }: { exercise: Exercise }) {
         <button type="button" onClick={() => setLarge(true)}>Larger</button>
       </div>
       {pictures.caption && <p class="hint caption">{pictures.caption}</p>}
-      {large && (
-        <div class="sheet demo-large" role="dialog" aria-modal="true" aria-label={exercise.name!}>
-          <header class="top">
-            <h1>{exercise.name}</h1>
-            <button type="button" class="quiet" onClick={() => setLarge(false)}>Close</button>
-          </header>
-          <main>
-            <Poses pictures={pictures} name={exercise.name!} playing />
-            {pictures.caption && <p class="hint">{pictures.caption}</p>}
-            {video}
-          </main>
-        </div>
-      )}
+      {large && <DemoSheet exercise={exercise} onClose={() => setLarge(false)} />}
+    </div>
+  );
+}
+
+/** The pictures over the whole screen, with the video. */
+export function DemoSheet({ exercise, text, onClose }: { exercise: Exercise; text?: string | null; onClose: () => void }) {
+  const pictures = DEMOS.get(exercise.id!);
+  return (
+    <div class="sheet demo-large" role="dialog" aria-modal="true" aria-label={exercise.name!}>
+      <header class="top">
+        <h1>{exercise.name}</h1>
+        <button type="button" class="quiet" onClick={onClose}>Close</button>
+      </header>
+      <main>
+        {pictures && <Poses pictures={pictures} name={exercise.name!} playing />}
+        {pictures?.caption && <p class="hint">{pictures.caption}</p>}
+        {text && <p>{text}</p>}
+        <a class="button" href={videoFor(exercise)} target="_blank" rel="noreferrer">Watch video</a>
+      </main>
     </div>
   );
 }

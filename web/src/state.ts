@@ -13,8 +13,9 @@ import { earned, itemTabs, NOT_DONE, onlyCoachChanged, type PlanChange, type Pla
 import type { Climb } from './core/climbs';
 import { firstLegs, isEndurance, stairVert, sumOf, syncLegs, type Leg } from './core/legs';
 import { blankRow, fillRow, mergeRows, newestFirst, savedAround, slimRow, upsertRow } from './core/rows';
-import { groupSets, type StrengthSet } from './core/sets';
+import { groupSets, type Exercise, type StrengthSet } from './core/sets';
 import { asTargets, byOrder, type Workout, type WorkoutLine } from './core/workouts';
+import { onlyStretches, stretchesLeft, type Line, type Part } from './core/stretches';
 import type { KeyValue } from './core/storage';
 import { ulid } from './core/ulid';
 import type { SessionType } from './labels';
@@ -340,7 +341,7 @@ export async function fetchChildren(row: Session): Promise<void> {
 
 /** The loggers a session type shows. */
 export function tabsFor(type: SessionType): SessionChildTab[] {
-  if (type === 'strength') return ['StrengthSets'];
+  if (type === 'strength' || type === 'mobility') return ['StrengthSets'];
   if (type === 'climb_indoor' || type === 'climb_outdoor') return ['ClimbEntries'];
   if (type === 'hangboard') return ['HangSets'];
   if (type === 'stairs' || isEndurance(type)) return ['EnduranceLegs'];
@@ -626,15 +627,47 @@ export function setPlan(id: string, change: PlanChange): void {
   drafts.close(id);
 }
 
+const findExercise = (id: string): Exercise | undefined => exercises.value.find((e) => e.id === id);
+
+/** The rows of a session as this phone has them now, its draft first. */
+const rowsNow = (s: Session): Children => drafts.get(s.id!)?.children ?? childrenOf(s) ?? {};
+
+/** He has warmed up for a planned session, but the session itself has yet to begin. */
+function onlyWarm(p: PlanSession, s: Session): boolean {
+  const { StrengthSets = [], ClimbEntries = [], HangSets = [], EnduranceLegs = [] } = rowsNow(s);
+  const begun = s.duration_min !== null || live.value?.id === s.id || ClimbEntries.length + HangSets.length > 0 || EnduranceLegs.some((l) => (l.duration_min ?? l.distance_km ?? l.floors ?? null) !== null);
+  return p.status === 'planned' && !begun && onlyStretches(StrengthSets as StrengthSet[], findExercise);
+}
+
+/** A session for a plan row, open and ready: a new one, or the one that only has its warm-up so far. */
+export function startPlanned(p: PlanSession): string {
+  const started = sessionFor(p);
+  if (!started || !onlyWarm(p, started)) return newSession(p.session_type!, p);
+  openDraft(started);
+  return started.id!;
+}
+
 /** Open the session for a plan row: the one already started, or a new one filled in from the plan. */
 export function logPlanned(p: PlanSession): void {
   const started = sessionFor(p);
+  if (started && !onlyWarm(p, started)) return openLogged(started);
   // A gym session planned for today is most likely about to start.
-  if (!started && p.session_type === 'climb_indoor' && p.date === today()) return startGym(p);
-  if (started) return openLogged(started);
-  // A planned hangboard session runs on the timer; its preview offers the form too.
+  if (p.session_type === 'climb_indoor' && p.date === today()) return startGym(p);
+  // A planned hangboard session runs on the timer, and so do stretches. The preview offers the form too.
   if (p.session_type === 'hangboard' && itemsOf(p.id).some((i) => i.item_type === 'hang')) return go(`hang-plan/${p.id}`);
-  go(`session/${newSession(p.session_type!, p)}`);
+  if (p.session_type === 'mobility' && !started && stretchesToDo(p).length) return go(`stretch/${p.id}/all`);
+  go(`session/${startPlanned(p)}`);
+}
+
+/** The stretches a plan row still asks for, by part of the session. */
+export function stretchesToDo(p: PlanSession): Array<{ part: Part; line: Line }> {
+  const s = sessionFor(p);
+  return stretchesLeft(itemsOf(p.id), s ? ((rowsNow(s).StrengthSets ?? []) as StrengthSet[]) : [], findExercise);
+}
+
+/** The same for an open session, which may also come from a saved workout. */
+export function stretchesOpen(s: Session): Array<{ part: Part; line: Line }> {
+  return stretchesLeft(targetsOf(s), (rowsNow(s).StrengthSets ?? []) as StrengthSet[], findExercise);
 }
 
 // ---------------------------------------------------------------------------
@@ -660,8 +693,9 @@ const lastGym = (): string | null => sessions.value.find((s) => s.session_type =
 
 export function startGym(p?: PlanSession): void {
   const gym = lastGym();
-  const id = newSession('climb_indoor', p);
-  if (gym) drafts.get(id)!.row.location_id = gym; // a suggestion, not an edit yet
+  const id = p ? startPlanned(p) : newSession('climb_indoor');
+  const { row } = drafts.get(id)!;
+  if (gym) row.location_id ??= gym; // a suggestion, not an edit yet
   setLive({ id, startedAt: null });
   go(`gym/${id}`);
 }

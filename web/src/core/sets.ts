@@ -37,6 +37,9 @@ export function ungroup(groups: readonly Group[]): StrengthSet[] {
 }
 
 function amount(set: StrengthSet, exercise: Exercise | undefined): string {
+  // A coach may ask for seconds where reps are usual, and the other way round.
+  if (set.duration_s !== null && set.reps === null && exercise?.measure === 'reps') return `${set.duration_s} s`;
+  if (set.reps !== null && set.duration_s === null && exercise?.measure === 'time') return `${set.reps} reps`;
   if (exercise?.measure === 'time') return set.duration_s === null ? '? s' : `${set.duration_s} s`;
   if (exercise?.measure === 'distance') return set.distance_m === null ? '? m' : `${set.distance_m} m`;
   return set.reps === null ? '?' : String(set.reps);

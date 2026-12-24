@@ -5,13 +5,13 @@ import { V1_COLUMNS } from './schema-v1';
 const tabs = TABS as readonly TabDef[];
 
 /**
- * The column lists in SPEC.md 5.2 and its addendum 1, copied verbatim. This is the coach contract:
+ * The column lists in SPEC.md 5.2 and its addendum 1, copied verbatim, plus version 3 (stretches). This is the coach contract:
  * if this test fails, either the schema drifted by accident or the spec changed
  * (then follow SPEC.md 5.4 and update this list too).
  */
 const SPEC_COLUMNS: Record<string, string> = {
   Exercises:
-    'id, name, category, equipment, measure, unilateral, bodyweight, notes, source, archived, created_at, updated_at, deleted, video_url',
+    'id, name, category, equipment, measure, unilateral, bodyweight, notes, source, archived, created_at, updated_at, deleted, video_url, stretch_type, muscle_group',
   Locations: 'id, name, type, wall_height_m, floor_height_m, floors, notes, archived, created_at, updated_at, deleted, boulder_grades',
   Templates: 'id, name, session_type, notes, archived, created_at, updated_at, deleted',
   TemplateItems:
@@ -23,7 +23,7 @@ const SPEC_COLUMNS: Record<string, string> = {
   PlanSessions:
     'id, week_start, date, order, session_type, title, purpose, garmin_profile, vo2max_rec, target_duration_min, target_distance_km, target_vert_m, hr_ceiling_bpm, intensity, option_group, option_label, details, coach_notes, status, session_id, status_note, created_at, updated_at, deleted',
   PlanItems:
-    'id, plan_session_id, order, item_type, exercise_id, sets, reps, load_kg, rir_target, duration_s, rest_s, edge_mm, grip, grade_target, laps, text, created_at, updated_at, deleted, hold_no, fingers, feet_on, set_rest_s, hang_workout_id',
+    'id, plan_session_id, order, item_type, exercise_id, sets, reps, load_kg, rir_target, duration_s, rest_s, edge_mm, grip, grade_target, laps, text, created_at, updated_at, deleted, hold_no, fingers, feet_on, set_rest_s, hang_workout_id, part',
   Sessions:
     'id, date, start_time, duration_min, session_type, title, plan_session_id, location_id, rpe, feel, no_watch, distance_km, vert_m, pain, pain_area, pain_score, fuel_carbs_g, fuel_fluid_ml, fuel_notes, conditions, notes, source, created_at, updated_at, deleted',
   StrengthSets:
@@ -49,6 +49,9 @@ const SPEC_ENUMS: Array<[string, string, string]> = [
   ['Locations', 'type', 'gym|climbing_gym|crag|trail|stairwell|home|other'],
   ['PlanSessions', 'status', 'planned|done|partial|skipped|not_chosen|moved'],
   ['PlanItems', 'item_type', 'exercise|hang|climb|interval|note'],
+  ['PlanItems', 'part', 'warmup|main|cooldown'],
+  ['Exercises', 'stretch_type', 'static|dynamic'],
+  ['Exercises', 'muscle_group', 'neck|shoulders|chest|upper_back|lats|lower_back|abs|arms|forearms|hip_flexors|glutes|adductors|quads|hamstrings|calves|shins|full_body'],
   ['Sessions', 'source', 'app|import'],
   [
     'Sessions',

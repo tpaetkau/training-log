@@ -1,10 +1,10 @@
 /** The one timer that can run: a rest or a timed set. Drives the countdown, the beeps and the screen lock. */
 import { batch, signal } from '@preact/signals';
-import { prefs, setPref } from './core/prefs';
+import { prefs } from './core/prefs';
 import { hush, play, wakeSound } from './core/sound';
 import { Countdown, holdPhases } from './core/timer';
 import { stayAwake } from './core/wake';
-import { say } from './state';
+import { readyPhone } from './ready';
 
 export interface Running {
   kind: 'rest' | 'hold';
@@ -38,13 +38,7 @@ function begin(r: Running, ended: typeof onEnd): void {
   });
   clearInterval(ticker);
   ticker = setInterval(tick, TICK_MS);
-  const hinting = !prefs.value.hinted && prefs.value.volume !== 'off';
-  // Not at the same time as the other hint, or he would only see one of them.
-  stayAwake(true, () => setTimeout(() => say('This phone may turn its screen off. In the iPhone’s Settings, set Auto-Lock to Never while you train.'), hinting ? 9000 : 0));
-  if (hinting) {
-    setPref({ hinted: true });
-    say('Turn silent mode off to hear the beeps. They play over your music.');
-  }
+  readyPhone();
   tick();
 }
 

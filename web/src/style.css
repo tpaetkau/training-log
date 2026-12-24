@@ -323,6 +323,31 @@ a { color: var(--accent); }
 .hang-ask { display: grid; gap: 14px; margin: auto; padding: 20px; max-width: 420px; }
 .hang-ask button { min-height: 72px; border-color: currentColor; background: none; color: inherit; font-size: 20px; }
 
+/* Stretching */
+h4 { margin: 0 0 4px; color: var(--soft); font-size: 15px; font-weight: 600; }
+.part { display: grid; gap: 2px; min-height: 56px; padding: 8px 14px; border-color: var(--accent); text-align: left; }
+.part strong { color: var(--accent); }
+.part .facts { font-weight: 400; }
+.buttons.three { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.buttons.three button { padding-inline: 6px; }
+.stretch-row .pick { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 76px; }
+.stretch-row .pick > span:last-child { display: grid; min-width: 0; }
+.stretch-row img { flex: none; width: 60px; height: 60px; border-radius: 10px; object-fit: contain; background: #dceffb; }
+.stretch-row img.drawn { background: #16211e; }
+.stretch-row [aria-pressed='true'] { background: var(--tint); }
+.tick { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--edge); border-radius: 50%; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+[aria-pressed='true'] > .tick { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.cue { padding: 0 14px 12px; }
+.stretch-run .hang-face { justify-content: center; gap: min(1.6vh, 12px); }
+.stretch-name { font-size: 26px; font-weight: 700; line-height: 1.15; text-wrap: balance; }
+.stretch-side { padding: 2px 14px; border: 2px solid currentColor; border-radius: 999px; font-size: 20px; font-weight: 700; }
+.stretch-picture { position: relative; flex: 0 1 300px; min-height: 120px; aspect-ratio: 1; overflow: hidden; border-radius: 20px; }
+.stretch-clock { display: flex; align-items: baseline; justify-content: center; gap: 14px; }
+.stretch-run .hang-word { font-size: 28px; }
+.stretch-run .hang-digits { font-size: min(26vw, 15vh); }
+.stretch-cue { max-width: 34ch; font-size: 18px; line-height: 1.35; font-weight: 500; }
+.hang-controls .stretch-next { min-height: 72px; border-width: 3px; font-size: 24px; }
+
 /* Progress */
 .chart { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--card); }
 .chart h3 { margin: 0; font-size: 17px; line-height: 1.3; }

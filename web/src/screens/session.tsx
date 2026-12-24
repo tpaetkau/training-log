@@ -5,7 +5,7 @@ import { timeNow } from '../core/clock';
 import type { Climb } from '../core/climbs';
 import type { Hang } from '../core/hangs';
 import { isEndurance, type Leg } from '../core/legs';
-import { unfinished } from '../core/plan';
+import { missingWork } from '../core/plan';
 import type { StrengthSet } from '../core/sets';
 import { TYPE_LABEL } from '../labels';
 import { ClimbingPanel } from '../panels/climbing';
@@ -24,6 +24,7 @@ import { ProblemCard } from '../ui/problem';
 import { FormTop } from '../ui/shell';
 import { linesFrom } from '../core/workouts';
 import { PainFields } from './checkin';
+import { Stretching } from './stretch';
 
 export function SessionScreen({ id }: { id: string }) {
   const { draft, state, problem, storageFull } = useDraft(id);
@@ -64,7 +65,7 @@ export function SessionScreen({ id }: { id: string }) {
 
   const planned = plan.value.find((p) => p.id === row.plan_session_id);
   // Until Tyler says otherwise, go by what he logged, so the coach never reads "done" for half a session.
-  const missing = planned && children ? unfinished(itemsOf(planned.id), children) : [];
+  const missing = planned && children ? missingWork(itemsOf(planned.id), children) : [];
   // A partly done session that he completes now becomes done. One he called partial himself stays so.
   if (missing.length) wasShort.current = true;
   const partly = (draft.extra?.partly as boolean | undefined) ?? (missing.length ? planned!.status === 'planned' || planned!.status === 'partial' : planned?.status === 'partial' && !wasShort.current);
@@ -107,12 +108,15 @@ export function SessionScreen({ id }: { id: string }) {
         </div>
         <PlaceField type={type} value={row.location_id} onChange={(place) => changePlace(id, place)} />
 
+        <Stretching session={row} parts={['warmup', 'main']} />
         {!children && wantedTabs(row).length > 0 && <LoadDetails row={row} />}
         {children?.StrengthSets && <StrengthPanel session={row} rows={children.StrengthSets as StrengthSet[]} picked={(draft.extra?.picked as string[] | undefined) ?? []} />}
         {!!children?.StrengthSets?.length && <SaveAsWorkout session={row} sets={children.StrengthSets as StrengthSet[]} />}
         {children?.ClimbEntries && <ClimbingPanel session={row} rows={children.ClimbEntries as Climb[]} />}
         {children?.HangSets && <HangboardPanel session={row} rows={children.HangSets as Hang[]} />}
         {legs && type === 'stairs' && <StairsPanel session={row} rows={legs} />}
+
+        <Stretching session={row} parts={['cooldown']} add />
 
         <h2 class="divider">The whole session</h2>
         {planned && (

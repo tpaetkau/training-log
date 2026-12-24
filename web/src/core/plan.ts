@@ -60,10 +60,11 @@ export function describeItem(item: PlanItem, exercise: Exercise | undefined, uni
   const count = item.item_type === 'interval' ? (item.sets ?? item.reps) : item.sets;
   const work = [count === null ? null : each ? `${count} x ${each}` : `${count} ${count === 1 ? 'set' : 'sets'}`, count === null ? each : null].filter(Boolean).join('');
   const hold = [item.edge_mm === null ? null : `${item.edge_mm} mm`, item.grip ? GRIP_LABEL[item.grip].toLowerCase() : null].filter(Boolean).join(' ');
+  const sides = work && exercise?.stretch_type && exercise.unilateral ? ' each side' : '';
   return [
     item.item_type === 'climb' ? item.grade_target : null,
     item.item_type === 'climb' && item.laps !== null ? `${item.laps} ${item.laps === 1 ? 'lap' : 'laps'}` : null,
-    (work + (load === null ? '' : ` @ ${signed && load > 0 ? '+' : ''}${load} ${unit}`)).trim() || null,
+    (work + sides + (load === null ? '' : ` @ ${signed && load > 0 ? '+' : ''}${load} ${unit}`)).trim() || null,
     hold || null,
     item.rir_target === null ? null : `RIR ${item.rir_target}`,
     item.rest_s === null ? null : `rest ${minutes(item.rest_s)}`,
@@ -130,6 +131,13 @@ export function unfinished(items: readonly PlanItem[], children: Children): Plan
     return now < 0;
   });
 }
+
+/**
+ * The same, for the question whether a session was done or only partly. Warm-up and cool-down are left out:
+ * a run without its stretches is still the run the coach planned, and the rows show which ones he did.
+ */
+export const missingWork = (items: readonly PlanItem[], children: Children): PlanItem[] =>
+  unfinished(items, children).filter((i) => i.part !== 'warmup' && i.part !== 'cooldown');
 
 export const NOT_DONE: PlanChange = { status: 'planned', session_id: null, status_note: null };
 
