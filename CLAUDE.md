@@ -187,7 +187,7 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - [x] M5 Library: exercises, places and saved workouts, with archive, delete and undo; start a session from a workout, or save one as a workout.
 - [x] Addendum 1, steps A to C: schema version 2, countdowns, exercise demos. Published, the real Sheet is at version 2, and Tyler's iPhone test passed (Dec 23, 2026). He can still check `private/demo-review.html`; remove any drawing or video he rejects.
 - [x] Addendum 1, steps D and E: gym climbing screen, hangboard timer. Tyler's iPhone test passed (Dec 23, 2026).
-- [ ] Stretches, body scans, meditation (schema versions 3 and 4, published together). Next: Tyler copies the real Sheet and runs setup, then deploy the API, then merge. Then his iPhone test.
+- [ ] Stretches, body scans, meditation. Published, and the real Sheet is at version 4 (Dec 24, 2026). Waiting for Tyler's iPhone test: the voice, and whether it goes on when the phone is locked.
 - [ ] The coach. Tyler wants one update at the end, as a clean new version of the project instructions, once his changes are in (Dec 24, 2026). Until then don't hand him pieces to paste.
 - [ ] M6 Progress and export. Published (Dec 23, 2026). Waiting for Tyler's iPhone test. The import was dropped.
 - [ ] M7 Handoff. Guides done, and the real Sheet's README tab is current (Dec 23, 2026). Open for Tyler: update the coach's project instructions.
