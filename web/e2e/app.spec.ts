@@ -162,13 +162,14 @@ test('every button and field is big enough for a thumb, and nothing scrolls side
     }
   }
   api.ok('save', { tab: 'Locations', row: { id: 'l1', name: 'A stairwell with a long name', type: 'stairwell', floors: 40, floor_height_m: 3, updated_at: null } });
+  api.ok('save', { tab: 'Mindfulness', row: { id: 'm1', date: phoneToday(), kind: 'meditation', title: 'Meditation', done_min: 10, completed: true, updated_at: null } });
   api.ok('save', { tab: 'Templates', row: { id: 't1', name: 'Lower body', session_type: 'strength', updated_at: null }, children: { TemplateItems: [{ id: 'i1', order: 1, exercise_id: 'ex-pull-up', sets: 3, reps: 5, load_kg: 10 }] } });
   await connect(app);
   await app.getByRole('button', { name: 'Climb at the gym' }).click();
   await app.getByRole('button', { name: '5.10', exact: true }).click();
   await app.getByRole('button', { name: '5.10a' }).click();
   const gym = new URL(app.url()).hash.slice(2);
-  for (const path of [gym, 'hang', 'hang/hw-low-load-feet-on', 'hang-edit/hw-max-hangs', 'stretch', 'stretch/plan-D/all', 'stretch/plan-C/cooldown', 'library', 'exercise/ex-pigeon', 'exercise/ex-pull-up', 'place/l1', 'workout/t1', 'today', 'week', 'plan/plan-A', 'plan/plan-C', 'history', 'settings', 'new', 'setup', 'checkin/2026-12-14', 'session/s1', 'session/s2', 'session/s3', 'session/s4', 'session/s5']) {
+  for (const path of [gym, 'hang', 'hang/hw-low-load-feet-on', 'hang-edit/hw-max-hangs', 'stretch', 'stretch/plan-D/all', 'stretch/plan-C/cooldown', 'library', 'exercise/ex-pigeon', 'mind', 'mind/scan-evening', 'mind/course-1', 'mind-log/m1', 'exercise/ex-pull-up', 'place/l1', 'workout/t1', 'today', 'week', 'plan/plan-A', 'plan/plan-C', 'history', 'settings', 'new', 'setup', 'checkin/2026-12-14', 'session/s1', 'session/s2', 'session/s3', 'session/s4', 'session/s5']) {
     await app.goto(`/#/${path}`);
     await expect(app.locator('button').first()).toBeVisible();
     // Open the first logged row and every folded part, so their controls are measured too.

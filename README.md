@@ -69,6 +69,7 @@ Tests can't cover these. Try them after a big change, or after an iOS update:
 - Log a strength set. The rest timer beeps over your music, and the screen stays on.
 - Start a hang workout and lock the phone in the middle of a hang. When you come back, it asks whether you finished it.
 - Tap **Stretch**, pick two, and lie down. The beeps lead you through both sides without a tap. Lock the phone: the clock waits.
+- Start a body scan with music playing: the music stops and the voice begins, also in silent mode. After 20 seconds the screen goes dark. Lock the phone and see whether the voice goes on.
 - Log a climb at the gym, close the app fully, and open it again. The session is still there.
 - Do a check-in, then find it in the Sheet's `Checkins` tab.
 - Log a planned session and tap Finish. Its row in `PlanSessions` says `done`.
@@ -146,4 +147,5 @@ Copying on the Mac and pasting on the iPhone needs both on the same Apple accoun
 
 - [Exercise data by RepDB (repdb.co)](https://repdb.co): most exercise pictures, from the RepDB free set, resized. They may not be republished as a dataset or fed to image generators.
 - Line drawings by [Bryl Lim and Everkinetic](https://github.com/bryllim/workout-guide), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), resized.
-- The other eighteen drawings were made for this app (`scripts/draw-demos.mjs`).
+- The voice of the body scans and meditations is made by a computer: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache 2.0. The words were written for this app (`voice/`).
+- The other eighteen drawings, and the movements of the body scan, were made for this app (`scripts/draw-demos.mjs`).

@@ -1,0 +1,419 @@
+[
+ {
+  "id": "scan-morning",
+  "title": "Morning body scan",
+  "kind": "body_scan",
+  "group": "scan",
+  "summary": "Wake your joints from head to toe with small, slow movements, before you get up.",
+  "files": {
+   "5": {
+    "v": "462a80d3",
+    "bytes": 758141
+   },
+   "10": {
+    "v": "4642cfb4",
+    "bytes": 1202469
+   },
+   "15": {
+    "v": "3d9d610b",
+    "bytes": 1489502
+   },
+   "20": {
+    "v": "3d800263",
+    "bytes": 1626832
+   }
+  }
+ },
+ {
+  "id": "scan-evening",
+  "title": "Evening body scan",
+  "kind": "body_scan",
+  "group": "scan",
+  "summary": "Let go of the day from head to toe. Very small movements, long breaths out, and a quiet end.",
+  "files": {
+   "5": {
+    "v": "2732745e",
+    "bytes": 693979
+   },
+   "10": {
+    "v": "eb50bdaa",
+    "bytes": 1020163
+   },
+   "15": {
+    "v": "4c2cb6b1",
+    "bytes": 1313219
+   },
+   "20": {
+    "v": "07f1ffe9",
+    "bytes": 1490891
+   }
+  }
+ },
+ {
+  "id": "course-1",
+  "title": "Just arriving",
+  "kind": "meditation",
+  "group": "course",
+  "summary": "Sit down, find your breath, and let that be enough.",
+  "files": {
+   "5": {
+    "v": "b1a75147",
+    "bytes": 441160
+   },
+   "10": {
+    "v": "5cc8f880",
+    "bytes": 628988
+   }
+  }
+ },
+ {
+  "id": "course-2",
+  "title": "Counting breaths",
+  "kind": "meditation",
+  "group": "course",
+  "summary": "A simple count gives your attention something to hold.",
+  "files": {
+   "5": {
+    "v": "58c75128",
+    "bytes": 351316
+   },
+   "10": {
+    "v": "43497391",
+    "bytes": 546722
+   }
+  }
+ },
+ {
+  "id": "course-3",
+  "title": "When the mind wanders",
+  "kind": "meditation",
+  "group": "course",
+  "summary": "Wandering is not failing. Coming back is the exercise.",
+  "files": {
+   "5": {
+    "v": "dc5a17b3",
+    "bytes": 363880
+   },
+   "10": {
+    "v": "1bec70d8",
+    "bytes": 554664
+   }
+  }
+ },
+ {
+  "id": "course-4",
+  "title": "Feeling the body",
+  "kind": "meditation",
+  "group": "course",
+  "summary": "Your body is always in the present. Use it as an anchor.",
+  "files": {
+   "5": {
+    "v": "d7a1d495",
+    "bytes": 362652
+   },
+   "10": {
+    "v": "655bf2b9",
+    "bytes": 551769
+   }
+  }
+ },
+ {
+  "id": "course-5",
+  "title": "Letting thoughts pass",
+  "kind": "meditation",
+  "group": "course",
+  "summary": "You don't have to stop your thoughts, or believe all of them.",
+  "files": {
+   "5": {
+    "v": "84e2b5ec",
+    "bytes": 313984
+   },
+   "10": {
+    "v": "694d0313",
+    "bytes": 484267
+   }
+  }
+ },
+ {
+  "id": "course-6",
+  "title": "Listening",
+  "kind": "meditation",
+  "group": "course",
+  "summary": "Let sounds come to you, without naming them or minding them.",
+  "files": {
+   "5": {
+    "v": "06d197fb",
+    "bytes": 341594
+   },
+   "10": {
+    "v": "24387104",
+    "bytes": 476811
+   }
+  }
+ },
+ {
+  "id": "course-7",
+  "title": "Meeting a mood",
+  "kind": "meditation",
+  "group": "course",
+  "summary": "Find out where a feeling lives in your body, and give it some room.",
+  "files": {
+   "5": {
+    "v": "16ecf1b9",
+    "bytes": 361327
+   },
+   "10": {
+    "v": "78ee9ebc",
+    "bytes": 503123
+   }
+  }
+ },
+ {
+  "id": "course-8",
+  "title": "A kinder voice",
+  "kind": "meditation",
+  "group": "course",
+  "summary": "Practice being on your own side.",
+  "files": {
+   "5": {
+    "v": "29a0d4a3",
+    "bytes": 324944
+   },
+   "10": {
+    "v": "597b9c65",
+    "bytes": 483845
+   }
+  }
+ },
+ {
+  "id": "course-9",
+  "title": "Open attention",
+  "kind": "meditation",
+  "group": "course",
+  "summary": "Drop the anchor, and notice whatever is there.",
+  "files": {
+   "5": {
+    "v": "5eeeab92",
+    "bytes": 321718
+   },
+   "10": {
+    "v": "3daf5891",
+    "bytes": 454031
+   }
+  }
+ },
+ {
+  "id": "course-10",
+  "title": "On your own",
+  "kind": "meditation",
+  "group": "course",
+  "summary": "Mostly silence. You know what to do.",
+  "files": {
+   "5": {
+    "v": "e603bc5c",
+    "bytes": 277225
+   },
+   "10": {
+    "v": "ef860c64",
+    "bytes": 358479
+   }
+  }
+ },
+ {
+  "id": "breathing-space",
+  "title": "Breathing space",
+  "kind": "meditation",
+  "group": "calm",
+  "summary": "For a tense moment. Long breaths out, and a bit of distance.",
+  "files": {
+   "3": {
+    "v": "9f1e94f3",
+    "bytes": 257514
+   },
+   "5": {
+    "v": "6b7ce3d4",
+    "bytes": 355842
+   },
+   "10": {
+    "v": "82190a85",
+    "bytes": 508874
+   }
+  }
+ },
+ {
+  "id": "let-the-day-go",
+  "title": "Let the day go",
+  "kind": "meditation",
+  "group": "calm",
+  "summary": "Draw a line under work, and arrive in the evening.",
+  "files": {
+   "5": {
+    "v": "607a32dd",
+    "bytes": 294779
+   },
+   "10": {
+    "v": "ba6289c5",
+    "bytes": 452644
+   },
+   "15": {
+    "v": "757c75f9",
+    "bytes": 586982
+   }
+  }
+ },
+ {
+  "id": "steady-focus",
+  "title": "Steady focus",
+  "kind": "meditation",
+  "group": "focus",
+  "summary": "Train your attention on one point before you do something that matters.",
+  "files": {
+   "5": {
+    "v": "7fd42ffd",
+    "bytes": 320125
+   },
+   "10": {
+    "v": "13620687",
+    "bytes": 459888
+   },
+   "15": {
+    "v": "942a088d",
+    "bytes": 559271
+   }
+  }
+ },
+ {
+  "id": "before-you-start",
+  "title": "Before a climb or race",
+  "kind": "meditation",
+  "group": "sport",
+  "summary": "Settle your nerves, and get clear on what you want to do.",
+  "files": {
+   "3": {
+    "v": "5d653d77",
+    "bytes": 193053
+   },
+   "5": {
+    "v": "00f67186",
+    "bytes": 323985
+   },
+   "10": {
+    "v": "dd5c227d",
+    "bytes": 509778
+   }
+  }
+ },
+ {
+  "id": "after-hard-training",
+  "title": "After hard training",
+  "kind": "meditation",
+  "group": "sport",
+  "summary": "Switch from effort to recovery. Best done lying down.",
+  "files": {
+   "5": {
+    "v": "f6ad1b25",
+    "bytes": 334665
+   },
+   "10": {
+    "v": "7e45f9fb",
+    "bytes": 456835
+   },
+   "15": {
+    "v": "f3504acd",
+    "bytes": 596945
+   }
+  }
+ },
+ {
+  "id": "staying-with-discomfort",
+  "title": "Staying with discomfort",
+  "kind": "meditation",
+  "group": "sport",
+  "summary": "Practice for long, hard days. Learn to tell discomfort from the story around it.",
+  "files": {
+   "5": {
+    "v": "1d5ace59",
+    "bytes": 364560
+   },
+   "10": {
+    "v": "9eedb212",
+    "bytes": 532381
+   },
+   "15": {
+    "v": "83993afc",
+    "bytes": 662274
+   }
+  }
+ },
+ {
+  "id": "kindness",
+  "title": "Good wishes",
+  "kind": "meditation",
+  "group": "calm",
+  "summary": "Warm up your heart a little. For days when you are hard on yourself or on others.",
+  "files": {
+   "5": {
+    "v": "0947d6ca",
+    "bytes": 278477
+   },
+   "10": {
+    "v": "25d9ad0f",
+    "bytes": 430553
+   },
+   "15": {
+    "v": "67238b84",
+    "bytes": 577522
+   }
+  }
+ },
+ {
+  "id": "drift-off",
+  "title": "Drift off to sleep",
+  "kind": "meditation",
+  "group": "sleep",
+  "summary": "For bed. Slow, sleepy, and without a bell at the end.",
+  "files": {
+   "10": {
+    "v": "b878b454",
+    "bytes": 456977
+   },
+   "15": {
+    "v": "6c69d460",
+    "bytes": 581443
+   },
+   "20": {
+    "v": "1d09388c",
+    "bytes": 701768
+   }
+  }
+ },
+ {
+  "id": "silent",
+  "title": "Silent timer",
+  "kind": "meditation",
+  "group": "silent",
+  "summary": "Your own practice. A bell to begin, one halfway, and two at the end.",
+  "files": {
+   "5": {
+    "v": "40fd5557",
+    "bytes": 107690
+   },
+   "10": {
+    "v": "75e7f0f0",
+    "bytes": 168162
+   },
+   "15": {
+    "v": "c2a5f2b7",
+    "bytes": 225356
+   },
+   "20": {
+    "v": "fcccc605",
+    "bytes": 285975
+   },
+   "30": {
+    "v": "3dc19464",
+    "bytes": 403706
+   }
+  }
+ }
+]

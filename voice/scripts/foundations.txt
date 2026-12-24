@@ -1,0 +1,228 @@
+=== course-1
+title: Just arriving
+kind: meditation
+group: course
+lengths: 5 10
+summary: Sit down, find your breath, and let that be enough.
+---
+Hello, and welcome to your first session. Find a place to sit where your back can be tall and your shoulders can be easy. ~1
+Rest your hands wherever they are comfortable. Your eyes can be open, with a soft gaze, or closed. ~1.2
+10| You can't do this wrong. Meditation is not about having an empty mind. It is about noticing what is here. ~1.5
+Take a slow breath in through your nose, and let it out through your mouth. ~2
+Once more, in through your nose, and out through your mouth. ~2
+Now let your breath go back to its own rhythm, in and out through your nose. ~2.5
+10| Feel the weight of your body on the seat, and your feet on the floor. ~3
+Find the place where you feel your breath most clearly. It might be your nose, your chest, or your belly. ~3
+10| There is no right place. Pick one, and stay with it for today. ~2
+Just feel one breath come in, and go out again. And then the next one. ~5
+At some point you will notice that you are thinking about something else. That happens to everyone. ~2
+When you notice it, you are already back. Gently return to the breath. ~5
+10| No need to hurry, and no need to hold on. Just this breath. ~7
+10| If your mind has wandered, that is fine. Begin again with the next breath in. ~7
+Let go of watching the breath now. Let your mind do whatever it wants for a moment. ~2.5
+Feel your body again, the seat under you, and the room around you. ~2
+Before you get up, notice how you feel. Not better or worse, just how it is. ~2
+When you are ready, open your eyes. That was the first one, and the first one is the hardest. ~1
+
+=== course-2
+title: Counting breaths
+kind: meditation
+group: course
+lengths: 5 10
+summary: A simple count gives your attention something to hold.
+---
+Welcome back. Sit down the way you did last time, tall but not stiff. ~1.2
+Take two slow breaths, in through the nose, and out through the mouth. ~3
+Let your eyes close if they haven't yet, and let the breath find its own pace. ~2
+10| Take a moment to feel your body from top to bottom. Face, shoulders, hands, belly, legs. ~4
+Today we give your mind a small job. We count the breaths. ~1
+Silently count one as you breathe in, and two as you breathe out. Three on the way in, and four on the way out. ~2
+When you reach ten, start again at one. ~5
+10| Let the numbers be quiet, and let the feeling of the breath be louder. ~6
+If you lose count, or find yourself at seventeen, smile about it, and go back to one. ~5
+10| Nobody is keeping score. Going back to one is the practice. ~7
+10| Notice whether you are trying to control the breath. Let it be short, long, or uneven. ~7
+Now drop the counting, and just feel the breath without numbers. ~4
+10| Is there a bit more space between your thoughts than when you sat down? Either way is fine. ~3
+Let the breath fade into the background, and feel your body in the chair. ~2
+You can count breaths anywhere. In a line, in traffic, or at the bottom of a climb. ~1.5
+Open your eyes when you are ready, and take the next thing slowly. ~1
+
+=== course-3
+title: When the mind wanders
+kind: meditation
+group: course
+lengths: 5 10
+summary: Wandering is not failing. Coming back is the exercise.
+---
+Good to have you here again. Find your seat, and let your shoulders drop. ~1.2
+Take a deep breath in, and let it go completely. ~2
+And one more, a little slower. ~2.2
+Today is about the moment when you notice that your mind has left. ~1
+Think of it like strength training. The breath is the bar. Coming back to it is one repetition. ~1.5
+10| A mind that wanders thirty times gives you thirty repetitions. That is a good workout, not a bad one. ~1.5
+Rest your attention on the breath, wherever you feel it today. ~5
+When you catch yourself planning, remembering, or judging, just say to yourself, thinking. And come back. ~5
+10| Say it kindly, the way you would call a dog that has run off after a squirrel. ~6
+10| There may be a pull to follow just this one thought, because it feels important. It will still be there later. ~6
+Come back to this breath. The only one you can actually feel. ~5
+10| Notice the exact moment of coming back. For an instant, you are completely awake. ~7
+Now let go of any effort. For a few breaths, there is nothing to come back to. ~3
+Feel your hands, feel your feet, and hear the sounds around you. ~2
+Once today, when you notice that you are lost in thought, take one breath on purpose. That is a repetition too. ~1.5
+Gently open your eyes. Well done. ~1
+
+=== course-4
+title: Feeling the body
+kind: meditation
+group: course
+lengths: 5 10
+summary: Your body is always in the present. Use it as an anchor.
+---
+Welcome. Settle in, and let the chair or the cushion carry you. ~1.2
+Take two slow breaths, and let the second one be longer on the way out. ~3
+Your thoughts travel to yesterday and tomorrow. Your body is always here. So today, the body is our anchor. ~1.5
+Start at the top of your head, and let your attention move down like warm water. ~2
+Feel your forehead, your eyes, and your jaw. You don't have to change them. ~2.5
+Your neck and your shoulders. Maybe there is tension here. Just notice it. ~3
+10| Your arms, all the way down to your fingertips. Maybe there is warmth, or tingling, or nothing much at all. ~4
+Your chest and your belly, moving with the breath. ~3
+10| Your back, from between your shoulder blades down to your seat. ~4
+Your hips, your legs, and your feet on the floor. ~3
+10| If you skipped a part, or it felt like nothing, that is something you noticed too. ~2
+Now feel the whole body at once, sitting here and breathing. ~5
+10| If one spot calls for your attention, go there. Breathe with it for a while. ~6
+10| And when a thought takes you away, come back to the weight of your body. ~7
+Let your attention rest once more on the soles of your feet. ~2.5
+You can come back to them any time today. They are always in the present. ~1.5
+Take a deeper breath, move your fingers and toes, and open your eyes. ~1
+
+=== course-5
+title: Letting thoughts pass
+kind: meditation
+group: course
+lengths: 5 10
+summary: You don't have to stop your thoughts, or believe all of them.
+---
+Welcome to the middle of the course. Sit down, and let your body get still. ~1.2
+Breathe in, and with a long breath out, let go of whatever you were just doing. ~2.5
+Find your breath, and stay with it for a little while. ~4
+Now imagine that you are sitting beside a road. Your thoughts are the cars. ~1.5
+Some are loud, and some are quiet. You can see them come, and you can see them go. ~2
+You don't have to stop the traffic. You only have to stay on the side of the road. ~4
+10| Every now and then you will find yourself in the back of one of the cars, a few miles down the road. ~1.5
+10| No problem. Get out, and walk back to your seat beside the road. ~6
+Notice what kind of thought it is. A plan, a worry, a memory. And let it drive on. ~5
+10| A thought can say, you should be doing something else. That is only one more car. ~6
+10| Look at the space between two thoughts. It may be tiny. You don't have to make it bigger. ~7
+Come back to the breath, and let the road fade away. ~3
+Thoughts will keep coming today. You don't have to get into every one of them. ~1.5
+Feel your seat, take a full breath, and open your eyes. ~1
+
+=== course-6
+title: Listening
+kind: meditation
+group: course
+lengths: 5 10
+summary: Let sounds come to you, without naming them or minding them.
+---
+Hello again. Sit comfortably, and let your face go soft. ~1.2
+Take a slow breath in, and a slower one out. ~2.5
+Today, we rest our attention on sound. So nothing around you can disturb you. It is all part of it. ~1.5
+Let your ears be open. You don't have to go looking for sounds. Let them come to you. ~4
+Notice the sounds that are close, and the ones that are far away. ~4
+Your mind will want to name them. A car. A bird. The fridge. Let the name go, and hear the sound itself. ~5
+10| Is it high or low? Does it stay, or does it come and go? ~5
+10| Maybe there is a sound you don't like. See if you can hear it without the story around it. ~6
+Between the sounds, there is silence. Listen to that as well. ~5
+10| When you notice that you have stopped listening, just start again. The sounds are still there. ~7
+Now hear everything at once, like music that nobody composed. ~4
+Slowly bring your attention back to your body, and feel yourself breathing. ~2
+Once today, stop for three breaths and just listen. ~1.5
+Open your eyes when you like. ~1
+
+=== course-7
+title: Meeting a mood
+kind: meditation
+group: course
+lengths: 5 10
+summary: Find out where a feeling lives in your body, and give it some room.
+---
+Welcome back. Take your seat, and let your belly be soft. ~1.2
+Take two slow breaths, and give the breath out all the time it wants. ~3
+Ask yourself quietly, how am I, right now? Don't search for an answer. See what comes. ~3
+Maybe there is a clear mood. Maybe it is a mix. Maybe it is just fine, or flat. All of that is welcome. ~2
+Give it a simple name. Tired. Restless. Content. Sad. ~2.5
+Now find out where you feel it in your body. In your chest, your throat, your belly, or your shoulders. ~4
+Put your attention there, the way you would sit down next to a friend. You are not there to fix anything. ~5
+10| Does the feeling have an edge? Is it heavy or light? Is it moving, or is it still? ~5
+10| Breathe as if the breath could make a little room around it. ~6
+10| If it gets too strong, go back to your feet, or to the sounds in the room. You decide how close you get. ~5
+Notice that you can feel it, and at the same time, you are bigger than it. ~4
+Let it stay or go, and come back to the simple breath. ~4
+A mood is like weather. It is real, and it passes. ~2
+Thank yourself for looking, and gently open your eyes. ~1
+
+=== course-8
+title: A kinder voice
+kind: meditation
+group: course
+lengths: 5 10
+summary: Practice being on your own side.
+---
+Good to see you again. Sit down, and let your shoulders be heavy. ~1.2
+Breathe in slowly, and breathe out even more slowly. ~2.5
+Think of someone who is easy to like. A friend, a child, or even a dog. ~2
+Picture them in front of you, and notice what happens in your chest. ~3
+Silently wish them something good. May you be well. May you be safe. May your day be easy. ~4
+10| Let the words be slow, and mean them as much as you can today. ~5
+Now turn the same wish toward yourself. May I be well. May I be safe. May I go easy on myself. ~4
+10| That may feel strange. Most of us have more practice at the opposite. Do it anyway. ~4
+10| Think of the way you talk to yourself after a bad day. Would you talk to that friend like that? ~4
+10| Now say to yourself what you would have said to them. ~5
+And now wish it for someone you passed today without a thought. They want to be well too. ~4
+Let the words go, and stay with whatever feeling is left. ~4
+When you hear the harsh voice today, answer it once with the kinder one. ~1.5
+Take a full breath, and open your eyes. ~1
+
+=== course-9
+title: Open attention
+kind: meditation
+group: course
+lengths: 5 10
+summary: Drop the anchor, and notice whatever is there.
+---
+Welcome. You know how this goes by now. Find your seat, and settle. ~1.5
+Take a few breaths on your own, and let the last one be long. ~4
+Stay with the breath until you feel gathered. ~5
+Until now, we always had an anchor. Today we let it go for a while. ~1.5
+Let your attention be wide, like a view from a summit. Whatever shows up is allowed to be there. ~3
+A sound. A thought. An itch. The breath. Notice it, and let the next thing come. ~5
+10| You don't have to choose, and you don't have to hold on to anything. ~7
+10| If you get lost, or if it feels like too much, go back to the breath for a while, and then open up again. ~7
+Notice that everything comes and goes, and the noticing stays. ~6
+10| There is nothing to reach here. It is already happening. ~8
+Gently gather your attention, and bring it back to the breath. ~3
+Feel your body, and the ground under you. ~2
+You can take this wide view with you, for the next hour or just the next minute. ~1.5
+Open your eyes slowly, and let the room come in. ~1
+
+=== course-10
+title: On your own
+kind: meditation
+group: course
+lengths: 5 10
+summary: Mostly silence. You know what to do.
+---
+Here you are, at the last session of the course. Take your seat. ~1.5
+You know everything you need. Today I will say less, and you will do more. ~1.5
+Begin with a slow breath, and settle in your own way. ~5
+Choose your anchor. The breath, the body, or sound. ~8
+When you wander, come back. ~9
+10| Still here. This breath. ~11
+10| Nothing to fix, and nowhere to be. ~11
+Begin again, as often as you need. ~9
+Now let go of the anchor, and just sit for a moment. ~5
+Think back to the first day. You have shown up ten times. That is the whole secret. ~2
+From here, pick any session you like, do one of these again, or use the silent timer. ~1.5
+Take a full breath, and open your eyes. I hope to see you tomorrow. ~1

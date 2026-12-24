@@ -147,11 +147,19 @@ describe('the rest', () => {
     expect((await fail('save', { tab: 'Checkins', row: { id: `${run}-k2`, date: day, energy: 2, updated_at: null } })).code).toBe('conflict');
   });
 
+  it('keeps a body scan as logged, and reads it back by date', async () => {
+    const sent = { id: `${run}-b1`, date: day, start_time: '06:45', kind: 'body_scan', title: 'Morning body scan', program: 'scan-morning', planned_min: 10, done_min: 9.5, completed: true, calm_before: 2, calm_after: 4, notes: '=1+1' };
+    await save('Mindfulness', { ...sent, updated_at: null });
+    const { tabs } = await ok('read', { tabs: ['Mindfulness'], from: day, to: day });
+    expect(tabs.Mindfulness!.find((r) => r.id === sent.id)).toMatchObject(sent);
+    expect((await fail('save', { tab: 'Mindfulness', row: { ...sent, id: `${run}-b2`, calm_after: 6, updated_at: null } })).code).toBe('invalid');
+  });
+
   it('bootstrap returns the seeded library, and export every tab', async () => {
     const [boot, all] = await Promise.all([ok('bootstrap', {}), ok('export', {})]);
     expect(boot.tabs.HangWorkouts.length).toBeGreaterThanOrEqual(5);
     const known = new Map(boot.tabs.Exercises.map((e) => [e.id, e]));
-    for (const e of SEED_EXERCISES) expect(known.get(e.id), e.id).toMatchObject({ measure: e.measure, stretch_type: e.stretch_type, muscle_group: e.muscle_group });
+    for (const e of SEED_EXERCISES) expect(known.get(e.id), e.id).toMatchObject({ measure: e.measure, stretch_type: e.stretch_type, muscle_group: e.muscle_group, pattern: e.pattern });
     expect(boot.settings.map((s) => s.key)).toContain('load_unit');
     expect(boot.problems).toEqual([]);
     expect(Object.keys(all.tabs)).toEqual(TABS.map((t) => t.name).filter((n) => n !== 'README'));

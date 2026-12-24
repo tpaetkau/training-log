@@ -10,6 +10,7 @@ const CSP = [
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' data:",
+  "media-src 'self' blob:",
   "manifest-src 'self'",
   "worker-src 'self'",
   "connect-src 'self' https://script.google.com https://script.googleusercontent.com",
@@ -34,7 +35,8 @@ const serviceWorker: Plugin = {
       .map((f) => relative(dist, join(f.parentPath, f.name)))
       .sort();
     const isDemo = (f: string) => f.startsWith('demos/');
-    const files = all.filter((f) => !isDemo(f));
+    // Recordings are large, so the page fetches each one when he picks it (web/src/listen.ts).
+    const files = all.filter((f) => !isDemo(f) && !f.startsWith('voice/'));
     const demos = all.filter((f) => isDemo(f) && !f.endsWith('.txt'));
     const source = readFileSync(join(import.meta.dirname, 'sw.js'), 'utf8');
     const hashOf = (list: string[], seed = '') => list.reduce((h, f) => h.update(f).update(readFileSync(join(dist, f))), createHash('sha256').update(seed)).digest('hex').slice(0, 12);

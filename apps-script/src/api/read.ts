@@ -5,7 +5,7 @@ import { isBlank, isDate, validateValue } from '../../../shared/validate';
 import type { Db } from './db';
 import { ApiError } from './errors';
 
-const DATE_COLUMN: Record<string, string> = { PlanSessions: 'date', Sessions: 'date', Checkins: 'date', WeekNotes: 'week_start' };
+const DATE_COLUMN: Record<string, string> = { PlanSessions: 'date', Sessions: 'date', Checkins: 'date', Mindfulness: 'date', WeekNotes: 'week_start' };
 const MANAGED = ['created_at', 'updated_at', 'deleted'];
 const LIBRARY = ['Exercises', 'Locations', 'Templates', 'TemplateItems', 'HangWorkouts', 'HangWorkoutItems'];
 

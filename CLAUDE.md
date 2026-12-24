@@ -27,6 +27,7 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `src/api/` the JSON API. `gas.ts` is the only file that calls Google (`doPost`, the lock, the Sheet store); `handle.ts` (token, dispatch), `save.ts`, `plan.ts`, `settings.ts`, `read.ts` and `db.ts` are pure and unit-tested.
   - `src/generated/readme-rows.json` generated; do not edit.
 - `scripts/` `gen-docs.ts` (COACH.md + README tab rows), `gas-create.mjs` (create a Sheet + bound script), `gas-deploy.mjs` (push + publish the web app), `gen-icons.mjs` (app icons), `check-privacy.ts` (part of `npm run check`), `build-demos.mjs` and `draw-demos.mjs` (exercise pictures).
+- `voice/` the scripts of the body scans and meditations, and the recorder. Read its README before changing a word.
 - `tests/` vitest unit tests; `fake-sheet.ts` is an in-memory Sheet that runs the real request path.
 - `tests-api/` integration tests against the TEST Sheet. `plan.test.ts` needs the sample week of 2026-12-21 and the run of 2026-12-28 there; don't edit those rows.
 - `web/` the PWA: Preact, signals, Vite. Hash routes, one bundle, no router library.
@@ -38,6 +39,7 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `src/core/progress.ts` what the Progress charts show, pure; `src/screens/progress.tsx` (inside History) and `src/ui/plot.tsx`, the one chart component. `src/core/export.ts` CSV, and a zip without a library.
   - `src/core/demos.ts`, `videos.ts`, `src/ui/demo.tsx` exercise pictures and video links. Pictures have their own cache in `sw.js`, outside the app shell.
   - `src/core/stretches.ts` stretches: wording, cues, what a plan still asks for, and a routine while it runs, pure. `src/stretch-timer.ts` drives it, `src/screens/stretch.tsx` has the picker, the preview, the running screen and the buttons inside other sessions. `src/ready.ts` is what every timer does as it starts.
+  - `src/core/mind.ts` body scans and meditations: programs, habits, the log, pure. `src/listen.ts` plays a recording and logs it; `src/core/soundscape.ts` makes waves and rain; `src/screens/mind.tsx` and `src/ui/habits.tsx` the screens. `public/voice/` and `src/core/voice-index.json` are made by `voice/record.py`; `public/moves/` by `draw-demos.mjs`.
   - `src/ui/row-log.tsx` the control every logger shares: rows logged so far, and the next one filled in from the last.
   - `src/core/sets.ts`, `climbs.ts`, `hangs.ts`, `legs.ts`, `plan.ts`, `workouts.ts` the rules behind the loggers, the plan and saved workouts, without any screen.
   - `sw.js` the service worker; `vite.config.ts` fills in its file list and adds the content security policy.
@@ -167,6 +169,13 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - S: Pictures come from the same two sets as before, plus five own drawings. Workout Guide frames run from the start position into the stretch.
 - S: In browser tests with a fake clock, use `pass()` from `fixtures.ts` for long jumps. A single big jump runs into the app's 40 s limit on a save.
 
+- B (body and mind, Dec 24, 2026): Tyler chose a recorded computer voice (Kokoro `af_heart`, Apache 2.0) over the phone's own. Never use the Mac's system voices: Apple's licence forbids publishing them.
+- B: One file per program and length, because an `<audio>` element with a whole file has the best chance to play on a locked iPhone. WebKit is known to stop sound in home-screen apps, so the app keeps the screen on and turns it dark instead.
+- B: The page fetches recordings and keeps them in the cache `voice`; the service worker leaves them alone. They play from a blob, so Safari's range requests don't matter.
+- B: `Mindfulness` rows are not `Sessions`: they would count as training. A habit counts at 80% heard; skipping ahead doesn't count as hearing. Under a minute isn't logged. Until 4:00 an evening belongs to the day before.
+- B: No push reminders: they need a server.
+- B: Groundwork for strength plans: every exercise has a `pattern` and a `muscle_group`, and `PlanItems.reps_max` gives rep ranges. Tyler will log one or two weeks of strength as a baseline, then the coach writes regular plans that build on it and fill the gaps. He will give the details then.
+
 ## Status
 
 - [x] M0. Both Sheets are set up and checked against the schema (Dec 23, 2026): tabs, headers, text formats, dropdowns, 73 exercises, README rows. A coach-style append through the Sheets connector passed on TEST.
@@ -178,6 +187,7 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - [x] M5 Library: exercises, places and saved workouts, with archive, delete and undo; start a session from a workout, or save one as a workout.
 - [x] Addendum 1, steps A to C: schema version 2, countdowns, exercise demos. Published, the real Sheet is at version 2, and Tyler's iPhone test passed (Dec 23, 2026). He can still check `private/demo-review.html`; remove any drawing or video he rejects.
 - [x] Addendum 1, steps D and E: gym climbing screen, hangboard timer. Tyler's iPhone test passed (Dec 23, 2026).
-- [ ] Stretches (schema version 3). Built and checked on TEST (Dec 24, 2026). Next: Tyler copies the real Sheet and runs setup, then deploy the API, then merge. Then his iPhone test, and new lines in the coach's project instructions.
+- [ ] Stretches, body scans, meditation (schema versions 3 and 4, published together). Next: Tyler copies the real Sheet and runs setup, then deploy the API, then merge. Then his iPhone test.
+- [ ] The coach. Tyler wants one update at the end, as a clean new version of the project instructions, once his changes are in (Dec 24, 2026). Until then don't hand him pieces to paste.
 - [ ] M6 Progress and export. Published (Dec 23, 2026). Waiting for Tyler's iPhone test. The import was dropped.
 - [ ] M7 Handoff. Guides done, and the real Sheet's README tab is current (Dec 23, 2026). Open for Tyler: update the coach's project instructions.

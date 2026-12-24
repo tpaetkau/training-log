@@ -1,7 +1,9 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { SCHEMA_VERSION } from '../../../shared/schema';
 import { prefs, setPref } from '../core/prefs';
 import { play, wakeSound } from '../core/sound';
+import { HABITS } from '../core/mind';
+import { forgetVoice, savedVoice } from '../listen';
 import { csvZip, jsonFile, type Export } from '../core/export';
 import { connection, disconnect, fetchExport, go, saveSetting, setting, unsavedCount } from '../state';
 import { Choice, NumberField } from '../ui/fields';
@@ -66,8 +68,19 @@ export function Settings() {
         <p class="hint">
           <a href="https://repdb.co" target="_blank" rel="noreferrer">Exercise data by RepDB (repdb.co)</a>. Line drawings by{' '}
           <a href="https://github.com/bryllim/workout-guide" target="_blank" rel="noreferrer">Bryl Lim and Everkinetic</a>,{' '}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>, resized. Thirteen drawings
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>, resized. Eighteen drawings
           were made for this app. The videos are other people's; nobody has checked them for you.
+        </p>
+      </section>
+      <section>
+        <h2>Daily habits</h2>
+        {HABITS.map((h) => (
+          <Choice key={h.key} label={h.label} options={[{ value: 'on', label: 'Track it' }, { value: 'off', label: 'Off' }]} value={setting(h.key)} onChange={(v) => v && saveSetting(h.key, v)} />
+        ))}
+        <SavedVoice />
+        <p class="hint">
+          The voice is made by a computer, with the free <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noreferrer">Kokoro</a> model
+          (Apache 2.0). The words were written for this app. They are no substitute for medical or psychological care.
         </p>
       </section>
       <ExportData />
@@ -79,6 +92,19 @@ export function Settings() {
       </section>
       <p class="hint">App version {__BUILD__}, data version {SCHEMA_VERSION}.</p>
     </Shell>
+  );
+}
+
+/** Recordings stay on the phone once he has opened them, so they play without signal. */
+function SavedVoice() {
+  const [bytes, setBytes] = useState(0);
+  useEffect(() => void savedVoice().then(setBytes).catch(() => {}), []);
+  if (!bytes) return null;
+  return (
+    <div class="with-button">
+      <p>Recordings on this phone: {Math.max(1, Math.round(bytes / 1e6))} MB</p>
+      <button type="button" onClick={() => void forgetVoice().then(() => setBytes(0))}>Remove</button>
+    </div>
   );
 }
 

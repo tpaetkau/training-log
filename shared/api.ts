@@ -34,7 +34,7 @@ export const PARENT_OF = {
 } as const;
 
 /** Tabs the app may add to and edit through `save` and `setDeleted`. */
-export const SAVE_TABS = ['Sessions', 'Checkins', 'WeekNotes', 'Exercises', 'Locations', 'Templates', 'HangWorkouts'] as const;
+export const SAVE_TABS = ['Sessions', 'Checkins', 'Mindfulness', 'WeekNotes', 'Exercises', 'Locations', 'Templates', 'HangWorkouts'] as const;
 export type SaveTab = (typeof SAVE_TABS)[number];
 export type ChildTab = keyof typeof PARENT_OF;
 

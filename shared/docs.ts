@@ -19,9 +19,9 @@ const GUIDE_ENUMS: Array<[tab: string, column: string]> = [
   ['PlanItems', 'part'],
   ['PlanItems', 'grip'],
   ['PlanItems', 'fingers'],
-  ['HangWorkouts', 'protocol'],
   ['Exercises', 'measure'],
   ['Exercises', 'muscle_group'],
+  ['Exercises', 'pattern'],
 ];
 
 export function allowedText(col: ColumnDef): string {

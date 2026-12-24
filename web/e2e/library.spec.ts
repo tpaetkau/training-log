@@ -16,9 +16,9 @@ test('exercises: edit, archive out of the picker, tidy up, and undo', async ({ a
   await app.getByLabel('Name', { exact: true }).fill('pull-up');
   await expect(app.getByText('That name exists already.')).toBeVisible();
   await app.getByLabel('Name', { exact: true }).fill('High-bar squat');
-  await app.getByLabel('Group').fill('');
-  await app.getByLabel('Group').pressSequentially('main lifts');
-  await expect(app.getByLabel('Group')).toHaveValue('main lifts');
+  await app.getByLabel('Category').fill('');
+  await app.getByLabel('Category').pressSequentially('main lifts');
+  await expect(app.getByLabel('Category')).toHaveValue('main lifts');
   await app.getByRole('button', { name: 'Archive' }).click();
   await app.getByRole('button', { name: 'Done' }).click();
   await expect.poll(() => api.sheet.row('Exercises', 'ex-back-squat')).toMatchObject({ name: 'High-bar squat', category: 'main_lifts', archived: true, source: 'seed' });

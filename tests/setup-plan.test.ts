@@ -72,6 +72,10 @@ describe('setup plan', () => {
     for (const c of ['lower_body', 'upper_pull', 'upper_push', 'core', 'grip', 'mobility']) expect(categories).toContain(c);
   });
 
+  it('gives every exercise a main muscle, and every one but stretches a movement pattern', () => {
+    for (const e of SEED_EXERCISES) expect([!!e.muscle_group, !!e.pattern !== !!e.stretch_type], e.id).toEqual([true, true]);
+  });
+
   it('seeds nothing into log or plan tabs', () => {
     for (const name of ['Sessions', 'StrengthSets', 'PlanSessions', 'PlanItems', 'Checkins', 'Locations']) {
       expect(byName[name]!.seedRows, name).toEqual([]);

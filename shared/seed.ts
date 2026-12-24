@@ -3,11 +3,12 @@
  * Tyler can archive anything he doesn't use.
  */
 
-import type { MUSCLE_GROUPS, STRETCH_TYPES } from './schema';
+import type { MOVEMENT_PATTERNS, MUSCLE_GROUPS, STRETCH_TYPES } from './schema';
 
 type Measure = 'reps' | 'time' | 'distance';
 type StretchType = (typeof STRETCH_TYPES)[number];
 type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
+type Pattern = (typeof MOVEMENT_PATTERNS)[number];
 
 export interface SeedExercise {
   id: string;
@@ -18,9 +19,11 @@ export interface SeedExercise {
   unilateral: boolean;
   bodyweight: boolean;
   notes: string;
-  /** Both are blank for anything that isn't a stretch. */
+  /** Blank for anything that isn't a stretch. */
   stretch_type: StretchType | null;
-  muscle_group: MuscleGroup | null;
+  muscle_group: MuscleGroup;
+  /** Blank for stretches. */
+  pattern: Pattern | null;
 }
 
 // [id suffix, name, category, equipment, measure, unilateral, bodyweight, notes]
@@ -147,6 +150,33 @@ const STRETCHES: StretchTuple[] = [
   ['worlds-greatest-stretch', "World's greatest stretch", 'full_body', 'dynamic', T, 'reps'],
 ];
 
+/** What each strength exercise trains, by movement pattern and main muscle. */
+const TRAINS: Partial<Record<Pattern, Partial<Record<MuscleGroup, string>>>> = {
+  squat: { quads: 'back-squat front-squat goblet-squat leg-press' },
+  hinge: { glutes: 'deadlift trap-bar-deadlift hip-thrust', hamstrings: 'romanian-deadlift single-leg-rdl', lower_back: 'back-extension' },
+  single_leg: { quads: 'bulgarian-split-squat step-up reverse-lunge eccentric-step-down', adductors: 'lateral-lunge' },
+  push_horizontal: { chest: 'push-up bench-press' },
+  push_vertical: { shoulders: 'overhead-press db-shoulder-press landmine-press', chest: 'dip' },
+  pull_horizontal: { upper_back: 'inverted-row one-arm-db-row barbell-row face-pull' },
+  pull_vertical: { lats: 'pull-up chin-up lock-off lat-pulldown', upper_back: 'scap-pull-up' },
+  core: {
+    abs: 'plank side-plank dead-bug hollow-hold hanging-knee-raise hanging-leg-raise toes-to-bar front-lever ab-wheel pallof-press',
+    adductors: 'copenhagen-plank',
+    lower_back: 'bird-dog',
+    full_body: 'turkish-get-up',
+  },
+  carry: { forearms: 'farmer-carry', abs: 'suitcase-carry' },
+  grip: { forearms: 'dead-hang pinch-block no-hang-lift wrist-curl reverse-wrist-curl finger-curl wrist-roller finger-extension rice-bucket' },
+  lower_leg: { calves: 'single-leg-calf-raise seated-calf-raise', shins: 'tibialis-raise' },
+  power: { quads: 'box-jump', calves: 'pogo-hops' },
+  isolation: { hamstrings: 'nordic-curl' },
+};
+const FACTS = new Map(
+  (Object.keys(TRAINS) as Pattern[]).flatMap((pattern) =>
+    (Object.keys(TRAINS[pattern]!) as MuscleGroup[]).flatMap((muscle_group) => TRAINS[pattern]![muscle_group]!.split(' ').map((slug) => [slug, { pattern, muscle_group }] as const)),
+  ),
+);
+
 export const SEED_STRETCHES: readonly SeedExercise[] = STRETCHES.map(([slug, name, muscle_group, stretch_type, unilateral, measure, equipment]) => ({
   id: `ex-${slug}`,
   name,
@@ -158,6 +188,7 @@ export const SEED_STRETCHES: readonly SeedExercise[] = STRETCHES.map(([slug, nam
   notes: '',
   stretch_type,
   muscle_group,
+  pattern: null,
 }));
 
 export const SEED_EXERCISES: readonly SeedExercise[] = [
@@ -171,7 +202,7 @@ export const SEED_EXERCISES: readonly SeedExercise[] = [
     bodyweight,
     notes: notes ?? '',
     stretch_type: null,
-    muscle_group: null,
+    ...FACTS.get(slug)!,
   })),
   ...SEED_STRETCHES,
 ];

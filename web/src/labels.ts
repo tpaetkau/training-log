@@ -1,4 +1,4 @@
-import type { SESSION_TYPES } from '../../shared/schema';
+import type { MOVEMENT_PATTERNS, SESSION_TYPES } from '../../shared/schema';
 
 export type SessionType = (typeof SESSION_TYPES)[number];
 
@@ -17,6 +17,22 @@ export const TYPE_LABEL: Record<SessionType, string> = {
   mobility: 'Mobility',
   ski: 'Ski',
   other: 'Other',
+};
+
+export const PATTERN_LABEL: Record<(typeof MOVEMENT_PATTERNS)[number], string> = {
+  squat: 'Squat',
+  hinge: 'Hinge',
+  single_leg: 'Single leg',
+  push_horizontal: 'Push, forward',
+  push_vertical: 'Push, overhead',
+  pull_horizontal: 'Row',
+  pull_vertical: 'Pull, from above',
+  core: 'Core',
+  carry: 'Carry',
+  grip: 'Grip',
+  lower_leg: 'Lower leg',
+  power: 'Jumps and power',
+  isolation: 'Single joint',
 };
 
 /** Column names as Tyler reads them, for the conflict screen. */
@@ -49,6 +65,10 @@ export const FIELD_LABEL: Record<string, string> = {
   illness: 'Ill',
   alcohol_drinks: 'Drinks',
   note: 'Note',
+  calm_before: 'Calm before',
+  calm_after: 'Calm after',
+  done_min: 'Minutes',
+  completed: 'Completed',
   status: 'Status',
   status_note: 'Status note',
 };

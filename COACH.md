@@ -2,7 +2,7 @@
 
 # Coach guide: training-log-db
 
-Schema version 3. If it disagrees with the Sheet's headers, trust the headers and tell Tyler.
+Schema version 4. If it disagrees with the Sheet's headers, trust the headers and tell Tyler.
 
 ## What this Sheet is
 
@@ -27,6 +27,7 @@ Tyler logs training in an iPhone app that writes to this Sheet. You read his log
 | `HangSets` | app | Hangboard sets, from the timer or typed by hand. |
 | `EnduranceLegs` | app | Legs of runs, rides, hikes, stairs and combos. A run/bike session has one leg per mode; stair repeats are one leg each. |
 | `Checkins` | app | Tyler's daily check-in: one live row per date. All 1-5 scales have 5 as the best state. |
+| `Mindfulness` | app | Body scans and meditations: one row each time. |
 | `WeekNotes` | app | Tyler's note to the coach for a week: travel, work stress, anything else. |
 
 ## Reading rules
@@ -34,36 +35,34 @@ Tyler logs training in an iPhone app that writes to this Sheet. You read his log
 - Ignore every row where `deleted` is TRUE. Blank `deleted` means live.
 - Blank means not recorded. It does not mean zero.
 - Units are metric. For bodyweight moves and hangs, load is added weight; a negative value means assistance.
-- Dates are text `YYYY-MM-DD`, times `HH:MM` (24 h), timestamps ISO 8601 with offset. All are America/Vancouver time, which is `-07:00` all year: B.C. stopped changing its clocks in 2026.
+- Dates are text `YYYY-MM-DD`, times `HH:MM` (24 h), timestamps ISO 8601 with offset. All are America/Vancouver time, which is `-07:00` all year.
 - On 1-5 scales, 5 is always the best state (for soreness and stress, 5 means none). RPE runs 1-10; pain scores run 0-10.
 
 ## Weekly review
 
-Read these tabs for the week:
-
-1. `PlanSessions` (filter by `week_start`): what you planned, and its `status`. `partial`: begun, not finished. `moved`: done on another day. `status_note` has the day, or why Tyler skipped it.
-2. `Sessions` (filter by `date`): what Tyler did, planned or not.
-3. The detail tabs, joined to `Sessions.id` by `session_id`: `StrengthSets`, `ClimbEntries`, `HangSets`, `EnduranceLegs`.
-4. `Checkins` (filter by `date`): daily well-being, one live row per date.
-5. `WeekNotes` (filter by `week_start`): Tyler's note to you for the week.
+1. `PlanSessions` (filter by `week_start`): the plan, and its `status`. `partial`: begun, not finished. `moved`: done on another day. `status_note` has the day, or why Tyler skipped it.
+2. `Sessions` (filter by `date`): what Tyler did.
+3. The detail tabs, joined by `session_id`: `StrengthSets`, `ClimbEntries`, `HangSets`, `EnduranceLegs`.
+4. `Checkins` (filter by `date`): daily well-being.
+5. `Mindfulness` (filter by `date`): body scans and meditations. Three daily habits: a morning scan, an evening scan, a meditation (`Settings` says which are on). These are not training sessions.
+6. `WeekNotes` (filter by `week_start`): Tyler's note to you.
 
 Joins:
 
 - `Sessions.plan_session_id` → `PlanSessions.id`. Blank means unplanned. `PlanSessions.session_id` points back.
 - `StrengthSets.exercise_id` and `PlanItems.exercise_id` → `Exercises.id`.
 - `Sessions.location_id` → `Locations.id`.
-- `PlanItems.plan_session_id` → `PlanSessions.id`.
 
-`StrengthSets` is the authoritative record of sets, reps and load. Don't use Garmin's rep counts. Leave out `warmup` sets when you add up work. On a one-sided exercise, `side` `both` means those reps on each side.
+Don't use Garmin's rep counts. Leave out `warmup` sets when you add up work. On a one-sided exercise, `side` `both` means those reps on each side.
 
 ### Stretches
 
-- They are in `StrengthSets` too, under whatever session they belong to. Tell them apart by `Exercises.stretch_type`, and leave them out of strength volume.
-- A skipped warm-up or cool-down doesn't make a session `partial`. Compare the rows with your plan.
+- They are in `StrengthSets` too, in any session. Tell them apart by `Exercises.stretch_type`, and leave them out of strength volume.
+- A skipped warm-up or cool-down doesn't make a session `partial`.
 
 ### Climbs
 
-- Hardest led: `ClimbEntries` with `discipline` `lead` and `result` `onsight`, `flash`, `send`, `redpoint` or `repeat`, highest `grade_index`. Hardest attempted: any `lead` row, whatever the result.
+- Hardest led: `ClimbEntries` with `discipline` `lead` and `result` `onsight`, `flash`, `send`, `redpoint` or `repeat`, highest `grade_index`. Hardest attempted: any `lead` row.
 - `attempts` is total tries that session, including the successful one. `first_entry_id` links later sessions on the same climb to its first row.
 - `hex` grades are ranges; their `grade_index` is the middle.
 
@@ -95,17 +94,17 @@ Write only to `PlanSessions`, `PlanItems`, `HangWorkouts` with `HangWorkoutItems
 ### PlanItems: prescribed work inside a session
 
 - `id`: the plan session's id plus `-N`, for example `plan-20261214-3-2`. `order` counts from 1.
-- `item_type` `exercise`: `exercise_id`, `sets`, `reps`, `load_kg`, `rir_target`, `rest_s` (or `duration_s` for holds). `rest_s` drives an audible countdown, so fill it in.
+- `item_type` `exercise`: `exercise_id`, `sets`, `reps` (with `reps_max` for a range such as 8 to 12), `load_kg`, `rir_target`, `rest_s` (or `duration_s` for holds). `rest_s` drives an audible countdown, so fill it in.
 - `item_type` `hang`: either one row with `hang_workout_id`, which prescribes a whole `HangWorkouts` entry, or one row per block: `hold_no`, `grip`, `fingers`, `feet_on`, `duration_s`, `rest_s`, `reps`, `sets`, `set_rest_s`, `load_kg`.
 - `item_type` `climb`: `grade_target`, `laps`, and `text` for anything else.
 - `item_type` `interval`: `duration_s`, `rest_s`, `reps`, `text`.
 - `item_type` `note`: `text` only.
-- Use existing `Exercises.id` values. To add an exercise, append an `Exercises` row with `source` `coach`, an unused id such as `ex-sled-push`, a `name` and a `measure`.
+- Use existing `Exercises.id` values. `pattern` and `muscle_group` show what a week trains and what it leaves out. To add an exercise, append a row with `source` `coach`, an unused id such as `ex-sled-push`, `name`, `measure`, `pattern` and `muscle_group`.
 
 ### Stretches in any session
 
 - `Exercises` rows with a `stretch_type` are stretches: `dynamic` (moving) or `static` (held). `muscle_group` says what each is for.
-- Add them to runs, climbs, strength, hangboard, anything: `exercise` items with `part` `warmup` or `cooldown`, `sets`, and `duration_s` or `reps` (per side). The app offers each part as one timed routine.
+- Add them to runs, climbs, strength, hangboard, anything: `exercise` items with `part` `warmup` or `cooldown`, `sets`, and `duration_s` or `reps` (per side). The app runs each part as a timed routine.
 - For stretching on its own, plan a `mobility` session.
 
 ### Hangboard workouts
@@ -115,8 +114,8 @@ Write only to `PlanSessions`, `PlanItems`, `HangWorkouts` with `HangWorkoutItems
 
 ### Changing a plan
 
-- To change a planned session, edit its row and set `updated_at` to the current time. To drop it, set `deleted` TRUE. Never delete rows.
-- Leave rows alone once their `status` is no longer `planned`.
+- Edit the row and set `updated_at` to the current time. To drop it, set `deleted` TRUE. Never delete rows.
+- Leave a row alone once its `status` is not `planned`.
 
 ### Allowed values
 
@@ -126,19 +125,19 @@ Write only to `PlanSessions`, `PlanItems`, `HangWorkouts` with `HangWorkoutItems
 - `PlanItems.part`: `warmup`, `main`, `cooldown`
 - `PlanItems.grip`: `open_hand`, `half_crimp`, `full_crimp`, `three_finger_drag`, `pinch`, `sloper`, `jug`
 - `PlanItems.fingers`: `four`, `front_three`, `back_three`, `front_two`, `middle_two`, `back_two`
-- `HangWorkouts.protocol`: `max_hang`, `repeaters`, `min_edge`, `density`, `other`, `low_load`
 - `Exercises.measure`: `reps`, `time`, `distance`
 - `Exercises.muscle_group`: `neck`, `shoulders`, `chest`, `upper_back`, `lats`, `lower_back`, `abs`, `arms`, `forearms`, `hip_flexors`, `glutes`, `adductors`, `quads`, `hamstrings`, `calves`, `shins`, `full_body`
+- `Exercises.pattern`: `squat`, `hinge`, `single_leg`, `push_horizontal`, `push_vertical`, `pull_horizontal`, `pull_vertical`, `core`, `carry`, `grip`, `lower_leg`, `power`, `isolation`
 
 ## How to write
 
-- Append rows after the last row of the tab. Never insert rows above existing data, and never add, move or rename columns.
+- Append rows after the last row. Never insert rows above data, and never add, move or rename columns.
 - Send values as user-entered. The id, date, time, grade, enum and timestamp columns are formatted as plain text, so dates and ids stay text.
-- Then read back every range you wrote. Check that dates and ids came back exactly as sent and numbers came back as numbers. If anything changed, fix it and tell Tyler.
+- Then read back every range you wrote. Dates and ids must come back exactly as sent, and numbers as numbers. Fix what changed, and tell Tyler.
 
 ## Who writes what
 
-- Tyler's log tabs (`Sessions` and its detail tabs, `Checkins`, `WeekNotes`): the app only. Read them; never edit or delete them.
+- Tyler's log tabs (`Sessions` and its detail tabs, `Checkins`, `Mindfulness`, `WeekNotes`): the app only. Read them; never edit or delete them.
 - Plan tabs (`PlanSessions`, `PlanItems`): you. The app changes only `status`, `session_id`, `status_note` and `updated_at` on `PlanSessions`, and never deletes plan rows.
 - `Exercises`: you and the app may both add rows; only the app archives.
 - `HangWorkouts` and `HangWorkoutItems`: you and the app may both add and edit rows.

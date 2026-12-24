@@ -51,7 +51,7 @@ describe('from version 1 to the newest', () => {
     expect(ss.tab('HangWorkouts').cells).toHaveLength(6);
     expect(ss.tab('HangWorkoutItems').cells).toHaveLength(1 + 18);
     expect(ss.tab('Meta').cells[1]).toEqual(['schema_version', String(SCHEMA_VERSION), 'then', NOW]);
-    expect(log.join('\n')).toMatch(/Updated the Sheet from version 1 to 3/);
+    expect(log.join('\n')).toMatch(/Updated the Sheet from version 1 to 4/);
   });
 
   it('changes nothing the second time', () => {
@@ -86,7 +86,7 @@ describe('from version 1 to the newest', () => {
   });
 });
 
-describe('from version 2 to 3', () => {
+describe('from version 2 to 4, as on the real Sheet', () => {
   /** The library of a Sheet in use: seeded before there were new stretches, then changed by hand. */
   function version2(): FakeSpreadsheet {
     const ss = new FakeSpreadsheet();
@@ -98,7 +98,9 @@ describe('from version 2 to 3', () => {
     const at = headersOf('Exercises').indexOf('name');
     t.cells.find((r) => r[0] === 'ex-pigeon')![at] = 'My pigeon';
     t.cells.push(['01OWN', 'Own stretch', 'mobility', '', 'time', true, false, '=not a formula', 'tyler', false, 'then', 'then', false]);
-    ss.tab('PlanItems').cells[0]!.pop();
+    ss.tab('PlanItems').cells[0]!.splice(headersOf('PlanItems').indexOf('part'));
+    ss.tabs = ss.tabs.filter((x) => x.name !== 'Mindfulness');
+    ss.tab('Settings').cells = ss.tab('Settings').cells.filter((r) => !String(r[0]).startsWith('habit_'));
     ss.tab('Meta').cells[1]![1] = '2';
     return ss;
   }
@@ -107,16 +109,18 @@ describe('from version 2 to 3', () => {
   it('adds the stretches the Sheet lacks, and marks the ones it has', () => {
     const ss = version2();
     const before = structuredClone(ss.tab('Exercises').cells);
-    expect(run(ss).log.join('\n')).toMatch(/from version 2 to 3: added stretches/);
+    expect(run(ss).log.join('\n')).toMatch(/from version 2 to 4: added stretches[\s\S]*mindfulness log/);
     const rows = library(ss);
     for (const s of SEED_STRETCHES) expect(rows.get(s.id), s.id).toMatchObject({ stretch_type: s.stretch_type, muscle_group: s.muscle_group, deleted: false });
     expect(rows.get('ex-pigeon')).toMatchObject({ name: 'My pigeon', created_at: NOW });
-    expect(rows.get('ex-back-squat')).toMatchObject({ stretch_type: null, muscle_group: null });
+    expect(rows.get('ex-back-squat')).toMatchObject({ stretch_type: null, muscle_group: 'quads', pattern: 'squat' });
     expect(rows.get('01OWN')).toMatchObject({ name: 'Own stretch', notes: '=not a formula', stretch_type: null });
     // Every old cell is as it was, and no id appears twice.
     before.forEach((r, i) => expect(ss.tab('Exercises').cells[i]!.slice(0, r.length)).toEqual(r));
     expect(rows.size).toBe(ss.tab('Exercises').cells.length - 1);
     expect(ss.tab('PlanItems').cells[0]).toEqual(headersOf('PlanItems'));
+    expect(ss.tab('Mindfulness').cells).toEqual([headersOf('Mindfulness')]);
+    expect(ss.tab('Settings').cells.map((r) => r[0])).toContain('habit_meditation');
   });
 
   it('leaves a type alone that is filled in already', () => {

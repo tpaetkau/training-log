@@ -15,6 +15,7 @@ import { firstLegs, isEndurance, stairVert, sumOf, syncLegs, type Leg } from './
 import { blankRow, fillRow, mergeRows, newestFirst, savedAround, slimRow, upsertRow } from './core/rows';
 import { groupSets, type Exercise, type StrengthSet } from './core/sets';
 import { asTargets, byOrder, type Workout, type WorkoutLine } from './core/workouts';
+import { amountDone, LOGGED_FROM_S, type MindRow } from './core/mind';
 import { onlyStretches, stretchesLeft, type Line, type Part } from './core/stretches';
 import type { KeyValue } from './core/storage';
 import { ulid } from './core/ulid';
@@ -51,6 +52,7 @@ export const updateReady = signal(false);
 
 const fetched = signal<Session[]>([]);
 const fetchedCheckins = signal<Checkin[]>([]);
+const fetchedMind = signal<MindRow[]>([]);
 const details = signal<Record<string, Detail>>({});
 const fetchedPlan = signal<PlanSession[]>([]);
 const fetchedNotes = signal<WeekNote[]>([]);
@@ -124,6 +126,7 @@ function connect(c: Connection): void {
     library.value = { ...NO_LIBRARY, ...store.get<Library>('library') };
     fetched.value = store.get('sessions') ?? [];
     fetchedCheckins.value = store.get('checkins') ?? [];
+    fetchedMind.value = store.get('mind') ?? [];
     details.value = readDetails();
     fetchedPlan.value = store.get('plan') ?? [];
     fetchedNotes.value = store.get('notes') ?? [];
@@ -136,6 +139,7 @@ function connect(c: Connection): void {
     connection.value = c;
     draftsChanged.value++;
   });
+  recoverListening();
   // Forms that were open when the app was closed count as left, except the one on screen again now.
   const onScreen = route.value.split('/')[1];
   for (const d of drafts.all()) if (!d.closed && d.id !== onScreen) leaveSession(d.id);
@@ -153,6 +157,7 @@ export function disconnect(): void {
     connection.value = null;
     fetched.value = [];
     fetchedCheckins.value = [];
+    fetchedMind.value = [];
     details.value = {};
     fetchedPlan.value = [];
     fetchedNotes.value = [];
@@ -174,7 +179,7 @@ export async function refresh(): Promise<void> {
     const week = mondayOf(day);
     const [boot, log, deep, plan] = await Promise.all([
       call('bootstrap', {}),
-      call('read', { tabs: ['Sessions', 'Checkins'] }),
+      call('read', { tabs: ['Sessions', 'Checkins', 'Mindfulness'] }),
       call('read', { tabs: ['Sessions', ...CHILD_TABS.Sessions], from: addDays(day, -DETAIL_DAYS), to: addDays(day, 7) }),
       call('read', { tabs: ['PlanSessions', 'PlanItems', 'WeekNotes'], from: addDays(week, -7 * PLAN_WEEKS.back), to: addDays(week, 7 * PLAN_WEEKS.ahead + 6) }),
     ]);
@@ -184,6 +189,7 @@ export async function refresh(): Promise<void> {
       library.value = mergeLibrary(boot.tabs, boot.now);
       fetched.value = mergeRows(fetched.value, log.tabs.Sessions ?? [], log.now);
       fetchedCheckins.value = mergeRows(fetchedCheckins.value, log.tabs.Checkins ?? [], log.now);
+      fetchedMind.value = mergeRows(fetchedMind.value, log.tabs.Mindfulness ?? [], log.now);
       const newer = Object.entries(details.value).filter(([id, d]) => savedAround(d.at, deep.now) && d.at === fetched.value.find((r) => r.id === id)?.updated_at);
       details.value = { ...detailsFrom(deep.tabs), ...Object.fromEntries(newer) };
       fetchedPlan.value = mergeRows(fetchedPlan.value, plan.tabs.PlanSessions ?? [], plan.now);
@@ -198,6 +204,7 @@ export async function refresh(): Promise<void> {
     store.set('library', library.value);
     store.set('sessions', fetched.value);
     store.set('checkins', fetchedCheckins.value);
+    store.set('mind', fetchedMind.value);
     store.set('plan', fetchedPlan.value);
     store.set('notes', fetchedNotes.value);
     store.set('planItems', planItems.value);
@@ -289,6 +296,10 @@ function rowSaved(tab: DraftTab, unit: SavedUnit): void {
   if (tab === 'WeekNotes') {
     fetchedNotes.value = upsertRow(fetchedNotes.value, row as WeekNote);
     return void store.set('notes', fetchedNotes.value);
+  }
+  if (tab === 'Mindfulness') {
+    fetchedMind.value = upsertRow(fetchedMind.value, row as MindRow);
+    return void store.set('mind', fetchedMind.value);
   }
   if (tab === 'Checkins') {
     fetchedCheckins.value = upsertRow(fetchedCheckins.value, row as Checkin);
@@ -481,6 +492,41 @@ export function checkinFor(date: string): Checkin | undefined {
   draftsChanged.value;
   const draft = drafts.all().find((d) => d.tab === 'Checkins' && d.row.date === date);
   return (draft?.row as Checkin | undefined) ?? fetchedCheckins.value.find((c) => c.date === date);
+}
+
+/** Body scans and meditations, this phone's own on top, newest first. */
+export const mindRows = computed<MindRow[]>(() => {
+  draftsChanged.value;
+  let rows = fetchedMind.value;
+  if (!connection.value) return [];
+  for (const d of drafts.all()) if (d.tab === 'Mindfulness' && d.rev > 0) rows = upsertRow(rows, d.row as MindRow);
+  return rows.filter((r) => !hidden.value.has(r.id!)).sort(newestFirst);
+});
+
+/** Log one, done with or without the app. Returns its id. */
+export function addMind(values: Partial<MindRow>): string {
+  const id = values.id ?? ulid();
+  drafts.open('Mindfulness', { ...blankRow('Mindfulness'), ...values, id } as AnyRow);
+  drafts.edit(id, {});
+  drafts.close(id);
+  return id;
+}
+
+interface Kept {
+  row: AnyRow;
+  /** Seconds he had heard. */
+  heard: number;
+}
+/** Remember a recording that is playing, in case the phone closes the app. */
+export const keepListening = (now: Kept | null): void => void (now ? store.set('listening', now) : store.remove('listening'));
+
+/** The app was closed while a recording played. Log what he heard of it. */
+function recoverListening(): void {
+  const was = store.get<Kept>('listening');
+  if (!was) return;
+  store.remove('listening');
+  if (drafts.get(was.row.id as string)) drafts.discard(was.row.id as string);
+  if (was.heard >= LOGGED_FROM_S && was.row.planned_min) addMind({ ...(was.row as MindRow), ...amountDone(was.heard, Number(was.row.planned_min) * 60) });
 }
 
 /** Sessions on this phone and in the Sheet that have child rows, newest first. For "last time". */
@@ -791,13 +837,14 @@ function reviveDraft(d: Draft, updated_at: string | null): void {
   drafts.close(d.id);
 }
 
-type Deletable = 'Sessions' | 'Exercises' | 'Locations' | 'Templates' | 'HangWorkouts';
+type Deletable = 'Sessions' | 'Mindfulness' | 'Exercises' | 'Locations' | 'Templates' | 'HangWorkouts';
 
 const knownRow = (tab: Deletable, id: string): AnyRow | undefined =>
-  (tab === 'Sessions' ? (fetched.value as AnyRow[]) : (library.value[tab] as AnyRow[])).find((r) => r.id === id);
+  (tab === 'Sessions' ? (fetched.value as AnyRow[]) : tab === 'Mindfulness' ? (fetchedMind.value as AnyRow[]) : (library.value[tab] as AnyRow[])).find((r) => r.id === id);
 
 function forget(tab: Deletable, id: string): void {
   if (tab === 'Sessions') keepSessions(fetched.value.filter((r) => r.id !== id));
+  else if (tab === 'Mindfulness') store.set('mind', (fetchedMind.value = fetchedMind.value.filter((r) => r.id !== id)));
   else keepLibrary({ [tab]: (library.value[tab] as AnyRow[]).filter((r) => r.id !== id) });
 }
 

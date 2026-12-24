@@ -8,6 +8,7 @@ import { HangEdit, HangList, HangPlanPreview, HangPreview, HangRunScreen } from 
 import { History } from './screens/history';
 import { ExerciseScreen, PlaceScreen, WorkoutScreen } from './screens/library-edit';
 import { Library } from './screens/library';
+import { ListenScreen, MindLogScreen, MindScreen, ProgramScreen } from './screens/mind';
 import { NewSession } from './screens/new';
 import { PlanScreen } from './screens/plan';
 import { SessionScreen } from './screens/session';
@@ -26,6 +27,9 @@ function Screen() {
   if (name === 'hang-plan' && id) return <HangPlanPreview key={id} id={id} />;
   if (name === 'hang-edit' && id) return <HangEdit key={id} id={id} />;
   if (name === 'hang-run' && id) return <HangRunScreen key={id} id={id} />;
+  if (name === 'mind') return id ? <ProgramScreen key={id} id={id} /> : <MindScreen />;
+  if (name === 'listen' && id) return <ListenScreen key={id} id={id} />;
+  if (name === 'mind-log' && id) return <MindLogScreen key={id} id={id} />;
   if (name === 'stretch') return id ? <StretchPlanScreen key={route.value} id={id} part={part ?? 'all'} /> : <StretchScreen />;
   if (name === 'stretch-run' && id) return <StretchRunScreen key={id} id={id} />;
   if (name === 'gym' && id) return <GymScreen key={id} id={id} />;

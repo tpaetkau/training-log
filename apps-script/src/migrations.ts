@@ -4,7 +4,7 @@
  */
 import { rowToCells } from '../../shared/cells';
 import { headersOf, SCHEMA_VERSION } from '../../shared/schema';
-import { SEED_STRETCHES } from '../../shared/seed';
+import { SEED_EXERCISES, SEED_STRETCHES } from '../../shared/seed';
 import { nowIso } from './time';
 
 export interface Step {
@@ -18,27 +18,23 @@ export const STEPS: readonly Step[] = [
     to: 2,
     what: 'added hangboard workouts, and columns for videos, boulder grades, gym climbs and hangs.',
   },
-  { to: 3, what: 'added stretches, and a column for the part of a planned session.', run: addStretches },
+  { to: 3, what: 'added stretches, and a column for the part of a planned session.' },
+  { to: 4, what: 'added the mindfulness log, movement patterns and rep ranges.', run: updateLibrary },
 ];
 
 /**
- * Seeding only fills empty tabs, so a Sheet in use gets the new stretches here. Stretches it already has only
- * get their type and muscle group, in cells that are still blank. Safe to run twice.
+ * Seeding only fills empty tabs, so a Sheet in use gets the new stretches here. Exercises it already has only
+ * get their facts (stretch type, main muscle, movement pattern), in cells that are still blank. Safe to run twice.
  */
-function addStretches(ss: GoogleAppsScript.Spreadsheet.Spreadsheet): void {
+function updateLibrary(ss: GoogleAppsScript.Spreadsheet.Spreadsheet): void {
   const sh = ss.getSheetByName('Exercises')!;
   const headers = headersOf('Exercises');
-  const [type, group] = [headers.indexOf('stretch_type'), headers.indexOf('muscle_group')];
+  const facts = ['stretch_type', 'muscle_group', 'pattern'] as const;
+  const first = headers.indexOf(facts[0]);
   const count = Math.max(sh.getLastRow() - 1, 0);
   const rows = count ? sh.getRange(2, 1, count, headers.length).getValues() : [];
-  const seeds = new Map(SEED_STRETCHES.map((s) => [s.id, s] as const));
-  if (count) {
-    const facts = rows.map((r) => {
-      const seed = seeds.get(String(r[0]));
-      return [r[type] || seed?.stretch_type || '', r[group] || seed?.muscle_group || ''];
-    });
-    sh.getRange(2, type + 1, count, 2).setValues(facts);
-  }
+  const seeds = new Map(SEED_EXERCISES.map((s) => [s.id, s] as const));
+  if (count) sh.getRange(2, first + 1, count, facts.length).setValues(rows.map((r) => facts.map((f, i) => r[first + i] || seeds.get(String(r[0]))?.[f] || '')));
   const known = new Set(rows.map((r) => String(r[0])));
   const now = nowIso();
   const added = SEED_STRETCHES.filter((s) => !known.has(s.id)).map((s) =>

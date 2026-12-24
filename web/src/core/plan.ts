@@ -55,7 +55,7 @@ export function describeItem(item: PlanItem, exercise: Exercise | undefined, uni
     item.duration_s !== null
       ? `${item.item_type === 'hang' && item.reps !== null && item.reps > 1 ? `${item.reps} x ` : ''}${minutes(item.duration_s)}`
       : item.reps !== null
-        ? String(item.reps)
+        ? `${item.reps}${item.reps_max !== null && item.reps_max > item.reps ? `-${item.reps_max}` : ''}`
         : null;
   const count = item.item_type === 'interval' ? (item.sets ?? item.reps) : item.sets;
   const work = [count === null ? null : each ? `${count} x ${each}` : `${count} ${count === 1 ? 'set' : 'sets'}`, count === null ? each : null].filter(Boolean).join('');
@@ -156,12 +156,12 @@ export function itemTabs(items: readonly PlanItem[]): Array<'StrengthSets' | 'Cl
   return (['StrengthSets', 'ClimbEntries', 'HangSets'] as const).filter((t) => has(t === 'StrengthSets' ? 'exercise' : t === 'ClimbEntries' ? 'climb' : 'hang'));
 }
 
-/** A set as prescribed. Without a planned load, the load from last time stays. */
+/** A set as prescribed. Without a planned load, the load from last time stays. So do reps that are inside a planned range. */
 export function plannedSet(suggested: StrengthSet, item: PlanItem): StrengthSet {
   return {
     ...suggested,
     set_type: 'work',
-    reps: item.reps ?? suggested.reps,
+    reps: item.reps !== null && item.reps_max !== null && suggested.reps !== null && suggested.reps >= item.reps && suggested.reps <= item.reps_max ? suggested.reps : (item.reps ?? suggested.reps),
     load_kg: item.load_kg ?? suggested.load_kg,
     duration_s: item.duration_s ?? suggested.duration_s,
   };

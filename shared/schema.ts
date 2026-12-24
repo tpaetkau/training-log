@@ -11,7 +11,7 @@
  * New columns go at the right-hand end of a tab, after `deleted`, never in the middle.
  */
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 export const TIMEZONE = 'America/Vancouver';
 
 // ---------------------------------------------------------------------------
@@ -89,7 +89,7 @@ export const PLAN_ITEM_TYPES = ['exercise', 'hang', 'climb', 'interval', 'note']
 export const PLAN_PARTS = ['warmup', 'main', 'cooldown'] as const;
 /** static: held still. dynamic: moving. */
 export const STRETCH_TYPES = ['static', 'dynamic'] as const;
-/** What a stretch is for, from head to toe. */
+/** The main muscles, from head to toe. */
 export const MUSCLE_GROUPS = [
   'neck',
   'shoulders',
@@ -109,6 +109,23 @@ export const MUSCLE_GROUPS = [
   'shins',
   'full_body',
 ] as const;
+/** How a strength exercise moves. Used to see what a training week leaves out. */
+export const MOVEMENT_PATTERNS = [
+  'squat',
+  'hinge',
+  'single_leg',
+  'push_horizontal',
+  'push_vertical',
+  'pull_horizontal',
+  'pull_vertical',
+  'core',
+  'carry',
+  'grip',
+  'lower_leg',
+  'power',
+  'isolation',
+] as const;
+export const MIND_KINDS = ['body_scan', 'meditation'] as const;
 export const EXERCISE_MEASURES = ['reps', 'time', 'distance'] as const;
 export const EXERCISE_SOURCES = ['seed', 'tyler', 'coach'] as const;
 export const LOCATION_TYPES = ['gym', 'climbing_gym', 'crag', 'trail', 'stairwell', 'home', 'other'] as const;
@@ -331,7 +348,13 @@ export const TABS = [
         values: STRETCH_TYPES,
         description: 'Marks a stretch: static is held still, dynamic is moving. Blank for every other exercise.',
       },
-      { name: 'muscle_group', type: 'enum', values: MUSCLE_GROUPS, description: 'What a stretch is mainly for. Blank for other exercises.' },
+      { name: 'muscle_group', type: 'enum', values: MUSCLE_GROUPS, description: 'The main muscles it trains or stretches.' },
+      {
+        name: 'pattern',
+        type: 'enum',
+        values: MOVEMENT_PATTERNS,
+        description: 'Movement pattern of a strength exercise. Blank for stretches. Use it with muscle_group to see what the training leaves out.',
+      },
     ],
   },
   {
@@ -533,6 +556,7 @@ export const TABS = [
         values: PLAN_PARTS,
         description: 'When in the session: warmup, main or cooldown. Blank means main. The app offers the stretches of each part with a timer.',
       },
+      { name: 'reps_max', type: 'int', min: 0, description: 'Top of a rep range: reps 8 with reps_max 12 means 8 to 12 per set. Blank for a fixed number.' },
     ],
   },
   {
@@ -724,6 +748,29 @@ export const TABS = [
     ],
   },
   {
+    name: 'Mindfulness',
+    kind: 'table',
+    writer: 'app',
+    description: 'Body scans and meditations: one row each time.',
+    columns: [
+      APP_ID,
+      { name: 'date', type: 'date', required: true, description: 'The day it counts for, YYYY-MM-DD. An evening scan after midnight counts for the day before.' },
+      { name: 'start_time', type: 'time', description: 'Start time, HH:MM 24-hour.' },
+      { name: 'kind', type: 'enum', values: MIND_KINDS, required: true, description: 'body_scan (slow mobility from head to toe) or meditation.' },
+      { name: 'title', type: 'text', required: true, description: 'What it was, e.g. "Evening body scan".' },
+      { name: 'program', type: 'text', description: "The app's name for the recording. Blank if Tyler did it without the app." },
+      { name: 'planned_min', type: 'number', unit: 'min', min: 0, description: 'Length he chose.' },
+      { name: 'done_min', type: 'number', unit: 'min', min: 0, description: 'Minutes he did.' },
+      { name: 'completed', type: 'bool', description: 'TRUE if he did at least 80% of it.' },
+      scale5('calm_before', 'How calm he felt before,'),
+      scale5('calm_after', 'How calm he felt after,'),
+      NOTES,
+      CREATED_AT,
+      UPDATED_AT,
+      DELETED,
+    ],
+  },
+  {
     name: 'WeekNotes',
     kind: 'table',
     writer: 'app',
@@ -772,6 +819,9 @@ export const SETTINGS = [
     numeric: { min: 0, max: 1800, integer: true },
     description: 'Default rest timer between sets.',
   },
+  { key: 'habit_morning_scan', default: 'on', values: ['on', 'off'], description: 'Whether a morning body scan is a daily habit.' },
+  { key: 'habit_evening_scan', default: 'on', values: ['on', 'off'], description: 'Whether an evening body scan is a daily habit.' },
+  { key: 'habit_meditation', default: 'on', values: ['on', 'off'], description: 'Whether meditation is a daily habit.' },
 ] as const satisfies readonly KeyDef[];
 
 // ---------------------------------------------------------------------------

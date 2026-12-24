@@ -1,0 +1,8 @@
+=== silent
+title: Silent timer
+kind: meditation
+group: silent
+lengths: 5 10 15 20 30
+summary: Your own practice. A bell to begin, one halfway, and two at the end.
+---
+@bell halfway

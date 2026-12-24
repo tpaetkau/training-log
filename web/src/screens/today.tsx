@@ -2,6 +2,7 @@ import { addDays } from '../../../shared/dates';
 import { showDate, today } from '../core/clock';
 import { blocks, byPlanOrder, chosen, linked } from '../core/plan';
 import { checkinFor, go, live, loaded, openLogged, plan, refreshing, sessions, startGym, useDraft, waiting } from '../state';
+import { HabitCard } from '../ui/habits';
 import { PlanDay, PlanProblems } from '../ui/plan-card';
 import { SessionList } from '../ui/session-list';
 import { Shell } from '../ui/shell';
@@ -26,6 +27,7 @@ export function Today() {
       <LiveNow />
       <PlanProblems />
       <CheckinCard day={day} />
+      <HabitCard />
       {planned.length > 0 ? <PlanDay rows={planned} /> : loaded.value && <p class="empty">No plan for today.</p>}
       <button type="button" class={planned.length ? 'big' : 'primary'} onClick={() => go('new')}>{planned.length ? 'Log something else' : 'Log a session'}</button>
       <div class="buttons three">

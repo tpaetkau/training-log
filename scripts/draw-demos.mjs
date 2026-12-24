@@ -278,15 +278,93 @@ const DEMOS = {
   },
 };
 
-mkdirSync(out, { recursive: true });
+// ---------------------------------------------------------------------------
+// The body scan's movements, all lying on the back. Shown slowly while the voice guides them.
+// ---------------------------------------------------------------------------
+
+const mat = () => line([[40, 396], [472, 396]], ROOM, 5);
+const arrow = (d, tip, turn) => curve(d, PROP, 6) + line([add(tip, polar(turn + 150, 18)), tip, add(tip, polar(turn - 150, 18))], PROP, 6);
+const LYING = { shoulder: [180, 356], hip: [296, 360], elbow: [-1, -1], knee: [-1, -1] };
+
+const MOVES = {
+  'mob-head-turn': () => {
+    // From above: the face turns to one side, the shoulders stay.
+    const pose = (t) =>
+      shape([[[[118, 436], [394, 436]], 96], [[[256, 330], [256, 420]], 70]]) +
+      `<ellipse cx="256" cy="214" rx="92" ry="112" stroke="${NEAR}" stroke-width="5" fill="${PANEL}"/>` +
+      [-1, 1].map((d) => { const x = 256 + t * 52 + d * 36 * (1 - 0.25 * Math.abs(t)); return curve(`M${n(x - 15)} 200Q${n(x)} 212 ${n(x + 15)} 200`, NEAR, 5); }).join('') +
+      line([[256 + t * 60, 214], [256 + t * 74, 246], [256 + t * 58, 252]], NEAR, 5) +
+      curve(`M${n(236 + t * 54)} 280Q${n(256 + t * 54)} 288 ${n(276 + t * 54)} 280`, NEAR, 5) +
+      (t ? arrow(t > 0 ? 'M300 74Q356 86 384 134' : 'M212 74Q156 86 128 134', t > 0 ? [384, 134] : [128, 134], t > 0 ? 62 : 118) : '');
+    return [pose(-1), pose(0), pose(1)];
+  },
+  'mob-shoulder-reach': () => {
+    const pose = (near, far) => mat() + side({ ...LYING, hands: [near, far], ankles: [[404, 384], [412, 382]], feet: [0, 0] });
+    return [pose([182, 226], [286, 376]), pose([286, 380], [186, 224])];
+  },
+  'mob-wrist-circles': () => {
+    const wrist = [256, 318];
+    const pose = (turn) => {
+      const palm = add(wrist, polar(-90 + turn, 74));
+      const tips = add(palm, polar(-90 + turn * 1.15, 82));
+      const thumb = add(add(wrist, polar(-90 + turn, 40)), polar(-90 + turn + 58, 56));
+      return (
+        `<ellipse cx="256" cy="176" rx="112" ry="42" stroke="${PROP}" stroke-width="6" stroke-dasharray="4 15" fill="none"/>` +
+        shape([[[[256, 490], wrist], 66], [[wrist, palm], 60], [[palm, tips], 44], [[add(wrist, polar(-90 + turn, 34)), thumb], 24]]) +
+        curve('M352 214L374 194L354 170', PROP, 6)
+      );
+    };
+    return [pose(-38), pose(0), pose(38)];
+  },
+  'mob-pelvic-tilt': () => {
+    // The lower back lifts off the floor a little, then sinks into it.
+    const pose = (waist, hip, sink) => {
+      const k = [366, 292];
+      const legs = (dx, color) => shape([[[hip, add(k, [dx, 0])], 36], [[add(k, [dx, 0]), [408 + dx, 380]], 25], [[[408 + dx, 380], [444 + dx, 382]], 16]], color);
+      return (
+        mat() + legs(10, FAR) +
+        shape([[[[168, 362], [236, waist], hip], 48], [[[168, 362], [140, 366]], 20], [[[112, 366], [112, 366]], 49]]) +
+        legs(0, NEAR) + shape([[[[172, 366], [226, 384], [286, 384]], 20]]) +
+        (sink ? arrow('M236 262L236 306', [236, 306], 90) : arrow('M236 306L236 262', [236, 262], -90))
+      );
+    };
+    return [pose(338, [300, 358], false), pose(366, [298, 356], true)];
+  },
+  'mob-knee-drops': () => {
+    // From above: both knees fall to one side, the shoulders stay on the floor.
+    const pose = (d) => {
+      const x = (v) => 256 + d * v;
+      const leg = (dy, color) => shape([[[[x(dy ? -16 : 16), 300], [x(112), 330 + dy]], 38], [[[x(112), 330 + dy], [x(30), 408 + dy]], 27], [[[x(30), 408 + dy], [x(20), 432 + dy]], 18]], color);
+      return (
+        `<rect x="56" y="34" width="400" height="446" rx="18" stroke="${ROOM}" stroke-width="5" fill="none"/>` +
+        leg(26, FAR) +
+        shape([[[[212, 152], [300, 152]], 34], [[[224, 160], [238, 290]], 40], [[[288, 160], [274, 290]], 40], [[[256, 160], [256, 292]], 50], [[[256, 150], [256, 116]], 22], [[[256, 90], [256, 90]], 54]]) +
+        shape([[[[212, 154], [150, 176], [96, 168]], 21]]) + shape([[[[300, 154], [362, 176], [416, 168]], 21]]) +
+        leg(0, NEAR) + arrow(`M${x(-40)} 372Q${x(-96)} 366 ${x(-110)} 330`, [x(-110), 330], -90)
+      );
+    };
+    // The arrow shows where the knees go next.
+    return [pose(1), pose(-1)];
+  },
+  'mob-heel-slide': () => {
+    const pose = (ankle, d) =>
+      mat() + side({ ...LYING, hands: [[290, 380], [284, 376]], ankles: [ankle, [392, 382]], feet: [d < 0 ? -60 : 0, 0] }) +
+      arrow(d > 0 ? 'M396 428L456 428' : 'M456 428L396 428', d > 0 ? [456, 428] : [396, 428], d > 0 ? 0 : 180);
+    return [pose([386, 384], 1), pose([474, 378], -1)];
+  },
+};
+
 let files = 0;
-for (const [id, draw] of Object.entries(DEMOS)) {
-  draw().forEach((body, i) => {
-    writeFileSync(
-      join(out, `${id}-${i + 1}.svg`),
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" stroke-linecap="round" stroke-linejoin="round">${body}</svg>\n`,
-    );
-    files++;
-  });
+for (const [folder, set] of [[out, DEMOS], [join(out, '../../moves'), MOVES]]) {
+  mkdirSync(folder, { recursive: true });
+  for (const [id, draw] of Object.entries(set)) {
+    draw().forEach((body, i) => {
+      writeFileSync(
+        join(folder, `${id}-${i + 1}.svg`),
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" stroke-linecap="round" stroke-linejoin="round">${body}</svg>\n`,
+      );
+      files++;
+    });
+  }
 }
-console.log(`Drew ${files} frames for ${Object.keys(DEMOS).length} exercises.`);
+console.log(`Drew ${files} frames for ${Object.keys(DEMOS).length} exercises and ${Object.keys(MOVES).length} movements.`);
