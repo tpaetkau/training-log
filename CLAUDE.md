@@ -16,7 +16,7 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `board.ts` the hangboard's holds. `seed-hangs.ts` hangboard workouts to start with.
   - `units.ts` kg and lb. `grades.ts` climbing grades and `grade_index`.
   - `dates.ts` calendar math on YYYY-MM-DD text.
-  - `seed.ts` seed exercise library.
+  - `seed.ts` seed exercise library, stretches included.
   - `coach-guide.md` hand-written coach guide with `{{placeholders}}`; `docs.ts` renders it.
 - `apps-script/` backend (clasp project)
   - `src/main.ts` bundle entry. `build.mjs` bundles to `dist/Code.js` with esbuild.
@@ -28,7 +28,7 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `src/generated/readme-rows.json` generated; do not edit.
 - `scripts/` `gen-docs.ts` (COACH.md + README tab rows), `gas-create.mjs` (create a Sheet + bound script), `gas-deploy.mjs` (push + publish the web app), `gen-icons.mjs` (app icons), `check-privacy.ts` (part of `npm run check`), `build-demos.mjs` and `draw-demos.mjs` (exercise pictures).
 - `tests/` vitest unit tests; `fake-sheet.ts` is an in-memory Sheet that runs the real request path.
-- `tests-api/` integration tests against the TEST Sheet. `plan.test.ts` needs the sample week of 2026-12-21 there; don't edit those rows.
+- `tests-api/` integration tests against the TEST Sheet. `plan.test.ts` needs the sample week of 2026-12-21 and the run of 2026-12-28 there; don't edit those rows.
 - `web/` the PWA: Preact, signals, Vite. Hash routes, one bundle, no router library.
   - `src/core/drafts.ts` drafts and autosave; read its header before touching saves. `api.ts` client, `connection.ts` URL and token, `rows.ts`, `storage.ts`, `clock.ts`.
   - `src/state.ts` everything the screens show, and the actions they call. `src/screens/`, `src/panels/` (one logger per kind of session), `src/ui/`, `src/style.css`.
@@ -37,6 +37,7 @@ Tyler's training log: a Google Sheet (`training-log-db`) as the database, a cont
   - `src/core/hang-run.ts` a hangboard workout while it runs, pure; `src/hang-timer.ts` drives it (beeps, screen lock, a save after every set); `src/screens/hang.tsx` list, preview, editor, timer and end screen; `src/ui/board.tsx` the board picture (our own drawing), `src/ui/blocks.tsx` the hangs editor.
   - `src/core/progress.ts` what the Progress charts show, pure; `src/screens/progress.tsx` (inside History) and `src/ui/plot.tsx`, the one chart component. `src/core/export.ts` CSV, and a zip without a library.
   - `src/core/demos.ts`, `videos.ts`, `src/ui/demo.tsx` exercise pictures and video links. Pictures have their own cache in `sw.js`, outside the app shell.
+  - `src/core/stretches.ts` stretches: wording, cues, what a plan still asks for, and a routine while it runs, pure. `src/stretch-timer.ts` drives it, `src/screens/stretch.tsx` has the picker, the preview, the running screen and the buttons inside other sessions. `src/ready.ts` is what every timer does as it starts.
   - `src/ui/row-log.tsx` the control every logger shares: rows logged so far, and the next one filled in from the last.
   - `src/core/sets.ts`, `climbs.ts`, `hangs.ts`, `legs.ts`, `plan.ts`, `workouts.ts` the rules behind the loggers, the plan and saved workouts, without any screen.
   - `sw.js` the service worker; `vite.config.ts` fills in its file list and adds the content security policy.
@@ -157,6 +158,15 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - M6: Export takes two taps, because iOS opens the share sheet only right after a tap. It holds every tab but README, deleted rows included.
 - M7: `COACH.md` is close to its limit of 1,500 words (a unit test checks it). Cut something before you add to it.
 
+- S (stretches, Dec 24, 2026): A stretch is an `Exercises` row with a `stretch_type`, and its sets are `StrengthSets` rows in whatever session it belongs to. So pictures, videos, plans, saved workouts and "last time" work without a second set of tabs.
+- S: `PlanItems.part` says warm-up, main or cool-down. Missing warm-up or cool-down work never makes a session `partial` (`missingWork`).
+- S: Schema version 3 adds the new stretches to a Sheet in use (`addStretches` in `migrations.ts`), because seeding only fills empty tabs.
+- S: Warming up starts the planned session. As long as it holds only stretches (`onlyWarm` in `state.ts`), "Continue" still opens the gym screen or the hangboard timer, in that same session.
+- S: The stretch clock pauses when the app is hidden, since no beep could tell him to change sides. Stretches counted in reps wait for a tap.
+- S: Progress and "Recent" exercises leave stretches out. A stretch logged by hand starts no rest unless the plan has one.
+- S: Pictures come from the same two sets as before, plus five own drawings. Workout Guide frames run from the start position into the stretch.
+- S: In browser tests with a fake clock, use `pass()` from `fixtures.ts` for long jumps. A single big jump runs into the app's 40 s limit on a save.
+
 ## Status
 
 - [x] M0. Both Sheets are set up and checked against the schema (Dec 23, 2026): tabs, headers, text formats, dropdowns, 73 exercises, README rows. A coach-style append through the Sheets connector passed on TEST.
@@ -168,5 +178,6 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - [x] M5 Library: exercises, places and saved workouts, with archive, delete and undo; start a session from a workout, or save one as a workout.
 - [x] Addendum 1, steps A to C: schema version 2, countdowns, exercise demos. Published, the real Sheet is at version 2, and Tyler's iPhone test passed (Dec 23, 2026). He can still check `private/demo-review.html`; remove any drawing or video he rejects.
 - [x] Addendum 1, steps D and E: gym climbing screen, hangboard timer. Tyler's iPhone test passed (Dec 23, 2026).
+- [ ] Stretches (schema version 3). Built and checked on TEST (Dec 24, 2026). Next: Tyler copies the real Sheet and runs setup, then deploy the API, then merge. Then his iPhone test, and new lines in the coach's project instructions.
 - [ ] M6 Progress and export. Published (Dec 23, 2026). Waiting for Tyler's iPhone test. The import was dropped.
-- [ ] M7 Handoff. Guides done (Dec 23, 2026). Open for Tyler: run **Training Log > Set up or repair sheet** on the real Sheet to refresh its README tab, and update the coach's project instructions.
+- [ ] M7 Handoff. Guides done, and the real Sheet's README tab is current (Dec 23, 2026). Open for Tyler: update the coach's project instructions.

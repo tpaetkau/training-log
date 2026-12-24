@@ -43,3 +43,13 @@ it('changes the status and nothing else, and puts it back', async () => {
   expect((await fail('setPlanStatus', { updates: [{ ...skip, status: 'done' }] })).code).toBe('conflict');
   await ok('setPlanStatus', { updates: [{ id: before.id!, updated_at: after.updated_at, status: before.status, status_note: before.status_note }] });
 });
+
+it('reads the stretches a coach put before and after a run', async () => {
+  const { tabs, problems } = await ok('read', { tabs: ['PlanSessions', 'PlanItems'], from: '2026-12-28', to: '2026-12-28' });
+  expect(problems).toEqual([]);
+  expect(tabs.PlanSessions!.map((p) => [p.id, p.session_type])).toEqual([['plan-20261228-1', 'run']]);
+  expect(tabs.PlanItems!.map((i) => [i.exercise_id, i.part, i.sets, i.duration_s, i.text])).toEqual([
+    ['ex-leg-swings', 'warmup', 1, 30, null],
+    ['ex-soleus-stretch', 'cooldown', 2, 45, 'Heel down.'],
+  ]);
+});

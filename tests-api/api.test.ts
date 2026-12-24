@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AnyRow, SavedUnit, SaveTab } from '../shared/api';
 import { SCHEMA_VERSION, TABS } from '../shared/schema';
 import { call, fail, ok, post } from './client';
+import { SEED_EXERCISES } from '../shared/seed';
 
 const run = `it${Date.now().toString(36)}`;
 /** A week of its own for each run, so runs never meet each other's check-ins. */
@@ -149,7 +150,8 @@ describe('the rest', () => {
   it('bootstrap returns the seeded library, and export every tab', async () => {
     const [boot, all] = await Promise.all([ok('bootstrap', {}), ok('export', {})]);
     expect(boot.tabs.HangWorkouts.length).toBeGreaterThanOrEqual(5);
-    expect(boot.tabs.Exercises.length).toBeGreaterThanOrEqual(73);
+    const known = new Map(boot.tabs.Exercises.map((e) => [e.id, e]));
+    for (const e of SEED_EXERCISES) expect(known.get(e.id), e.id).toMatchObject({ measure: e.measure, stretch_type: e.stretch_type, muscle_group: e.muscle_group });
     expect(boot.settings.map((s) => s.key)).toContain('load_unit');
     expect(boot.problems).toEqual([]);
     expect(Object.keys(all.tabs)).toEqual(TABS.map((t) => t.name).filter((n) => n !== 'README'));
