@@ -4,23 +4,23 @@
   "title": "Morning body scan",
   "kind": "body_scan",
   "group": "scan",
-  "summary": "Wake your joints from head to toe with small, slow movements, before you get up.",
+  "summary": "Standing up, let go of tension in one part of your body after another, from head to toe. A little movement wakes the joints.",
   "files": {
    "5": {
-    "v": "462a80d3",
-    "bytes": 758141
+    "v": "1cafecd5",
+    "bytes": 810076
    },
    "10": {
-    "v": "4642cfb4",
-    "bytes": 1202469
+    "v": "f285846e",
+    "bytes": 1159828
    },
    "15": {
-    "v": "3d9d610b",
-    "bytes": 1489502
+    "v": "9297280a",
+    "bytes": 1379579
    },
    "20": {
-    "v": "3d800263",
-    "bytes": 1626832
+    "v": "24fc8d59",
+    "bytes": 1490690
    }
   }
  },
@@ -29,23 +29,23 @@
   "title": "Evening body scan",
   "kind": "body_scan",
   "group": "scan",
-  "summary": "Let go of the day from head to toe. Very small movements, long breaths out, and a quiet end.",
+  "summary": "Standing up, put the day down, one part of your body after another, from head to toe. Long breaths out, and a quiet end.",
   "files": {
    "5": {
-    "v": "2732745e",
-    "bytes": 693979
+    "v": "be7a4d53",
+    "bytes": 791463
    },
    "10": {
-    "v": "eb50bdaa",
-    "bytes": 1020163
+    "v": "05aa4a41",
+    "bytes": 1089518
    },
    "15": {
-    "v": "4c2cb6b1",
-    "bytes": 1313219
+    "v": "a7f4b31a",
+    "bytes": 1289426
    },
    "20": {
-    "v": "07f1ffe9",
-    "bytes": 1490891
+    "v": "c90c4876",
+    "bytes": 1417664
    }
   }
  },

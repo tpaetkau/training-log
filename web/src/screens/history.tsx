@@ -3,7 +3,7 @@ import { addDays, mondayOf } from '../../../shared/dates';
 import { SESSION_TYPES } from '../../../shared/schema';
 import { showDate, today } from '../core/clock';
 import { TYPE_LABEL, type SessionType } from '../labels';
-import { loaded, refreshing, sessions, type Session } from '../state';
+import { go, loaded, refreshing, sessions, type Session } from '../state';
 import { Choice, Field } from '../ui/fields';
 import { SessionList } from '../ui/session-list';
 import { Shell } from '../ui/shell';
@@ -102,6 +102,9 @@ function Calendar({ rows }: { rows: Session[] }) {
           );
         })}
       </div>
+      {picked.value && picked.value <= today() && (
+        <button type="button" onClick={() => go(`new/${picked.value}`)}>Add activity on {showDate(picked.value, { month: 'long', day: 'numeric' })}</button>
+      )}
       {onDay.length ? <SessionList rows={onDay} /> : <p class="empty">{picked.value ? 'Nothing logged that day.' : 'Nothing logged this month.'}</p>}
     </>
   );

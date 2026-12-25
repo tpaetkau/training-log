@@ -1,6 +1,7 @@
 /** Body and mind: the habits, the library of recordings, the player, and the log behind them. */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnyRow } from '../../../shared/api';
+import { isDate } from '../../../shared/validate';
 import { showDate, timeNow, today } from '../core/clock';
 import { DEMOS } from '../core/demos';
 import { COURSE, cueAt, dayFor, describeMind, GROUPS, HABITS, habitView, lengthNear, lengthsOf, nextInCourse, programOf, PROGRAMS, type MindRow, type Program } from '../core/mind';
@@ -142,11 +143,17 @@ function Recent({ rows }: { rows: MindRow[] }) {
 function Without({ onClose }: { onClose: () => void }) {
   const [which, setWhich] = useState<string>('habit_meditation');
   const [minutes, setMinutes] = useState<number | null>(10);
+  const [date, setDate] = useState(dayFor(null));
   const habit = HABITS.find((h) => h.key === which)!;
   return (
     <div class="nested">
       <Choice label="What did you do?" options={HABITS.map((h) => ({ value: h.key as string, label: h.label }))} value={which} onChange={(v) => v && setWhich(v)} />
-      <NumberField label="Minutes" value={minutes} min={1} max={600} onChange={setMinutes} />
+      <div class="pair">
+        <Field label="Day">
+          {(f) => <input id={f} type="date" required max={today()} value={date} onInput={(e) => isDate(e.currentTarget.value) && setDate(e.currentTarget.value)} />}
+        </Field>
+        <NumberField label="Minutes" value={minutes} min={1} max={600} onChange={setMinutes} />
+      </div>
       <div class="buttons">
         <button type="button" onClick={onClose}>Cancel</button>
         <button
@@ -154,7 +161,7 @@ function Without({ onClose }: { onClose: () => void }) {
           class="log"
           disabled={!minutes}
           onClick={() => {
-            addMind({ date: dayFor(null), start_time: timeNow(), kind: which === 'habit_meditation' ? 'meditation' : 'body_scan', title: habit.label, done_min: minutes, completed: true });
+            addMind({ date, start_time: date === today() ? timeNow() : null, kind: which === 'habit_meditation' ? 'meditation' : 'body_scan', title: habit.label, done_min: minutes, completed: true });
             say(`${habit.label} logged.`);
             onClose();
           }}
@@ -231,8 +238,11 @@ export function ProgramScreen({ id }: { id: string }) {
           onChange={(scape) => scape && setPref({ scape })}
         />
         <Choice label="How calm are you right now?" hint="Optional. You’ll be asked again at the end." options={scale(1, 5)} value={calm} clearable ends={CALM} onChange={setCalm} />
-        {p.kind === 'body_scan' && <p class="hint">Lie on your back, on a mat or in bed. Every movement is small and slow, and nothing should hurt.</p>}
-        <p class="hint">Keep the app open while it plays. The screen goes dark by itself.</p>
+        {p.kind === 'body_scan' ? (
+          <p class="hint">Stand near a wall or a chair, and put the phone where you can see it. If you get dizzy or tired, sit down and go on from there. Nothing should hurt. Keep the app open while it plays.</p>
+        ) : (
+          <p class="hint">Keep the app open while it plays. The screen goes dark by itself.</p>
+        )}
         {problem && (
           <div class="notice warn" role="alert">
             <p>{problem}</p>
@@ -260,9 +270,9 @@ function Missing() {
 // While it plays
 // ---------------------------------------------------------------------------
 
-/** After this long without a touch, the screen goes dark. */
+/** After this long without a touch, the screen goes dark. Not in a body scan: he stands, and may want to look. */
 const DARK_AFTER_MS = 20000;
-/** Slow enough to follow lying down. */
+/** Slow enough for a breath. */
 const POSE_MS = 3200;
 
 export function ListenScreen({ id }: { id: string }) {
@@ -286,7 +296,7 @@ function Player() {
   const [ending, setEnding] = useState(false);
   useEffect(() => {
     setDark(false);
-    if (paused.value || ending) return;
+    if (paused.value || ending || l.program.kind === 'body_scan') return;
     const timer = setTimeout(() => setDark(true), DARK_AFTER_MS);
     return () => clearTimeout(timer);
   }, [touched, paused.value, ending]);
@@ -330,9 +340,10 @@ function Player() {
 }
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-const FRAMES: Record<string, number> = { 'mob-head-turn': 3, 'mob-shoulder-reach': 2, 'mob-wrist-circles': 3, 'mob-pelvic-tilt': 2, 'mob-knee-drops': 2, 'mob-heel-slide': 2 };
-/** The files of a movement: the scan's own drawings, or an exercise demo. */
-export const framesOf = (name: string): string[] => DEMOS.get(name)?.files ?? Array.from({ length: FRAMES[name] ?? 0 }, (_, i) => `moves/${name}-${i + 1}.svg`);
+/** Drawings with three poses. The others have two, such as a body part that lights up and fades. */
+const THREE = new Set(['mob-head-turn', 'mob-wrist-circles', 'mob-hip-circles']);
+/** The files of a picture: the scan's own drawings, or an exercise demo. */
+export const framesOf = (name: string): string[] => DEMOS.get(name)?.files ?? Array.from({ length: THREE.has(name) ? 3 : 2 }, (_, i) => `moves/${name}-${i + 1}.svg`);
 
 function Move({ name }: { name: string }) {
   const files = framesOf(name);
@@ -343,7 +354,7 @@ function Move({ name }: { name: string }) {
     const timer = setInterval(() => setStep((s) => (s + 1) % loop.length), POSE_MS);
     return () => clearInterval(timer);
   }, [paused.value]);
-  return <span class="move" role="img" aria-label="The movement">{files.map((f, i) => <img key={f} src={`./${f}`} alt="" class={loop[step] === i ? 'on' : ''} />)}</span>;
+  return <span class="move" role="img" aria-label={name.startsWith('body-') ? `Your ${name.slice(5)}` : 'The movement'}>{files.map((f, i) => <img key={f} src={`./${f}`} alt="" class={loop[step] === i ? 'on' : ''} />)}</span>;
 }
 
 // ---------------------------------------------------------------------------

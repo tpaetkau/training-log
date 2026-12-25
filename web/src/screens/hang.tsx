@@ -11,7 +11,7 @@ import {
   answerHang, beat, cameOff, closeWorkout, correctLast, endWorkout, setNextLoad, skipNextSet, startWorkout, togglePause, workout, type Workout,
 } from '../hang-timer';
 import {
-  addHangWorkout, archive, deleteRow, deleteSession, drafts, finishPlanned, go, goBack, hangItemsOf, hangWorkouts, history, itemsOf, leaveSession, loaded,
+  addHangWorkout, archive, dayDone, deleteRow, deleteSession, drafts, finishPlanned, go, goBack, hangItemsOf, hangWorkouts, history, itemsOf, leaveSession, loaded,
   newSession, openDraft, openLibrary, plan, say, sessions, startPlanned, useDraft, type HangWorkout, type Session,
 } from '../state';
 import { BoardPicture } from '../ui/board';
@@ -184,7 +184,7 @@ function Preview(props: { name: string; protocol: Hang['protocol']; blocks: Bloc
             Save as my own workout
           </button>
           {saved && <button type="button" onClick={() => go(`hang-edit/${saved.id}`)}>Edit this workout</button>}
-          {planned && <button type="button" class="quiet" onClick={() => go(`session/${startPlanned(planned)}`, true)}>Log it without the timer</button>}
+          {planned && <button type="button" class="quiet" onClick={() => go(`session/${startPlanned(planned, dayDone(planned))}`, true)}>Log it without the timer</button>}
         </section>
         {saved?.source_note && <p class="hint">{saved.source_note}</p>}
       </main>

@@ -69,7 +69,8 @@ Tests can't cover these. Try them after a big change, or after an iOS update:
 - Log a strength set. The rest timer beeps over your music, and the screen stays on.
 - Start a hang workout and lock the phone in the middle of a hang. When you come back, it asks whether you finished it.
 - Tap **Stretch**, pick two, and lie down. The beeps lead you through both sides without a tap. Lock the phone: the clock waits.
-- Start a body scan with music playing: the music stops and the voice begins, also in silent mode. After 20 seconds the screen goes dark. Lock the phone and see whether the voice goes on.
+- Start a body scan with music playing: the music stops and the voice begins, also in silent mode. Lock the phone and see whether the voice goes on. In a meditation, the screen goes dark after 20 seconds.
+- In Week, tap **Add activity** on an earlier day and log a run. It shows up on that day.
 - Log a climb at the gym, close the app fully, and open it again. The session is still there.
 - Do a check-in, then find it in the Sheet's `Checkins` tab.
 - Log a planned session and tap Finish. Its row in `PlanSessions` says `done`.

@@ -2,7 +2,7 @@
 // vite.config.ts fills in the version and the file list at build time. API calls are never touched.
 const VERSION = '__VERSION__';
 const FILES = __FILES__;
-// Exercise pictures live in a cache of their own. Its name changes only when a picture does, so it
+// Pictures of exercises and of the body scan live in a cache of their own. Its name changes only when a picture does, so it
 // survives app updates. A missing picture can never stop the app from installing.
 const DEMO_CACHE = '__DEMO_VERSION__';
 const DEMO_FILES = __DEMO_FILES__;
@@ -30,7 +30,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   // The page keeps recordings in a cache of its own.
   if (new URL(request.url).pathname.includes('/voice/')) return;
-  if (new URL(request.url).pathname.includes('/demos/')) return event.respondWith(demo(request));
+  if (/\/(demos|moves)\//.test(new URL(request.url).pathname)) return event.respondWith(demo(request));
   const wanted = request.mode === 'navigate' ? './index.html' : request;
   event.respondWith(caches.match(wanted, { ignoreSearch: true }).then((hit) => hit || fetch(request)));
 });

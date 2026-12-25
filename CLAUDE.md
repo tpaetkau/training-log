@@ -173,8 +173,11 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - B: One file per program and length, because an `<audio>` element with a whole file has the best chance to play on a locked iPhone. WebKit is known to stop sound in home-screen apps, so the app keeps the screen on and turns it dark instead.
 - B: The page fetches recordings and keeps them in the cache `voice`; the service worker leaves them alone. They play from a blob, so Safari's range requests don't matter.
 - B: `Mindfulness` rows are not `Sessions`: they would count as training. A habit counts at 80% heard; skipping ahead doesn't count as hearing. Under a minute isn't logged. Until 4:00 an evening belongs to the day before.
+- B: The body scans are done standing (Tyler, Dec 25, 2026), and are first of all about letting go of tension, one part of the body after another. Mobility such as wrist and ankle circles comes second. The part in question lights up on a standing figure (`body-*` in `public/moves/`). The screen stays on and bright in a scan; it goes dark only in meditations.
 - B: No push reminders: they need a server.
 - B: Groundwork for strength plans: every exercise has a `pattern` and a `muscle_group`, and `PlanItems.reps_max` gives rep ranges. Tyler will log one or two weeks of strength as a baseline, then the coach writes regular plans that build on it and fill the gaps. He will give the details then.
+
+- L (logging later, Dec 25, 2026): Any activity can go on an earlier day: `new/<date>`, from Week, from History's calendar, or by changing the day after "Log a session". A planned session whose day has passed is logged on that day, and one tap says he did it today instead. Timers always log on today.
 
 ## Status
 
@@ -188,6 +191,6 @@ npm run test:api         # integration tests, TEST Sheet only; needs .env.test.l
 - [x] Addendum 1, steps A to C: schema version 2, countdowns, exercise demos. Published, the real Sheet is at version 2, and Tyler's iPhone test passed (Dec 23, 2026). He can still check `private/demo-review.html`; remove any drawing or video he rejects.
 - [x] Addendum 1, steps D and E: gym climbing screen, hangboard timer. Tyler's iPhone test passed (Dec 23, 2026).
 - [ ] Stretches, body scans, meditation. Published, and the real Sheet is at version 4 (Dec 24, 2026). Waiting for Tyler's iPhone test: the voice, and whether it goes on when the phone is locked.
-- [ ] The coach. Tyler wants one update at the end, as a clean new version of the project instructions, once his changes are in (Dec 24, 2026). Until then don't hand him pieces to paste.
+- [ ] The coach. Tyler wants one update at the end, as a clean new version of the project instructions, once his changes are in (Dec 24, 2026). Until then don't hand him pieces to paste. Before that update, push the script and have him run setup once: the README tab still calls the body scan "slow mobility".
 - [ ] M6 Progress and export. Published (Dec 23, 2026). Waiting for Tyler's iPhone test. The import was dropped.
 - [ ] M7 Handoff. Guides done, and the real Sheet's README tab is current (Dec 23, 2026). Open for Tyler: update the coach's project instructions.

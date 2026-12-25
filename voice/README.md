@@ -34,6 +34,7 @@ Only new or changed lines are spoken again. It needs macOS, for `afconvert`.
 title, kind, group, lengths (minutes), summary, and end: quiet for no bell at the end
 ---
 @breath                  from here on, show the breathing circle
+@body-jaw                from here on, light up this part of the body (web/public/moves)
 @mob-head-turn           from here on, show this movement (web/public/moves, or an exercise id)
 A line of speech. ~2     then a pause, twice as long as a normal one
 10| Another line.        only in versions of 10 minutes or more

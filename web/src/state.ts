@@ -551,9 +551,9 @@ function hide(id: string, on: boolean): void {
 }
 
 /** Start a draft with every column present, so screens can treat it like a row from the Sheet. */
-export function newSession(session_type: SessionType, p?: PlanSession): string {
+export function newSession(session_type: SessionType, p?: PlanSession, date = today()): string {
   const id = ulid();
-  const row: Session = { ...blankRow('Sessions'), id, date: today(), session_type, source: 'app' };
+  const row: Session = { ...blankRow('Sessions'), id, date, session_type, source: 'app' };
   if (p) Object.assign(row, { title: p.title, plan_session_id: p.id });
   drafts.open('Sessions', row, editable(row, isEndurance(session_type) ? { EnduranceLegs: firstLegs(session_type) } : {}));
   pickPlanned(id);
@@ -561,10 +561,10 @@ export function newSession(session_type: SessionType, p?: PlanSession): string {
 }
 
 /** Start a session from a saved workout, with every exercise waiting and its numbers filled in. */
-export function startWorkout(w: Workout): void {
+export function startWorkout(w: Workout, date = today()): void {
   const id = ulid();
   const lines = linesOf(w.id!).filter((l) => l.exercise_id);
-  const row: Session = { ...blankRow('Sessions'), id, date: today(), session_type: w.session_type, title: w.name, source: 'app' };
+  const row: Session = { ...blankRow('Sessions'), id, date, session_type: w.session_type, title: w.name, source: 'app' };
   const legs = isEndurance(w.session_type!) ? { EnduranceLegs: firstLegs(w.session_type!) } : {};
   drafts.open('Sessions', row, { ...editable(row, legs), StrengthSets: [] });
   drafts.note(id, { picked: lines.map((l) => l.exercise_id!), workout: w.id });
@@ -686,9 +686,9 @@ function onlyWarm(p: PlanSession, s: Session): boolean {
 }
 
 /** A session for a plan row, open and ready: a new one, or the one that only has its warm-up so far. */
-export function startPlanned(p: PlanSession): string {
+export function startPlanned(p: PlanSession, date = today()): string {
   const started = sessionFor(p);
-  if (!started || !onlyWarm(p, started)) return newSession(p.session_type!, p);
+  if (!started || !onlyWarm(p, started)) return newSession(p.session_type!, p, date);
   openDraft(started);
   return started.id!;
 }
@@ -702,8 +702,11 @@ export function logPlanned(p: PlanSession): void {
   // A planned hangboard session runs on the timer, and so do stretches. The preview offers the form too.
   if (p.session_type === 'hangboard' && itemsOf(p.id).some((i) => i.item_type === 'hang')) return go(`hang-plan/${p.id}`);
   if (p.session_type === 'mobility' && !started && stretchesToDo(p).length) return go(`stretch/${p.id}/all`);
-  go(`session/${startPlanned(p)}`);
+  go(`session/${startPlanned(p, dayDone(p))}`);
 }
+
+/** The day a planned session was most likely done when he logs it afterwards: its own, once that has passed. */
+export const dayDone = (p: PlanSession): string => (p.date! < today() ? p.date! : today());
 
 /** The stretches a plan row still asks for, by part of the session. */
 export function stretchesToDo(p: PlanSession): Array<{ part: Part; line: Line }> {

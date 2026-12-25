@@ -756,7 +756,7 @@ export const TABS = [
       APP_ID,
       { name: 'date', type: 'date', required: true, description: 'The day it counts for, YYYY-MM-DD. An evening scan after midnight counts for the day before.' },
       { name: 'start_time', type: 'time', description: 'Start time, HH:MM 24-hour.' },
-      { name: 'kind', type: 'enum', values: MIND_KINDS, required: true, description: 'body_scan (slow mobility from head to toe) or meditation.' },
+      { name: 'kind', type: 'enum', values: MIND_KINDS, required: true, description: 'body_scan (standing, releasing tension from head to toe, with a little mobility) or meditation.' },
       { name: 'title', type: 'text', required: true, description: 'What it was, e.g. "Evening body scan".' },
       { name: 'program', type: 'text', description: "The app's name for the recording. Blank if Tyler did it without the app." },
       { name: 'planned_min', type: 'number', unit: 'min', min: 0, description: 'Length he chose.' },

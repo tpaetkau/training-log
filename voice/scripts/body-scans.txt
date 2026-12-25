@@ -3,71 +3,71 @@ title: Morning body scan
 kind: body_scan
 group: scan
 lengths: 5 10 15 20
-summary: Wake your joints from head to toe with small, slow movements, before you get up.
+summary: Standing up, let go of tension in one part of your body after another, from head to toe. A little movement wakes the joints.
 ---
-@breath
-Good morning. Stay lying on your back, in bed or on the floor, with your legs long or your knees bent. ~1.2
-There is nothing to get done yet. We will wake your body slowly, from your head down to your toes. ~1
-Breathe in through your nose, and let the breath out slowly, a little longer than it came in. ~2
-10| Feel where your body meets the surface under you. The back of your head, your shoulders, your hips, your heels. ~2
-Take one more slow breath, just like that. ~2
-10| As we go, keep every movement small and easy. About half of what you could do is plenty. ~1
-15| If anything pinches or hurts, make the movement smaller, or simply imagine it. That counts too. ~1
-Bring your attention to your face. Let your forehead smooth out, and let your jaw hang loose. ~2
-10| Open your mouth slowly, as if you were about to yawn, and let it close again. Do that a few times. ~3
-15| Let your tongue rest, and let your eyes sit heavy behind your eyelids. ~2
+@body-whole
+Good morning. Stand with your feet hip-width apart, close to a wall or a chair that you can touch if you need to. ~1.2
+Let your knees be soft, and let your arms hang. Close your eyes, or rest them on one spot on the floor. ~1.2
+We will go from head to toe, one part at a time. In each place, notice what is tight, and let it go. ~1
+Breathe in through your nose, and let a long breath out. ~2
+10| Feel the floor under your feet, and let it carry your whole weight. ~2
+10| If you get dizzy or tired at any point, sit down, and go on from there. ~1
+15| You don't have to force anything. Letting go is not something you do. It is something you stop doing. ~1.5
+@body-face
+Start with your forehead. Notice if it is holding on to something. Breathe in, and as you breathe out, let it go smooth. ~2.2
+10| Let your eyes get soft, and release all the little muscles around them. ~2
+@body-jaw
+Now your jaw. Press your teeth together lightly for a moment. And release. Let your jaw hang, and let your tongue lie loose. ~2.5
+15| Stay with your jaw for one more breath. It works hard, even at night. As you breathe out, let it drop a little more. ~2.5
+@body-neck
+Move down to your neck. Feel the back of it, and both sides. Where is it tight? ~1.5
+Send a breath in there, and let the tightness run out with the breath. ~2.2
 @mob-head-turn
-Now your neck. Slowly roll your head to the right, and let its own weight do the work. ~1.5
-Come back through the middle, and let it roll to the left. ~1.5
-Keep going from side to side, as slowly as you like. ~4
-10| Each time, notice whether the movement gets a little smoother. ~2
-15| Come back to the middle. Nod your chin down toward your chest, just a little, and let it go again. A small, slow yes. ~4
-Let your head rest in the middle. ~1
-@mob-shoulder-reach
-Move your attention to your shoulders. Reach your right arm up toward the ceiling, and let the shoulder blade lift off the floor. ~1.5
-Let it sink back down, and do the same with your left arm. ~1.5
-Take turns, slow and heavy, one side and then the other. ~4
-15| Now shrug both shoulders up toward your ears. Hold them there for one breath, and let them drop. ~2.5
-20| Once more, up toward your ears, and all the way down. ~2.5
+10| Turn your head slowly to one side, and then to the other. Small and easy, just to see what has changed. ~3.5
+@body-shoulders
+Now your shoulders. Lift them up toward your ears, and hold them there while you breathe in. ~0.8
+And let them fall. Feel how far down they can go. ~2.2
+10| One more time. Lift them, and hold. And let it all drop. ~2.2
+15| There is often a bit left. Breathe out, and let that go as well. ~2.5
+@mob-shoulder-roll
+10| Roll your shoulders back in two or three slow circles. ~3
+@body-arms
+Let your attention run down your arms. Upper arms, elbows, forearms. Let them hang like heavy ropes. ~2.5
+@body-hands
+Make fists with both hands, not too hard. Hold them. And open, and let your fingers go long. ~2.5
 @mob-wrist-circles
-Feel your way down your arms to your hands. Lift your forearms, and draw slow circles with your wrists. ~3
-Now let them circle the other way. ~3
-10| Make two soft fists, and then spread your fingers wide. Close and open them a few times. ~3
-20| Rest your arms again, and feel the warmth in your hands. ~2
-@breath
-10| Now your ribs and your upper back. Wrap your arms around yourself, with your hands on your shoulder blades. ~1
-10| Breathe into your back, and feel your ribs spread under your hands. Then let the breath go. ~3
-15| Rock a little from side to side, and let the floor give your back a slow massage. ~4
-10| Let your arms come back down beside you. ~1
-@mob-pelvic-tilt
-Bend your knees, with your feet flat. Gently press your lower back toward the floor, and then let it go. ~1.5
-Rock your pelvis like that, back and forth. It is a small movement, like a wave. ~4
-15| Breathe out as your back gets longer, and breathe in as it lets go. ~4
-@mob-knee-drops
-Now your hips. Let both knees drift to the right, only as far as they want to go. ~1.5
-Bring them back up, and let them drift to the left. ~1.5
-Carry on from side to side, like windshield wipers in slow motion. ~4
-20| Pause with your knees on the right for a moment, and let that hip get heavy. ~2.5
-20| And then over to the left. Stay there, and breathe. ~2.5
-10| Let your knees come back to the middle. ~0.8
-10| Hold your right knee with your hands, and let it draw a slow circle in the hip. Small is fine. ~3
-10| Put that foot down, and circle the left knee in the same way. ~3
-@mob-heel-slide
-Slide your right heel away from you until the leg is long, and then slide it back again. ~2
-Now the left. Let the heel stay on the floor while the knee bends and straightens, without any effort. ~2.5
-10| Keep going, one leg and then the other. Your knees like this kind of slow motion. ~3.5
+Circle your wrists slowly, first one way, and then the other. ~3.5
+20| Shake your hands out, as if you were shaking off water. And let them hang again. ~2.5
+@body-chest
+Come back to your chest. Breathe in, and feel it get wide. Breathe out, and let your breastbone sink. ~2.5
+15| If it feels tight there, don't push. Just give each breath out a little more time. ~3
+@body-back
+Now your back. Start between your shoulder blades. As you breathe out, let the muscles there slide down and apart. ~2.5
+10| Go down to your lower back. It holds you up all day. Let it get long, as if someone had loosened a belt. ~2.5
+@body-belly
+Now your belly. You don't have to hold it in for anyone. Let it be round and soft. ~2.5
+@body-hips
+Go to your hips. Squeeze the muscles of your seat for a moment. And let them go completely. ~2.5
+@mob-hip-circles
+10| Draw a few slow circles with your hips, as small as you like. ~3.5
+15| And now a few circles the other way around. ~3
+@body-thighs
+Feel your thighs. Tighten them, so that your kneecaps lift. Hold them. And release, and let your knees be soft again. ~2.5
+@mob-knee-bend
+10| Bend your knees a little, and come back up. Slowly, a few times, like an elevator that is in no hurry. ~3.5
+@body-calves
+10| Let go of your calves. Even while you stand, they can do less than they are doing now. ~2.5
 @ex-ankle-circles
-Let both legs be long. Draw slow circles with your feet, and feel your ankles loosen. ~3
-And now circle them the other way. ~2.5
-10| Point your toes away from you, and then pull them back toward your shins. Slowly, a few times. ~3
-15| Spread your toes, curl them, and let them go. ~2.5
-@breath
-Now feel your whole body at once, from the top of your head down to your toes. ~2.5
-15| Notice what is different from when we started. Maybe warmer, maybe looser, maybe just more awake. ~2.5
-Take one long stretch, with your arms over your head, and make yourself as tall as you can. ~2
-Roll onto your side, rest there for a breath, and use your hands to come up to sitting. ~2.5
-10| Sit tall for a moment. The day is waiting for you, and you don't have to run toward it. ~2
-Take this pace with you into the morning. ~1
+Put a hand on the wall, lift one foot, and circle your ankle a few times. Then change feet. ~4.5
+@body-feet
+Put both feet down again. Curl your toes into the floor, and then let them spread out wide. ~2.5
+@body-whole
+Now feel all of it at once, from your forehead down to your feet. If something has tightened up again, let it go one more time. ~3
+15| Sway a little, forward and back, until you find the place where standing takes almost no work. ~3.5
+20| Stay there for a few breaths. Tall, and loose at the same time. ~4.5
+10| This is what standing feels like when you hold on to nothing you don't need. ~2.5
+Stretch your arms up over your head as you breathe in, and let them float down as you breathe out. ~2.5
+Open your eyes. Take this looseness with you into the day. ~1
 
 === scan-evening
 title: Evening body scan
@@ -75,64 +75,67 @@ kind: body_scan
 group: scan
 lengths: 5 10 15 20
 end: quiet
-summary: Let go of the day from head to toe. Very small movements, long breaths out, and a quiet end.
+summary: Standing up, put the day down, one part of your body after another, from head to toe. Long breaths out, and a quiet end.
 ---
-@breath
-Welcome to the end of the day. Lie down on your back, and make yourself comfortable. A pillow under your knees is a good idea. ~1.2
-Nothing else needs you right now. This time is only for slowing down. ~1.5
-Breathe in softly through your nose, and let a long breath go, as if you were fogging up a window. ~2
-Again, a soft breath in, and a long, slow breath out. ~2.2
-10| With every breath out, let your body get a little heavier. ~2.2
-15| You don't have to relax on purpose. Just notice, and move a little, and your body will do the rest. ~1.5
-10| We will go from your head down to your feet. Keep every movement tiny and slow, slower than you think. ~1
-Start with your face. Let the space between your eyebrows get wide, and let your eyes sink back. ~2
-Let your teeth come apart, and let your jaw hang. ~2
-15| Slide your jaw a little to the right, and a little to the left, very gently. And let it settle. ~3
-10| Let your tongue lie soft in your mouth. ~1.5
+@body-whole
+The day is done. Stand somewhere quiet, with your feet hip-width apart, and a wall or a chair within reach. ~1.2
+Keep your knees soft, and let your arms hang. Close your eyes if that feels steady, or let them rest on the floor in front of you. ~1.5
+We will let go of the day, one part of the body at a time. There is nothing to get right. ~1
+Breathe in softly through your nose. And let a long, slow breath out, as if you were fogging up a window. ~2.2
+10| And again. With the breath out, let your weight sink down into your feet. ~2.2
+10| If standing gets tiring, sit down at any time, and carry on from there. ~1
+15| Don't search for tension. Just visit each place, and whatever is ready to go will go. ~1.5
+@body-face
+Begin with your forehead. All the thinking of the day has left its mark here. Breathe out, and let it smooth itself. ~2.5
+10| Let the space between your eyebrows get wide. Let your eyes sink back, as if they had seen enough for today. ~2.5
+@body-jaw
+Go to your jaw. Let your teeth come apart, and let the breath fall out through your open mouth. ~2.5
+15| Let your tongue sink down, and let your cheeks get heavy. ~2.5
+@body-neck
+Now your neck. It has carried your head since this morning. Let your head tip forward a little, and let the back of your neck get long. ~2.8
 @mob-head-turn
-Now your neck. Let your head roll to the right, as if it were too heavy to lift. ~2
-Slowly come back through the middle, and let it roll to the left. ~2
-Carry on like that, side to side, and let each turn be slower than the one before. ~4
-15| When you find a stiff spot, wait there for one long breath, and then move on. ~3
-Come to rest in the middle, and feel how heavy your head is. ~1.5
-@breath
-Let your attention slide down to your shoulders. Lift them toward your ears as you breathe in. ~1
-And as you breathe out, let them melt down toward your feet. ~2
-Do that twice more, with your own breath. ~4
-@mob-shoulder-reach
-15| Float your right arm up toward the ceiling, feel its weight, and lower it as slowly as you can. ~3
-15| And now your left arm. Up, and very slowly down. ~3
+10| Let your head roll slowly from side to side, with no effort at all. ~4
+Bring your head back up, and let it balance there lightly. ~1.2
+@body-shoulders
+Feel your shoulders. Pull them up toward your ears, with everything you carried today. Hold it for a breath. ~0.8
+And now put it down. All of it. ~2.5
+10| Do that once more. Pull them up, and hold. And let it slide off your back. ~2.5
+20| Let your shoulders spread a little wider with every breath out. ~3
+@body-arms
+Let the release run down your arms, past your elbows, and out through your fingertips. ~2.8
+@body-hands
+Close your hands, as if you were holding on to something. And then open them, and let it go. ~2.8
 @mob-wrist-circles
-Follow your arms down to your hands. Let your wrists draw a few lazy circles. ~3
-10| Change direction, and let your fingers hang loose while you do it. ~3
-20| Close your hands softly, as if you were holding something fragile. And let it go. ~2.5
-10| Let your arms lie heavy beside you, with your palms facing up. ~2
-@breath
-Bring your attention to your chest and your ribs. You don't have to change the breath. Just feel it move you. ~3
-10| Feel your ribs widen on the way in, and fall together on the way out. ~3
-20| Somewhere under there, your heart is beating. It has worked all day. It can slow down now. ~3
-@mob-pelvic-tilt
-Now your lower back. With your knees bent, let your back sink toward the floor as you breathe out, and let it go as you breathe in. ~3.5
-10| Make the movement so small that nobody could see it. ~3.5
-@mob-knee-drops
-Now your hips. Let both knees fall slowly to the right, and rest there for a breath. ~2.5
-Bring them up again, and let them fall to the left. Rest there too. ~2.5
-10| Go back and forth a few more times. Let the legs be heavy, and let gravity do the work. ~4.5
-15| If one side feels tighter, stay there a little longer. There is no hurry. ~3
-@mob-heel-slide
-Let your right leg slide out until it is long. Then let the left one follow. ~2
-10| Slide one heel up and down again, slowly, and feel the back of the knee open and close. And then the other. ~4
+Let your wrists draw a few slow, lazy circles. ~3
+15| Change direction, and let your fingers trail along. ~3
+@body-chest
+Bring your attention to your chest. Let the breath come in by itself, and go out like a sigh. ~2.8
+15| With each sigh, let something behind your breastbone get a little looser. ~3
+@body-back
+Go to your back. Start between the shoulder blades, and travel down, as slowly as honey. Let go of one place after another. ~3.5
+10| Stop at your lower back. Breathe out, and let it get long and lazy. ~3
+@body-belly
+Let your belly go. No more holding, no more bracing. Soft, all the way down. ~2.8
+@body-hips
+Now your hips. Squeeze your seat gently. And let it melt. ~2.8
+@mob-hip-circles
+10| Let your hips sway a little from side to side, like a boat in a harbor. ~4
+@body-thighs
+Let go of your thighs. Check that your knees are soft, and let your weight drop straight through them. ~2.8
+@mob-knee-bend
+15| Sink down a tiny bit, and float back up. Twice more, and slower each time. ~4
+@body-calves
+10| Let your calves get soft. The ground is holding you. ~2.8
 @ex-ankle-circles
-Feel all the way down to your ankles. Draw two or three slow circles with each foot. ~3
-15| Pull your toes gently toward you, and let them fall away. ~2.5
-Let your feet drop out to the sides, and be done moving. ~2
-@breath
-Now there is nothing left to do. Feel your whole body lying here, warm and heavy. ~3
-10| Let your attention wander once more from your head to your feet, like a hand smoothing a blanket. ~4
-15| Your face is soft. Your shoulders are down. Your belly rises and falls. ~3
-15| Your hips are heavy. Your legs are long. Your feet are quiet. ~3
-20| If your mind drifts back into the day, that is all right. Come back to the weight of your body, one breath at a time. ~5
-20| There is nothing to hold up any more. The floor is doing that for you. ~5
-10| Each breath out carries a little more of the day away. ~4
-Stay here as long as you like, or let yourself drift off to sleep. ~2
-Good night. Rest well, and leave the rest for tomorrow. ~1
+With a hand on the wall, lift one foot, and let the ankle draw a few slow circles. Then the other foot. ~4.5
+@body-feet
+Stand on both feet again. Curl your toes, hold them for a moment, and let them spread out on the floor. ~2.8
+10| Feel the whole sole of each foot. The heel, the edge, the ball, and every toe. ~3
+@body-whole
+Now feel your whole body, standing here in the quiet. Let one last wave of letting go run from the top of your head, all the way down into the ground. ~4
+15| Where is the day still sitting? Go there once more, and give it a long breath out. ~4
+20| You don't have to be finished. Just stand, and breathe, and get a little quieter. ~6
+20| Soft face. Low shoulders. Loose hands. Quiet feet. ~5
+10| You have put down what you don't need for the night. ~2.5
+Open your eyes slowly. Keep the lights low, and go to bed as slowly as you have been breathing. ~1.2
+Good night, and sleep well. ~1

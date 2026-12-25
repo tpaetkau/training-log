@@ -40,7 +40,7 @@ function Screen() {
   if (name === 'place' && id) return <PlaceScreen key={id} id={id} />;
   if (name === 'workout' && id) return <WorkoutScreen key={id} id={id} />;
   if (name === 'week') return <Week />;
-  if (name === 'new') return <NewSession />;
+  if (name === 'new') return <NewSession key={route.value} date={id} />;
   if (name === 'history') return <History />;
   if (name === 'settings') return <Settings />;
   return <Today />;

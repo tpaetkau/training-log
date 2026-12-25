@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
+import { addDays } from '../../shared/dates';
 import { connect, expect, pass, phoneToday, test, type Line } from './fixtures';
 
 const day = phoneToday();
@@ -40,7 +42,7 @@ test.beforeEach(async ({ app }) => {
   await connect(app);
 });
 
-test('the morning scan: from Today to a filled circle, with words, pictures and a dark screen', async ({ app, api, line }) => {
+test('the morning scan: from Today to a filled circle, with words and the part of the body to let go of', async ({ app, api, line }) => {
   await tap(app, 'Morning body scan, not done yet today');
   await app.getByRole('group', { name: 'Length (min)' }).getByRole('button', { name: '5', exact: true }).click();
   await app.getByRole('group', { name: 'How calm are you right now?' }).getByRole('button', { name: '2' }).click();
@@ -49,16 +51,17 @@ test('the morning scan: from Today to a filled circle, with words, pictures and 
   await expect(app.getByText('5:00')).toBeVisible();
   await pass(app, line, 8000);
   await expect(app.getByText(/^Good morning\./)).toBeVisible();
-  await expect(app.locator('.orb')).toBeVisible();
+  await expect(app.getByRole('img', { name: 'Your whole' })).toBeVisible();
   const small = await app.locator('.player button').evaluateAll((all) => all.filter((b) => b.getBoundingClientRect().height < 44).length);
   expect(small).toBe(0);
 
-  await pass(app, line, 15000);
-  await expect(app.locator('.player.dark')).toBeVisible();
-  await tap(app, 'Show the screen');
-  await expect(app.locator('.player.dark')).toHaveCount(0);
-  await expect.poll(async () => { await pass(app, line, 5000); return app.locator('.move img.on').count(); }).toBe(1);
-  await tap(app, 'Show the screen').catch(() => {});
+  const cues = JSON.parse(readFileSync(new URL('../public/voice/scan-morning-5.json', import.meta.url), 'utf8')) as Array<[number, string, string?]>;
+  const jaw = cues.find((c) => c[2] === 'body-jaw')!;
+  await pass(app, line, (jaw[0] - 8 + 1) * 1000); // 8 s have gone by
+  await expect(app.getByText(jaw[1])).toBeVisible();
+  await expect(app.getByRole('img', { name: 'Your jaw' })).toBeVisible();
+  await expect(app.locator('.move img.on')).toHaveCount(1);
+  await expect(app.locator('.player.dark')).toHaveCount(0); // he stands, so the pictures stay
 
   await pass(app, line, 300_000);
   await expect(app.getByRole('heading', { name: 'Morning body scan' })).toBeVisible();
@@ -78,8 +81,11 @@ test('meditation: the course moves on when a session is finished, and stopping e
   await tap(app, '10');
   await lasts(app, 10);
   await tap(app, 'Start');
+  await expect(app.locator('.orb')).toBeVisible();
   await pass(app, line, 30_000);
+  await expect(app.locator('.player.dark')).toBeVisible();
   await tap(app, 'Show the screen');
+  await expect(app.locator('.player.dark')).toHaveCount(0);
   await tap(app, 'Pause');
   await pass(app, line, 60_000);
   await expect(app.getByRole('timer')).toHaveText('9:30');
@@ -143,10 +149,11 @@ test('one done without the app counts, can be deleted, and a habit can be switch
   await tap(app, 'All sessions and progress');
   await tap(app, 'I did one without the app');
   await app.getByRole('group', { name: 'What did you do?' }).getByRole('button', { name: 'Evening body scan' }).click();
+  await app.getByLabel('Day', { exact: true }).fill(addDays(day, -1));
   await app.getByLabel('Minutes').fill('12');
   await tap(app, 'Log it');
   await expect(app.getByRole('img', { name: /^Evening body scan: 1 of the last 28 days/ })).toBeVisible();
-  await saved(app, line, () => live(api.sheet.rows('Mindfulness'))).toMatchObject([{ kind: 'body_scan', title: 'Evening body scan', program: null, done_min: 12, completed: true }]);
+  await saved(app, line, () => live(api.sheet.rows('Mindfulness'))).toMatchObject([{ kind: 'body_scan', title: 'Evening body scan', program: null, done_min: 12, completed: true, date: addDays(day, -1), start_time: null }]);
   await tap(app, /^Evening body scan .*12 min/);
   await tap(app, 'Delete this entry');
   await saved(app, line, () => live(api.sheet.rows('Mindfulness'))).toEqual([]);

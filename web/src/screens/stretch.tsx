@@ -11,7 +11,7 @@ import { showClock } from '../core/timer';
 import { asTargets, newLine } from '../core/workouts';
 import { TYPE_LABEL } from '../labels';
 import {
-  addWorkout, drafts, exercises, go, goBack, leaveSession, linesOf, loaded, newSession, openDraft, plan, say, sessionFor, startPlanned, stretchesOpen, stretchesToDo, workouts,
+  addWorkout, dayDone, drafts, exercises, go, goBack, leaveSession, linesOf, loaded, newSession, openDraft, plan, say, sessionFor, startPlanned, stretchesOpen, stretchesToDo, workouts,
   type Session,
 } from '../state';
 import { closeStretching, endStretching, nextStretch, pauseStretching, routine, skipStretch, startStretching, stretchBeat } from '../stretch-timer';
@@ -291,7 +291,7 @@ export function StretchPlanScreen({ id, part }: { id: string; part: string }) {
       lines={lines}
       note={whole ? p.coach_notes : null}
       onBack={goBack}
-      {...(whole ? { byHand: () => go(`session/${startPlanned(p)}`, true) } : {})}
+      {...(whole ? { byHand: () => go(`session/${startPlanned(p, dayDone(p))}`, true) } : {})}
       onStart={(chosen) => {
         // The rows go to the session he has logged for this plan, or to a new one that the main work joins later.
         const started = sessionFor(p);

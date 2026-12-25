@@ -459,6 +459,8 @@ h3 { margin: 0; font-size: 20px; line-height: 1.25; text-wrap: balance; overflow
 .week-row.not_chosen strong, .week-row.skipped strong { color: var(--soft); font-weight: 500; }
 .small { justify-self: start; min-height: 44px; padding-inline: 0; font-size: 15px; }
 
+.adds { display: flex; flex-wrap: wrap; gap: 0 20px; }
+
 /* Calendar */
 .month { display: flex; align-items: center; justify-content: space-between; }
 .month h2 { color: var(--ink); }

@@ -75,7 +75,10 @@ function Day({ day, planned, logged, all }: { day: string; planned: PlanSession[
         ))}
         {!planned.length && !extra.length && <p class="empty">{day > today() ? 'Nothing planned' : 'Nothing logged'}</p>}
         {day <= today() && (
-          <button type="button" class="quiet small" onClick={() => go(`checkin/${day}`)}>{checkin ? 'Check-in done' : 'Add check-in'}</button>
+          <div class="adds">
+            <button type="button" class="quiet small" onClick={() => go(`new/${day}`)}>Add activity</button>
+            <button type="button" class="quiet small" onClick={() => go(`checkin/${day}`)}>{checkin ? 'Check-in done' : 'Add check-in'}</button>
+          </div>
         )}
       </div>
     </section>

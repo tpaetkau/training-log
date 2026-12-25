@@ -34,7 +34,7 @@ const serviceWorker: Plugin = {
       .filter((f) => f.isFile() && f.name !== 'sw.js')
       .map((f) => relative(dist, join(f.parentPath, f.name)))
       .sort();
-    const isDemo = (f: string) => f.startsWith('demos/');
+    const isDemo = (f: string) => f.startsWith('demos/') || f.startsWith('moves/');
     // Recordings are large, so the page fetches each one when he picks it (web/src/listen.ts).
     const files = all.filter((f) => !isDemo(f) && !f.startsWith('voice/'));
     const demos = all.filter((f) => isDemo(f) && !f.endsWith('.txt'));

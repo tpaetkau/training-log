@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnyRow } from '../../../shared/api';
 import { SESSION_TYPES } from '../../../shared/schema';
-import { timeNow } from '../core/clock';
+import { showDate, timeNow, today } from '../core/clock';
 import type { Climb } from '../core/climbs';
 import type { Hang } from '../core/hangs';
 import { isEndurance, type Leg } from '../core/legs';
@@ -106,6 +106,12 @@ export function SessionScreen({ id }: { id: string }) {
             )}
           </Field>
         </div>
+        {isNew && planned && row.date === planned.date && planned.date! < today() && (
+          <div class="with-button">
+            <p class="hint">This goes on {showDate(planned.date!, { weekday: 'long' })}, the day it was planned.</p>
+            <button type="button" onClick={() => set({ date: today() })}>I did it today</button>
+          </div>
+        )}
         <PlaceField type={type} value={row.location_id} onChange={(place) => changePlace(id, place)} />
 
         <Stretching session={row} parts={['warmup', 'main']} />

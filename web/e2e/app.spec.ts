@@ -1,4 +1,5 @@
 import { API_URL, connect, expect, phoneToday, startSession, test, TOKEN } from './fixtures';
+import { addDays, mondayOf } from '../../shared/dates';
 
 const live = (rows: Array<Record<string, any>>) => rows.filter((r) => !r.deleted);
 
@@ -104,6 +105,40 @@ test('a change made elsewhere is shown, not overwritten', async ({ app, api }) =
   expect(api.sheet.row('Sessions', 's1')).toMatchObject({ rpe: 5, feel: 4 });
 });
 
+test('an activity he forgot: from the week, from the calendar, or by picking the day', async ({ app, api }) => {
+  const [today, yesterday, earlier] = [phoneToday(), addDays(phoneToday(), -1), addDays(phoneToday(), -9)];
+  await connect(app);
+  await app.getByRole('button', { name: 'Week' }).click();
+  if (mondayOf(yesterday) !== mondayOf(today)) await app.getByRole('button', { name: 'Earlier week' }).click();
+  const at = new Date(`${yesterday}T12:00:00Z`).toLocaleDateString('en-CA', { weekday: 'long', timeZone: 'UTC' });
+  await app.getByRole('region', { name: at }).getByRole('button', { name: 'Add activity' }).click();
+  await expect(app.getByLabel('Day')).toHaveValue(yesterday);
+  await app.getByRole('button', { name: 'Run', exact: true }).click();
+  await expect(app.getByLabel('Date')).toHaveValue(yesterday);
+  await app.getByLabel('Duration (min)').fill('50');
+  await app.getByRole('button', { name: 'Finish' }).click();
+  // Back where he came from, and there it is.
+  await expect(app.getByRole('region', { name: at }).getByRole('button', { name: /^Run/ })).toBeVisible();
+
+  await app.getByRole('button', { name: 'Today' }).click();
+  await app.getByRole('button', { name: /^Log (a session|something else)$/ }).click();
+  await expect(app.getByLabel('Day')).toHaveValue(today);
+  await app.getByLabel('Day').fill(earlier);
+  await app.getByRole('button', { name: 'Hike', exact: true }).click();
+  await app.getByLabel('Duration (min)').fill('90');
+  await app.getByRole('button', { name: 'Finish' }).click();
+
+  await app.getByRole('button', { name: 'History' }).click();
+  await app.getByRole('button', { name: 'Calendar' }).click();
+  const dayName = (d: string) => new RegExp(`^${new Date(`${d}T12:00:00Z`).toLocaleDateString('en-CA', { month: 'long', day: 'numeric', timeZone: 'UTC' })},`);
+  if (earlier.slice(0, 7) !== today.slice(0, 7)) await app.getByRole('button', { name: 'Earlier month' }).click();
+  await app.getByRole('button', { name: dayName(earlier) }).click();
+  await app.getByRole('button', { name: /^Add activity on/ }).click();
+  await expect(app.getByLabel('Day')).toHaveValue(earlier);
+  await app.getByRole('button', { name: 'Cancel' }).click();
+  await expect.poll(() => api.sheet.rows('Sessions').map((s) => [s.date, s.session_type, s.duration_min]).sort()).toEqual([[earlier, 'hike', 90], [yesterday, 'run', 50]].sort());
+});
+
 test('delete and undo, also right after an edit', async ({ app, api }) => {
   api.ok('save', { tab: 'Sessions', row: { id: 's1', date: '2026-12-14', session_type: 'hike', updated_at: null } });
   await connect(app);
@@ -169,7 +204,7 @@ test('every button and field is big enough for a thumb, and nothing scrolls side
   await app.getByRole('button', { name: '5.10', exact: true }).click();
   await app.getByRole('button', { name: '5.10a' }).click();
   const gym = new URL(app.url()).hash.slice(2);
-  for (const path of [gym, 'hang', 'hang/hw-low-load-feet-on', 'hang-edit/hw-max-hangs', 'stretch', 'stretch/plan-D/all', 'stretch/plan-C/cooldown', 'library', 'exercise/ex-pigeon', 'mind', 'mind/scan-evening', 'mind/course-1', 'mind-log/m1', 'exercise/ex-pull-up', 'place/l1', 'workout/t1', 'today', 'week', 'plan/plan-A', 'plan/plan-C', 'history', 'settings', 'new', 'setup', 'checkin/2026-12-14', 'session/s1', 'session/s2', 'session/s3', 'session/s4', 'session/s5']) {
+  for (const path of [gym, 'hang', 'hang/hw-low-load-feet-on', 'hang-edit/hw-max-hangs', 'stretch', 'stretch/plan-D/all', 'stretch/plan-C/cooldown', 'library', 'exercise/ex-pigeon', 'mind', 'mind/scan-evening', 'mind/course-1', 'mind-log/m1', 'exercise/ex-pull-up', 'place/l1', 'workout/t1', 'today', 'week', 'plan/plan-A', 'plan/plan-C', 'history', 'settings', 'new', 'new/2026-12-01', 'setup', 'checkin/2026-12-14', 'session/s1', 'session/s2', 'session/s3', 'session/s4', 'session/s5']) {
     await app.goto(`/#/${path}`);
     await expect(app.locator('button').first()).toBeVisible();
     // Open the first logged row and every folded part, so their controls are measured too.

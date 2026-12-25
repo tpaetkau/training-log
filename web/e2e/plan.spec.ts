@@ -145,6 +145,8 @@ test('week: statuses, a session moved to another day, and the note to the coach'
   await expect(app.getByText('The plan has a slip for the coach to fix')).toBeVisible();
   await app.getByRole('button', { name: /^Easy run/ }).click();
   await app.getByRole('button', { name: 'Log this' }).click();
+  // A day that has passed is taken for the day he did it.
+  if (other < day) await app.getByRole('button', { name: 'I did it today' }).click();
   await app.getByLabel('Duration (min)').fill('45');
   await app.getByRole('button', { name: 'Finish' }).click();
   await expect(app.getByRole('button', { name: /^Easy run.*Moved$/ })).toBeVisible();
@@ -180,4 +182,20 @@ test('climbs and hangs in a plan open their loggers, filled in', async ({ app, a
   await expect.poll(() => status(api.sheet, 'p1').status).toBe('done');
   expect(api.sheet.rows('ClimbEntries')).toMatchObject([{ grade: '5.10a', grade_index: 10, laps: 4, result: 'send' }]);
   expect(api.sheet.rows('HangSets')).toMatchObject([{ protocol: 'repeaters', hang_s: 7, reps: 6, sets: 3, edge_mm: 20, grip: 'half_crimp' }]);
+});
+
+test('a planned session he forgot to log goes on its own day, and is done, not moved', async ({ app, api }) => {
+  const yesterday = addDays(day, -1);
+  coach(api.sheet).session('p1', { date: yesterday, week_start: mondayOf(yesterday), session_type: 'run', title: 'Easy run' });
+  await connect(app);
+  await app.getByRole('button', { name: 'Week' }).click();
+  if (yesterday < week) await app.getByRole('button', { name: 'Earlier week' }).click();
+  await app.getByRole('button', { name: /^Easy run/ }).click();
+  await app.getByRole('button', { name: 'Log this' }).click();
+  await expect(app.getByLabel('Date')).toHaveValue(yesterday);
+  await expect(app.getByText('the day it was planned')).toBeVisible();
+  await app.getByLabel('Duration (min)').fill('45');
+  await app.getByRole('button', { name: 'Finish' }).click();
+  await expect.poll(() => status(api.sheet, 'p1')).toMatchObject({ status: 'done', status_note: null });
+  expect(api.sheet.rows('Sessions')).toMatchObject([{ date: yesterday, session_type: 'run', duration_min: 45, plan_session_id: 'p1' }]);
 });
